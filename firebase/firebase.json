@@ -22,6 +22,9 @@
     "source": "functions",
     "ignore": [
       "node_modules"
+    ],
+    "predeploy": [
+      "npm --prefix \"$RESOURCE_DIR\" install"
     ]
   },
   "hosting": {

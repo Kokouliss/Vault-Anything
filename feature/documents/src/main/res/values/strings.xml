@@ -23,9 +23,6 @@
     <string name="feature_documents_locked_body">Only you can open it: with your PIN, or with your fingerprint, face or screen lock.</string>
     <string name="feature_documents_unlock_prompt">Open your locked document</string>
     <string name="feature_documents_your_pin">Your PIN</string>
-    <string name="feature_documents_words">Words on it</string>
-    <string name="feature_documents_copy_words">Copy the words</string>
-    <string name="feature_documents_copied">Copied</string>
     <string name="feature_documents_share_link">Link</string>
     <string name="feature_documents_share_link_title">A link that works for</string>
     <string name="feature_documents_share_link_hint">Anyone with the link opens the file, without signing in, until it runs out. You can stop it earlier from this page.</string>
@@ -59,7 +56,10 @@
     <string name="feature_documents_tags_label">Tags</string>
     <string name="feature_documents_tags_hint">Separate with commas, for example passport, travel</string>
     <string name="feature_documents_expiry_none">No expiry date</string>
-    <string name="feature_documents_clear_expiry">Remove the date</string>
+    <string name="feature_documents_clear_expiry">Remove the expiry date</string>
+    <string name="feature_documents_date_none">Date of the document</string>
+    <string name="feature_documents_dated">Dated %1$s</string>
+    <string name="feature_documents_clear_date">Remove the document\'s date</string>
     <string name="feature_documents_note_label">Note</string>
     <string name="feature_documents_favorite_label">Favorite</string>
     <string name="feature_documents_uploading">Saving</string>

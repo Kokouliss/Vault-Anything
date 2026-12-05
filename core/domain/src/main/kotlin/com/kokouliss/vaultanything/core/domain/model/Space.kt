@@ -23,6 +23,8 @@ data class Space(
     val members: List<Member>,
     /** Lower-case email addresses that were invited but have not joined yet. */
     val invitedEmails: List<String>,
+    /** What documents are kept under, in the family's order. The adults edit it; a document keeps its category even when removed here. */
+    val categories: List<String> = DEFAULT_CATEGORIES,
 ) {
     fun member(id: String): Member? = members.firstOrNull { it.id == id }
 

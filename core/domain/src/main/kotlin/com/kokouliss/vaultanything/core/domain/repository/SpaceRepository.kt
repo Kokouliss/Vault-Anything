@@ -1,6 +1,8 @@
 package com.kokouliss.vaultanything.core.domain.repository
 
 import com.kokouliss.vaultanything.core.domain.model.JoinResult
+import com.kokouliss.vaultanything.core.domain.model.MAX_CATEGORIES
+import com.kokouliss.vaultanything.core.domain.model.MAX_CATEGORY_LENGTH
 import com.kokouliss.vaultanything.core.domain.model.Role
 import com.kokouliss.vaultanything.core.domain.model.Space
 import kotlinx.coroutines.flow.Flow
@@ -38,6 +40,9 @@ interface SpaceRepository {
 
     /** Adults only, for another member. Null forgets it. The server makes the child an adult on their 18th birthday. */
     suspend fun setBirthday(spaceId: String, memberId: String, day: Long?)
+
+    /** Adults only. The whole list, in order; at most [MAX_CATEGORIES] names of up to [MAX_CATEGORY_LENGTH] characters. */
+    suspend fun setCategories(spaceId: String, categories: List<String>)
 
     /** Owner only. Also resets the invite code so the removed person cannot rejoin with the old one. */
     suspend fun removeMember(space: Space, memberId: String)

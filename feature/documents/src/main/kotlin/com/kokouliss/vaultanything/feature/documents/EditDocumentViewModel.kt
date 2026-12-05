@@ -2,7 +2,6 @@ package com.kokouliss.vaultanything.feature.documents
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.kokouliss.vaultanything.core.domain.model.DocumentCategory
 import com.kokouliss.vaultanything.core.domain.model.DocumentDetails
 import com.kokouliss.vaultanything.core.domain.model.DocumentKind
 import com.kokouliss.vaultanything.core.domain.model.MAX_NOTE_LENGTH
@@ -44,9 +43,14 @@ internal data class EditDocumentUiState(
     val attachment: Attachment? = null,
     /** The file an existing document already has: shown, not changeable. */
     val existingFileName: String? = null,
-    val category: DocumentCategory = DocumentCategory.OTHER,
+    /** One of [categories], or empty for none. */
+    val category: String = "",
+    /** The space's list to pick from. */
+    val categories: List<String> = emptyList(),
     val tags: String = "",
     val expiresDay: Long? = null,
+    /** The day the document is about, when it has one. */
+    val dateDay: Long? = null,
     val note: String = "",
     val isFavorite: Boolean = false,
     /** Whose document it will be, and who it could belong to. One choice means no picker. */
@@ -95,6 +99,7 @@ internal class EditDocumentViewModel @AssistedInject constructor(
                         isLoaded = true,
                         owners = owners,
                         ownerId = owner,
+                        categories = space.categories,
                         attachment = when {
                             key.sharedUri != null -> Attachment.File(key.sharedUri, "")
                             sharedLink != null -> Attachment.Link(sharedLink)
@@ -113,9 +118,11 @@ internal class EditDocumentViewModel @AssistedInject constructor(
                         title = document.title,
                         attachment = if (document.kind == DocumentKind.LINK) Attachment.Link(document.link.orEmpty()) else null,
                         existingFileName = document.fileName,
+                        categories = space.categories,
                         category = document.details.category,
                         tags = document.details.tags.joinToString(", "),
                         expiresDay = document.details.expiresDay,
+                        dateDay = document.details.dateDay,
                         note = document.details.note.orEmpty(),
                         isFavorite = document.isFavorite,
                     )
@@ -145,11 +152,13 @@ internal class EditDocumentViewModel @AssistedInject constructor(
 
     fun clearAttachment() = state.update { it.copy(attachment = null) }
 
-    fun setCategory(category: DocumentCategory) = state.update { it.copy(category = category) }
+    fun setCategory(category: String) = state.update { it.copy(category = category) }
 
     fun setTags(tags: String) = state.update { it.copy(tags = tags) }
 
     fun setExpiresDay(day: Long?) = state.update { it.copy(expiresDay = day) }
+
+    fun setDateDay(day: Long?) = state.update { it.copy(dateDay = day) }
 
     fun setNote(note: String) = state.update { it.copy(note = note.take(MAX_NOTE_LENGTH)) }
 
@@ -167,6 +176,7 @@ internal class EditDocumentViewModel @AssistedInject constructor(
             expiresDay = form.expiresDay,
             note = form.note.trim().ifBlank { null },
             isFavorite = form.isFavorite,
+            dateDay = form.dateDay,
         )
         val title = form.title.trim()
         viewModelScope.launch {

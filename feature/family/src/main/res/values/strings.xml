@@ -102,6 +102,12 @@
     <string name="feature_family_reset">Reset</string>
     <string name="feature_family_pin_reset_done">%1$s has a new PIN.</string>
     <string name="feature_family_activity">Activity</string>
+    <string name="feature_family_categories">Categories</string>
+    <string name="feature_family_categories_hint">Every document in this space picks its category from this list. Taking a category off the list leaves the documents that have it as they are.</string>
+    <string name="feature_family_new_category">New category</string>
+    <string name="feature_family_add_category">Add</string>
+    <string name="feature_family_remove_category">Remove %1$s</string>
+    <string name="feature_family_categories_full">Up to %1$d categories</string>
     <string name="feature_family_activity_empty_title">Nothing yet</string>
     <string name="feature_family_activity_empty_body">Who added, opened or deleted a document shows up here, for the adults of the space.</string>
     <string name="feature_family_activity_added">%1$s added %2$s</string>

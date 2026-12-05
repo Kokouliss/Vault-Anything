@@ -3,7 +3,6 @@ package com.kokouliss.vaultanything.feature.family
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.kokouliss.vaultanything.core.domain.model.Document
-import com.kokouliss.vaultanything.core.domain.model.DocumentCategory
 import com.kokouliss.vaultanything.core.domain.model.Role
 import com.kokouliss.vaultanything.core.domain.model.Space
 import com.kokouliss.vaultanything.core.domain.model.expiringSoon
@@ -37,7 +36,8 @@ import kotlinx.coroutines.launch
 internal data class DocumentFilter(
     /** One member's documents, or everyone's. */
     val memberId: String? = null,
-    val category: DocumentCategory? = null,
+    /** One of the space's categories. */
+    val category: String? = null,
     val favoritesOnly: Boolean = false,
     /** Words to look for in titles, tags, notes and the text read off scans. */
     val query: String = "",
@@ -148,8 +148,11 @@ internal class SpaceDetailViewModel @AssistedInject constructor(
             SpaceDetailUiState.Gone
         } else {
             val invited = space.invitedEmails.filter { it != cancelled?.removal }
-            // A member who left takes their filter with them.
-            val kept = if (filter.memberId != null && space.member(filter.memberId) == null) filter.copy(memberId = null) else filter
+            // A member who left takes their filter with them, and so does a category taken off the list.
+            val kept = filter.copy(
+                memberId = filter.memberId?.takeIf { space.member(it) != null },
+                category = filter.category?.takeIf { it in space.categories },
+            )
             // A locked document shows once its owner's PIN was given on this phone. One's own show without a PIN to ask for.
             val shown = content.documents.filter { !it.isLocked || it.ownerId in content.unlocked || (it.ownerId == user.id && !content.hasPin) }
             SpaceDetailUiState.Ready(
@@ -168,7 +171,7 @@ internal class SpaceDetailViewModel @AssistedInject constructor(
 
     fun showMember(memberId: String?) = filter.update { it.copy(memberId = memberId) }
 
-    fun showCategory(category: DocumentCategory?) = filter.update { it.copy(category = category, favoritesOnly = false) }
+    fun showCategory(category: String?) = filter.update { it.copy(category = category, favoritesOnly = false) }
 
     fun showFavorites() = filter.update { it.copy(category = null, favoritesOnly = true) }
 
@@ -191,6 +194,11 @@ internal class SpaceDetailViewModel @AssistedInject constructor(
 
     fun renameSpace(name: String) {
         viewModelScope.launch { spaceRepository.renameSpace(key.spaceId, name) }
+    }
+
+    /** An adult changes the list every document of the space picks its category from. */
+    fun setCategories(categories: List<String>) {
+        viewModelScope.launch { spaceRepository.setCategories(key.spaceId, categories) }
     }
 
     /** The screen only enables sending for a valid address; the new invite then shows up in the pending list. */

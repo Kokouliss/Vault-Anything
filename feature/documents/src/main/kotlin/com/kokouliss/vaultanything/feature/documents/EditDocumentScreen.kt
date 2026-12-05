@@ -9,6 +9,7 @@ import androidx.activity.compose.LocalActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.IntentSenderRequest
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -68,7 +69,7 @@ import com.google.mlkit.vision.documentscanner.GmsDocumentScannerOptions
 import com.google.mlkit.vision.documentscanner.GmsDocumentScanning
 import com.google.mlkit.vision.documentscanner.GmsDocumentScanningResult
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.kokouliss.vaultanything.core.domain.model.DocumentCategory
+import com.kokouliss.vaultanything.core.domain.model.DEFAULT_CATEGORIES
 import com.kokouliss.vaultanything.core.domain.model.MAX_TITLE_LENGTH
 import com.kokouliss.vaultanything.core.domain.model.Member
 import com.kokouliss.vaultanything.core.ui.R as CoreR
@@ -76,7 +77,7 @@ import com.kokouliss.vaultanything.core.ui.component.AppIcon
 import com.kokouliss.vaultanything.core.ui.component.AppIcons
 import com.kokouliss.vaultanything.core.ui.component.BackButton
 import com.kokouliss.vaultanything.core.ui.component.LoadingCrossfade
-import com.kokouliss.vaultanything.core.ui.component.label
+import com.kokouliss.vaultanything.core.ui.component.categoryLabel
 import com.kokouliss.vaultanything.core.ui.component.pageWidth
 import com.kokouliss.vaultanything.core.ui.theme.VaultAnythingTheme
 import java.io.File
@@ -88,6 +89,9 @@ private const val MILLIS_PER_DAY = 86_400_000L
 
 /** Pages in one scan. A thicker contract is better kept as the PDF its sender mailed. */
 private const val MAX_SCAN_PAGES = 20
+
+/** The two days a document has: the one it is about, and the one it stops being valid. */
+private enum class DateField { About, Expiry }
 
 @Composable
 internal fun EditDocumentRoute(viewModel: EditDocumentViewModel, onBack: () -> Unit, onSaved: () -> Unit) {
@@ -126,6 +130,7 @@ internal fun EditDocumentRoute(viewModel: EditDocumentViewModel, onBack: () -> U
         onLinkChange = viewModel::setLink,
         onCategoryChange = viewModel::setCategory,
         onTagsChange = viewModel::setTags,
+        onDateDayChange = viewModel::setDateDay,
         onExpiresDayChange = viewModel::setExpiresDay,
         onNoteChange = viewModel::setNote,
         onFavoriteChange = viewModel::setFavorite,
@@ -179,8 +184,9 @@ internal fun EditDocumentScreen(
     onClearAttachment: () -> Unit,
     onTitleChange: (String) -> Unit,
     onLinkChange: (String) -> Unit,
-    onCategoryChange: (DocumentCategory) -> Unit,
+    onCategoryChange: (String) -> Unit,
     onTagsChange: (String) -> Unit,
+    onDateDayChange: (Long?) -> Unit,
     onExpiresDayChange: (Long?) -> Unit,
     onNoteChange: (String) -> Unit,
     onFavoriteChange: (Boolean) -> Unit,
@@ -188,7 +194,7 @@ internal fun EditDocumentScreen(
     onSave: () -> Unit,
 ) {
     val title = stringResource(if (uiState.isNew) R.string.feature_documents_add_title else R.string.feature_documents_edit_title)
-    var pickingDate by rememberSaveable { mutableStateOf(false) }
+    var picking by rememberSaveable { mutableStateOf<DateField?>(null) }
 
     Scaffold(
         modifier = Modifier.semantics { paneTitle = title },
@@ -268,12 +274,14 @@ internal fun EditDocumentScreen(
                     }
 
                     SectionTitle(stringResource(R.string.feature_documents_category_label))
-                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        DocumentCategory.entries.forEach { category ->
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        // A category the family took off its list stays on the document until another is picked.
+                        val shown = uiState.categories + listOfNotNull(uiState.category.takeIf { it.isNotEmpty() && it !in uiState.categories })
+                        shown.forEach { category ->
                             FilterChip(
                                 selected = category == uiState.category,
-                                onClick = { onCategoryChange(category) },
-                                label = { Text(stringResource(category.label)) },
+                                onClick = { onCategoryChange(if (category == uiState.category) "" else category) },
+                                label = { Text(categoryLabel(category)) },
                             )
                         }
                     }
@@ -287,19 +295,18 @@ internal fun EditDocumentScreen(
                         modifier = Modifier.fillMaxWidth(),
                     )
 
-                    // The date is picked, not typed, so the field only opens the picker.
-                    val expiry = uiState.expiresDay?.let { LocalDate.ofEpochDay(it).format(DateTimeFormatter.ofLocalizedDate(FormatStyle.LONG)) }
-                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        OutlinedButton(onClick = { pickingDate = true }, modifier = Modifier.weight(1f)) {
-                            AppIcon(AppIcons.Event, null, Modifier.padding(end = 8.dp))
-                            Text(expiry ?: stringResource(R.string.feature_documents_expiry_none), maxLines = 1, overflow = TextOverflow.Ellipsis)
-                        }
-                        if (expiry != null) {
-                            IconButton(onClick = { onExpiresDayChange(null) }) {
-                                AppIcon(AppIcons.Close, stringResource(R.string.feature_documents_clear_expiry))
-                            }
-                        }
-                    }
+                    DateRow(
+                        uiState.dateDay,
+                        R.string.feature_documents_dated, R.string.feature_documents_date_none, R.string.feature_documents_clear_date,
+                        onPick = { picking = DateField.About },
+                        onClear = { onDateDayChange(null) },
+                    )
+                    DateRow(
+                        uiState.expiresDay,
+                        R.string.feature_documents_expires_on, R.string.feature_documents_expiry_none, R.string.feature_documents_clear_expiry,
+                        onPick = { picking = DateField.Expiry },
+                        onClear = { onExpiresDayChange(null) },
+                    )
 
                     OutlinedTextField(
                         value = uiState.note,
@@ -327,22 +334,47 @@ internal fun EditDocumentScreen(
         }
     }
 
-    if (pickingDate) {
+    picking?.let { field ->
+        val (current, onChange) = if (field == DateField.About) uiState.dateDay to onDateDayChange else uiState.expiresDay to onExpiresDayChange
         // The picker counts in UTC days, which is also how the day is stored.
-        val picked = rememberDatePickerState((uiState.expiresDay ?: LocalDate.now().toEpochDay()) * MILLIS_PER_DAY)
+        val picked = rememberDatePickerState((current ?: LocalDate.now().toEpochDay()) * MILLIS_PER_DAY)
         DatePickerDialog(
-            onDismissRequest = { pickingDate = false },
+            onDismissRequest = { picking = null },
             confirmButton = {
                 TextButton(onClick = {
-                    picked.selectedDateMillis?.let { onExpiresDayChange(it / MILLIS_PER_DAY) }
-                    pickingDate = false
+                    picked.selectedDateMillis?.let { onChange(it / MILLIS_PER_DAY) }
+                    picking = null
                 }) { Text(stringResource(CoreR.string.core_ui_save)) }
             },
             dismissButton = {
-                TextButton(onClick = { pickingDate = false }) { Text(stringResource(CoreR.string.core_ui_cancel)) }
+                TextButton(onClick = { picking = null }) { Text(stringResource(CoreR.string.core_ui_cancel)) }
             },
         ) {
             DatePicker(picked)
+        }
+    }
+}
+
+/** A day is picked, not typed, so the field only opens the picker. [setLabel] takes the date; [noneLabel] stands in without one. */
+@Composable
+private fun DateRow(
+    day: Long?,
+    @StringRes setLabel: Int,
+    @StringRes noneLabel: Int,
+    @StringRes clearLabel: Int,
+    onPick: () -> Unit,
+    onClear: () -> Unit,
+) {
+    val date = day?.let { LocalDate.ofEpochDay(it).format(DateTimeFormatter.ofLocalizedDate(FormatStyle.LONG)) }
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        OutlinedButton(onClick = onPick, modifier = Modifier.weight(1f)) {
+            AppIcon(AppIcons.Event, null, Modifier.padding(end = 8.dp))
+            Text(if (date != null) stringResource(setLabel, date) else stringResource(noneLabel), maxLines = 1, overflow = TextOverflow.Ellipsis)
+        }
+        if (date != null) {
+            IconButton(onClick = onClear) {
+                AppIcon(AppIcons.Close, stringResource(clearLabel))
+            }
         }
     }
 }
@@ -432,7 +464,9 @@ private fun EditDocumentScreenPreview() {
                 isLoaded = true,
                 title = "Passport",
                 attachment = Attachment.File("content://x", "passport.pdf"),
-                category = DocumentCategory.IDENTITY,
+                category = "identity",
+                categories = DEFAULT_CATEGORIES,
+                dateDay = 20_000,
                 ownerId = "u1",
                 owners = listOf(Member("u1", "Panos"), Member("u3", "Nikos")),
             ),
@@ -446,6 +480,7 @@ private fun EditDocumentScreenPreview() {
             onLinkChange = {},
             onCategoryChange = {},
             onTagsChange = {},
+            onDateDayChange = {},
             onExpiresDayChange = {},
             onNoteChange = {},
             onFavoriteChange = {},

@@ -2,7 +2,6 @@ package com.kokouliss.vaultanything.core.ui.component
 
 import android.graphics.BitmapFactory
 import androidx.annotation.DrawableRes
-import androidx.annotation.StringRes
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -22,22 +21,24 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.kokouliss.vaultanything.core.domain.model.Document
-import com.kokouliss.vaultanything.core.domain.model.DocumentCategory
 import com.kokouliss.vaultanything.core.domain.model.DocumentKind
 import com.kokouliss.vaultanything.core.domain.model.ImageData
 import com.kokouliss.vaultanything.core.ui.R
 
-/** The name of a category as the screens show it. */
-val DocumentCategory.label: Int
-    @StringRes get() = when (this) {
-        DocumentCategory.IDENTITY -> R.string.core_ui_category_identity
-        DocumentCategory.HEALTH -> R.string.core_ui_category_health
-        DocumentCategory.HOME -> R.string.core_ui_category_home
-        DocumentCategory.CAR -> R.string.core_ui_category_car
-        DocumentCategory.SCHOOL -> R.string.core_ui_category_school
-        DocumentCategory.FINANCE -> R.string.core_ui_category_finance
-        DocumentCategory.OTHER -> R.string.core_ui_category_other
-    }
+// DEFAULT_CATEGORIES in core/domain, each in the phone's language.
+private val BUILT_IN_CATEGORIES = mapOf(
+    "identity" to R.string.core_ui_category_identity,
+    "health" to R.string.core_ui_category_health,
+    "home" to R.string.core_ui_category_home,
+    "car" to R.string.core_ui_category_car,
+    "school" to R.string.core_ui_category_school,
+    "finance" to R.string.core_ui_category_finance,
+    "other" to R.string.core_ui_category_other,
+)
+
+/** A category as the screens show it: a built-in one in the phone's language, a family's own by its name. */
+@Composable
+fun categoryLabel(category: String): String = BUILT_IN_CATEGORIES[category]?.let { stringResource(it) } ?: category
 
 /** The icon of a document without a picture of its own. */
 val DocumentKind.icon: Int

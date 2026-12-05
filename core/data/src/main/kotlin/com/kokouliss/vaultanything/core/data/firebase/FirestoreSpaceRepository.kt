@@ -151,6 +151,10 @@ internal class FirestoreSpaceRepository @Inject constructor(
             .logFailure("set the birthday")
     }
 
+    override suspend fun setCategories(spaceId: String, categories: List<String>) {
+        spaces.document(spaceId).update(Fields.CATEGORIES, categories).logFailure("set the categories")
+    }
+
     override suspend fun setRole(spaceId: String, memberId: String, role: Role) {
         spaces.document(spaceId)
             .update(FieldPath.of(Fields.MEMBERS, memberId, Fields.ROLE), role.key)

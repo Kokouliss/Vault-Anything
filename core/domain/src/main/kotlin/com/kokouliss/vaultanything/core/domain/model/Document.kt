@@ -2,20 +2,13 @@ package com.kokouliss.vaultanything.core.domain.model
 
 import java.text.Normalizer
 
-/** What a document is kept under. [key] is what the database stores. */
-enum class DocumentCategory(val key: String) {
-    IDENTITY("identity"),
-    HEALTH("health"),
-    HOME("home"),
-    CAR("car"),
-    SCHOOL("school"),
-    FINANCE("finance"),
-    OTHER("other");
-
-    companion object {
-        fun fromKey(key: String?): DocumentCategory = entries.firstOrNull { it.key == key } ?: OTHER
-    }
-}
+/**
+ * The categories every space starts with, as the keys the database stores, so each phone shows
+ * them in its own language. A family adds its own by name, and removes any of these.
+ */
+val DEFAULT_CATEGORIES = listOf("identity", "health", "home", "car", "school", "finance", "other")
+const val MAX_CATEGORIES = 20
+const val MAX_CATEGORY_LENGTH = 30
 
 /** What a document holds: a file of any kind, a picture, or a web link. */
 enum class DocumentKind(val key: String) {
@@ -47,12 +40,15 @@ const val MAX_FILE_BYTES = 25L * 1024 * 1024
 
 /** The details a person fills in besides the title and the file itself. */
 data class DocumentDetails(
-    val category: DocumentCategory = DocumentCategory.OTHER,
+    /** One of the space's categories (see [Space.categories]), or empty for none. */
+    val category: String = "",
     val tags: List<String> = emptyList(),
     /** The day it stops being valid, as days since 1970 in the phone's time zone. */
     val expiresDay: Long? = null,
     val note: String? = null,
     val isFavorite: Boolean = false,
+    /** The day it is about, when that is not the day it was added: the examination, the signing. Days since 1970. */
+    val dateDay: Long? = null,
 )
 
 /** One document of one member of a space. */

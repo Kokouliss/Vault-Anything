@@ -22,9 +22,6 @@
     <string name="feature_documents_locked_body">Μόνο εσύ μπορείς να το ανοίξεις: με το PIN σου, ή με το δακτυλικό σου αποτύπωμα, το πρόσωπό σου ή το κλείδωμα οθόνης.</string>
     <string name="feature_documents_unlock_prompt">Άνοιγμα του κλειδωμένου εγγράφου σου</string>
     <string name="feature_documents_your_pin">Το PIN σου</string>
-    <string name="feature_documents_words">Λέξεις πάνω του</string>
-    <string name="feature_documents_copy_words">Αντιγραφή των λέξεων</string>
-    <string name="feature_documents_copied">Αντιγράφηκε</string>
     <string name="feature_documents_share_link">Σύνδεσμος</string>
     <string name="feature_documents_share_link_title">Ένας σύνδεσμος που ισχύει για</string>
     <string name="feature_documents_share_link_hint">Όποιος έχει τον σύνδεσμο ανοίγει το αρχείο, χωρίς σύνδεση σε λογαριασμό, μέχρι να λήξει. Μπορείς να τον σταματήσεις νωρίτερα από αυτή τη σελίδα.</string>
@@ -59,7 +56,10 @@
     <string name="feature_documents_tags_label">Ετικέτες</string>
     <string name="feature_documents_tags_hint">Χώρισέ τες με κόμματα, για παράδειγμα διαβατήριο, ταξίδι</string>
     <string name="feature_documents_expiry_none">Χωρίς ημερομηνία λήξης</string>
-    <string name="feature_documents_clear_expiry">Αφαίρεση της ημερομηνίας</string>
+    <string name="feature_documents_clear_expiry">Αφαίρεση της ημερομηνίας λήξης</string>
+    <string name="feature_documents_date_none">Ημερομηνία του εγγράφου</string>
+    <string name="feature_documents_dated">Με ημερομηνία %1$s</string>
+    <string name="feature_documents_clear_date">Αφαίρεση της ημερομηνίας του εγγράφου</string>
     <string name="feature_documents_note_label">Σημείωση</string>
     <string name="feature_documents_favorite_label">Αγαπημένο</string>
     <string name="feature_documents_uploading">Αποθήκευση</string>

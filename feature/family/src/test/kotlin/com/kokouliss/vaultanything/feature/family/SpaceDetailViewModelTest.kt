@@ -3,7 +3,6 @@ package com.kokouliss.vaultanything.feature.family
 import app.cash.turbine.test
 import com.google.common.truth.Truth.assertThat
 import com.kokouliss.vaultanything.core.domain.model.Document
-import com.kokouliss.vaultanything.core.domain.model.DocumentCategory
 import com.kokouliss.vaultanything.core.domain.model.DocumentDetails
 import com.kokouliss.vaultanything.core.domain.model.DocumentKind
 import com.kokouliss.vaultanything.core.domain.model.Member
@@ -34,8 +33,8 @@ class SpaceDetailViewModelTest {
         emptyList(),
     )
     private val today = 20_000L
-    private val passport = Document("d1", "s1", "u1", "Passport", DocumentKind.FILE, DocumentDetails(DocumentCategory.IDENTITY, expiresDay = today + 30))
-    private val report = Document("d2", "s1", "u3", "School report", DocumentKind.IMAGE, DocumentDetails(DocumentCategory.SCHOOL, isFavorite = true))
+    private val passport = Document("d1", "s1", "u1", "Passport", DocumentKind.FILE, DocumentDetails("identity", expiresDay = today + 30))
+    private val report = Document("d2", "s1", "u3", "School report", DocumentKind.IMAGE, DocumentDetails("school", isFavorite = true))
     private val spaces = FakeSpaceRepository(family)
     private val documents = FakeDocumentRepository(listOf(passport, report))
 
@@ -75,13 +74,27 @@ class SpaceDetailViewModelTest {
             assertThat((expectMostRecentItem() as SpaceDetailUiState.Ready).documents).containsExactly(report)
 
             viewModel.showMember(null)
-            viewModel.showCategory(DocumentCategory.IDENTITY)
+            viewModel.showCategory("identity")
             assertThat((expectMostRecentItem() as SpaceDetailUiState.Ready).documents).containsExactly(passport)
 
             viewModel.showFavorites()
             val state = expectMostRecentItem() as SpaceDetailUiState.Ready
             assertThat(state.documents).containsExactly(report)
             assertThat(state.filter.category).isNull()
+        }
+    }
+
+    @Test
+    fun `a category taken off the list takes its filter with it`() = runTest {
+        val viewModel = viewModel(User("u1", "Panos", null))
+        viewModel.uiState.test {
+            viewModel.showCategory("identity")
+            assertThat((expectMostRecentItem() as SpaceDetailUiState.Ready).documents).containsExactly(passport)
+
+            spaces.spaces.value = listOf(family.copy(categories = listOf("health")))
+            val state = expectMostRecentItem() as SpaceDetailUiState.Ready
+            assertThat(state.filter.category).isNull()
+            assertThat(state.documents).containsExactly(report, passport).inOrder()
         }
     }
 

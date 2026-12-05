@@ -56,6 +56,7 @@ internal class FakeSpaceRepository(space: Space) : SpaceRepository {
     override suspend fun cancelEmailInvite(spaceId: String, email: String) = Unit
     override suspend fun setRole(spaceId: String, memberId: String, role: Role) = Unit
     override suspend fun setBirthday(spaceId: String, memberId: String, day: Long?) = Unit
+    override suspend fun setCategories(spaceId: String, categories: List<String>) = Unit
     override suspend fun removeMember(space: Space, memberId: String) = Unit
     override suspend fun resetInviteCode(space: Space) = Unit
     override suspend fun leaveSpace(spaceId: String) = Unit

@@ -42,7 +42,6 @@ The app stores everything in a Firebase project that you own. Files need Cloud S
    npm install -g firebase-tools
    firebase login
    cd firebase
-   npm --prefix functions install
    firebase deploy
    ```
 

@@ -9,8 +9,8 @@ import com.google.firebase.firestore.DocumentSnapshot
 import com.google.firebase.firestore.DocumentSnapshot.ServerTimestampBehavior
 import com.kokouliss.vaultanything.core.domain.model.ActivityAction
 import com.kokouliss.vaultanything.core.domain.model.ActivityEntry
+import com.kokouliss.vaultanything.core.domain.model.DEFAULT_CATEGORIES
 import com.kokouliss.vaultanything.core.domain.model.Document
-import com.kokouliss.vaultanything.core.domain.model.DocumentCategory
 import com.kokouliss.vaultanything.core.domain.model.DocumentDetails
 import com.kokouliss.vaultanything.core.domain.model.DocumentKind
 import com.kokouliss.vaultanything.core.domain.model.Emergency
@@ -27,12 +27,15 @@ import kotlinx.coroutines.flow.distinctUntilChangedBy
 
 // Document layout. firebase/firestore.rules and firebase/storage.rules validate the same names; change them together.
 //
-// spaces/{spaceId}                         name, ownerId, memberIds[], members{uid: {name, role, birthDay?}}, inviteCode, invitedEmails[], createdAt
+// spaces/{spaceId}                         name, ownerId, memberIds[], members{uid: {name, role, birthDay?}}, inviteCode, invitedEmails[],
+//                                          categories[]?, createdAt. categories: what documents are kept under, edited by the adults;
+//                                          absent means DEFAULT_CATEGORIES in core/domain.
 //                                          role is "adult" or "child". The owner is always an adult. birthDay (days since 1970) is set
 //                                          by an adult; comeOfAge in firebase/functions makes the child an adult on their 18th birthday.
 // invites/{inviteCode}                     spaceId
-// spaces/{spaceId}/documents/{documentId}  ownerId: whose document it is; title, kind (file|image|link), category, tags[], favorite,
-//                                          expiresDay?, note?, link?, fileName?, mimeType?, sizeBytes?, uploaded?, thumbnail? (JPEG bytes),
+// spaces/{spaceId}/documents/{documentId}  ownerId: whose document it is; title, kind (file|image|link), category (a name, or ""), tags[],
+//                                          favorite, expiresDay?, dateDay? (the day it is about), note?, link?, fileName?, mimeType?,
+//                                          sizeBytes?, uploaded?, thumbnail? (JPEG bytes),
 //                                          text?, locked, addedById, addedByName, createdAt, updatedAt
 //                                          locked: behind the owner's PIN. Other adults see it only with an unlock (below).
 // spaces/{spaceId}/activity/{entryId}      at, actorId, actorName, action (added|opened|deleted|shared|pin_reset|grew_up|emergency),
@@ -77,6 +80,8 @@ internal object Fields {
     const val TAGS = "tags"
     const val FAVORITE = "favorite"
     const val EXPIRES_DAY = "expiresDay"
+    const val DATE_DAY = "dateDay"
+    const val CATEGORIES = "categories"
     const val NOTE = "note"
     const val LINK = "link"
     const val FILE_NAME = "fileName"
@@ -128,6 +133,7 @@ internal fun DocumentSnapshot.toSpace(): Space? {
         inviteCode = getString(Fields.INVITE_CODE).orEmpty(),
         members = members,
         invitedEmails = (get(Fields.INVITED_EMAILS) as? List<*>).orEmpty().filterIsInstance<String>(),
+        categories = (get(Fields.CATEGORIES) as? List<*>)?.filterIsInstance<String>()?.distinct() ?: DEFAULT_CATEGORIES,
     )
 }
 
@@ -141,9 +147,10 @@ internal fun DocumentSnapshot.toDocument(spaceId: String): Document? {
         title = getString(Fields.TITLE).orEmpty(),
         kind = DocumentKind.fromKey(getString(Fields.KIND)),
         details = DocumentDetails(
-            category = DocumentCategory.fromKey(getString(Fields.CATEGORY)),
+            category = getString(Fields.CATEGORY).orEmpty(),
             tags = (get(Fields.TAGS) as? List<*>).orEmpty().filterIsInstance<String>(),
             expiresDay = getLong(Fields.EXPIRES_DAY),
+            dateDay = getLong(Fields.DATE_DAY),
             note = getString(Fields.NOTE),
             isFavorite = getBoolean(Fields.FAVORITE) == true,
         ),
@@ -204,10 +211,11 @@ internal fun DocumentSnapshot.toEmergency(): Emergency? {
 
 /** The fields of [details] as the document stores them. A detail that is not set is written as absent. */
 internal fun DocumentDetails.toMap(): Map<String, Any?> = mapOf(
-    Fields.CATEGORY to category.key,
+    Fields.CATEGORY to category,
     Fields.TAGS to tags,
     Fields.FAVORITE to isFavorite,
     Fields.EXPIRES_DAY to expiresDay,
+    Fields.DATE_DAY to dateDay,
     Fields.NOTE to note?.takeIf { it.isNotBlank() },
 )
 

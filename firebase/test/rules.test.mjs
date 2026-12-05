@@ -332,6 +332,17 @@ test("an adult sets another member's birthday; nobody sets their own, and a name
   // A birthday that is not a number is not refused, for the reason given at setsRole in the rules.
 });
 
+test("an adult edits the family's categories; a child does not, and the list has a shape", async () => {
+  const set = (db, categories) => updateDoc(doc(db, SPACE), { categories });
+  await assertSucceeds(set(member(), ['identity', 'health', 'Pets']));
+  await assertSucceeds(set(owner(), []));
+  await assertFails(set(kid(), ['identity']));
+  await assertFails(set(stranger(), ['identity']));
+  await assertFails(set(owner(), 'identity'));
+  await assertFails(set(owner(), Array(21).fill('c')));
+  await assertFails(updateDoc(doc(member(), SPACE), { categories: ['Pets'], name: 'Renamed' }));
+});
+
 test('the owner hands the space to a member on the way out, who becomes an adult', async () => {
   const handOver = (db, to, extra = {}) =>
     updateDoc(doc(db, SPACE), { ownerId: to, memberIds: arrayRemove('owner'), 'members.owner': deleteField(), ...extra });
@@ -500,7 +511,9 @@ test('documents with a wrong shape are rejected', async () => {
   await assertFails(add({ title: '' }));
   await assertFails(add({ title: 'x'.repeat(101) }));
   await assertFails(add({ kind: 'video' }));
-  await assertFails(add({ category: 'pets' }));
+  await assertFails(add({ category: 7 }));
+  await assertFails(add({ category: 'x'.repeat(31) }));
+  await assertFails(add({ dateDay: 'yesterday' }));
   await assertFails(add({ tags: 'car' }));
   await assertFails(add({ tags: Array(11).fill('t') }));
   await assertFails(add({ favorite: 'yes' }));
@@ -521,7 +534,7 @@ test('documents with a wrong shape are rejected', async () => {
 
 test("a document's words change, its file and owner do not", async () => {
   const edit = (db, path, data) => updateDoc(doc(db, path), data);
-  const words = { title: 'Passport (new)', category: 'identity', tags: ['travel'], favorite: true, expiresDay: 21000, note: 'Renewed', updatedAt: serverTimestamp() };
+  const words = { title: 'Passport (new)', category: 'Travel', tags: ['travel'], favorite: true, expiresDay: 21000, dateDay: 17000, note: 'Renewed', updatedAt: serverTimestamp() };
   await assertSucceeds(edit(owner(), OWNERS_PASSPORT, words));
   await assertSucceeds(edit(owner(), KIDS_REPORT, words));
   await assertSucceeds(edit(kid(), KIDS_REPORT, { favorite: true }));

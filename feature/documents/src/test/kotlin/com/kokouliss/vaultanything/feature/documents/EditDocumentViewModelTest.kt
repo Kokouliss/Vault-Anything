@@ -2,7 +2,7 @@ package com.kokouliss.vaultanything.feature.documents
 
 import com.google.common.truth.Truth.assertThat
 import com.kokouliss.vaultanything.core.domain.model.Document
-import com.kokouliss.vaultanything.core.domain.model.DocumentCategory
+import com.kokouliss.vaultanything.core.domain.model.DEFAULT_CATEGORIES
 import com.kokouliss.vaultanything.core.domain.model.DocumentDetails
 import com.kokouliss.vaultanything.core.domain.model.DocumentKind
 import com.kokouliss.vaultanything.core.domain.model.Member
@@ -70,19 +70,21 @@ class EditDocumentViewModelTest {
     fun `a picked file names the document and is saved with its details`() = runTest {
         val viewModel = viewModel(EditDocumentKey("s1"))
         viewModel.setFile("content://files/1", "Car insurance 2026.pdf")
-        viewModel.setCategory(DocumentCategory.CAR)
+        viewModel.setCategory("car")
         viewModel.setTags("insurance, car,insurance")
         viewModel.setExpiresDay(20_500)
+        viewModel.setDateDay(20_100)
         viewModel.setNote("  Renew in June  ")
         viewModel.setFavorite(true)
 
         assertThat(viewModel.uiState.value.title).isEqualTo("Car insurance 2026")
+        assertThat(viewModel.uiState.value.categories).isEqualTo(DEFAULT_CATEGORIES)
         viewModel.save()
 
         assertThat(viewModel.uiState.value.savedId).isEqualTo("new")
         val saved = documents.added.single()
         assertThat(saved.ownerId).isEqualTo("u1")
-        assertThat(saved.details).isEqualTo(DocumentDetails(DocumentCategory.CAR, listOf("insurance", "car"), 20_500, "Renew in June", true))
+        assertThat(saved.details).isEqualTo(DocumentDetails("car", listOf("insurance", "car"), 20_500, "Renew in June", true, 20_100))
     }
 
     @Test
@@ -125,7 +127,7 @@ class EditDocumentViewModelTest {
         documents.documents.value = listOf(
             Document(
                 "d1", "s1", "u3", "School report", DocumentKind.FILE,
-                DocumentDetails(DocumentCategory.SCHOOL, listOf("2026")), fileName = "report.pdf",
+                DocumentDetails("school", listOf("2026")), fileName = "report.pdf",
             ),
         )
         val viewModel = viewModel(EditDocumentKey("s1", documentId = "d1"))

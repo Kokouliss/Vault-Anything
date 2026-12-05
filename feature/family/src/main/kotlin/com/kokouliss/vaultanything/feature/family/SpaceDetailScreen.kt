@@ -26,6 +26,7 @@ import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -78,6 +79,7 @@ import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.PreviewLightDark
@@ -88,10 +90,11 @@ import com.google.zxing.BarcodeFormat
 import com.google.zxing.qrcode.QRCodeWriter
 import com.kokouliss.vaultanything.core.domain.model.ADULT_AGE
 import com.kokouliss.vaultanything.core.domain.model.Document
-import com.kokouliss.vaultanything.core.domain.model.DocumentCategory
 import com.kokouliss.vaultanything.core.domain.model.DocumentDetails
 import com.kokouliss.vaultanything.core.domain.model.DocumentKind
 import com.kokouliss.vaultanything.core.domain.model.InviteCode
+import com.kokouliss.vaultanything.core.domain.model.MAX_CATEGORIES
+import com.kokouliss.vaultanything.core.domain.model.MAX_CATEGORY_LENGTH
 import com.kokouliss.vaultanything.core.domain.model.MILLIS_PER_DAY
 import com.kokouliss.vaultanything.core.domain.model.Member
 import com.kokouliss.vaultanything.core.domain.model.Role as MemberRole
@@ -112,10 +115,10 @@ import com.kokouliss.vaultanything.core.ui.component.PopIn
 import com.kokouliss.vaultanything.core.ui.component.TextInputDialog
 import com.kokouliss.vaultanything.core.ui.component.UndoSnackbar
 import com.kokouliss.vaultanything.core.ui.component.canUseDeviceLock
+import com.kokouliss.vaultanything.core.ui.component.categoryLabel
 import com.kokouliss.vaultanything.core.ui.component.confirmWithDeviceLock
 import com.kokouliss.vaultanything.core.ui.component.destructiveMenuItemColors
 import com.kokouliss.vaultanything.core.ui.component.expiryLabel
-import com.kokouliss.vaultanything.core.ui.component.label
 import com.kokouliss.vaultanything.core.ui.component.pageWidth
 import com.kokouliss.vaultanything.core.ui.component.pressScale
 import com.kokouliss.vaultanything.core.ui.component.rememberPaperScroll
@@ -126,7 +129,7 @@ import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
 import kotlinx.coroutines.launch
 
-private enum class SpaceDialog { None, Rename, Leave, Delete, ResetCode }
+private enum class SpaceDialog { None, Rename, Categories, Leave, Delete, ResetCode }
 
 @Composable
 internal fun SpaceDetailRoute(
@@ -177,6 +180,7 @@ internal fun SpaceDetailRoute(
         onShowFavorites = viewModel::showFavorites,
         onSearch = viewModel::search,
         onRenameSpace = viewModel::renameSpace,
+        onSetCategories = viewModel::setCategories,
         onShareCode = { space ->
             val text = resources.getString(
                 R.string.feature_family_share_text,
@@ -263,10 +267,12 @@ internal fun SpaceDetailScreen(
     onOpenDocument: (documentId: String) -> Unit,
     onAddDocument: (ownerId: String) -> Unit,
     onShowMember: (memberId: String?) -> Unit,
-    onShowCategory: (DocumentCategory?) -> Unit,
+    onShowCategory: (String?) -> Unit,
     onShowFavorites: () -> Unit,
     onSearch: (String) -> Unit,
     onRenameSpace: (String) -> Unit,
+    /** The whole list the space's documents pick their category from. */
+    onSetCategories: (List<String>) -> Unit,
     onShareCode: (Space) -> Unit,
     onResetCode: () -> Unit,
     onInviteEmail: (String) -> Unit,
@@ -378,6 +384,14 @@ internal fun SpaceDetailScreen(
             },
             onDismiss = closeDialog,
         )
+        SpaceDialog.Categories -> CategoriesDialog(
+            initial = ready?.space?.categories.orEmpty(),
+            onConfirm = {
+                onSetCategories(it)
+                closeDialog()
+            },
+            onDismiss = closeDialog,
+        )
         SpaceDialog.Leave -> ConfirmDialog(
             title = stringResource(R.string.feature_family_leave_space),
             text = stringResource(R.string.feature_family_leave_confirm_text),
@@ -430,7 +444,7 @@ private fun Documents(
     state: SpaceDetailUiState.Ready,
     onOpenDocument: (String) -> Unit,
     onShowMember: (String?) -> Unit,
-    onShowCategory: (DocumentCategory?) -> Unit,
+    onShowCategory: (String?) -> Unit,
     onShowFavorites: () -> Unit,
     onSearch: (String) -> Unit,
     onUnlock: (ownerId: String) -> Unit,
@@ -505,11 +519,11 @@ private fun Documents(
                         label = { Text(stringResource(R.string.feature_family_favorites)) },
                     )
                 }
-                items(DocumentCategory.entries, key = { it.key }) { category ->
+                items(state.space.categories, key = { it }) { category ->
                     FilterChip(
                         selected = state.filter.category == category,
                         onClick = { onShowCategory(category) },
-                        label = { Text(stringResource(category.label)) },
+                        label = { Text(categoryLabel(category)) },
                     )
                 }
             }
@@ -585,7 +599,8 @@ private fun DocumentCard(document: Document, ownerName: String?, today: Long, on
             supportingContent = {
                 val parts = listOfNotNull(
                     ownerName,
-                    stringResource(document.details.category.label),
+                    document.details.category.takeIf { it.isNotEmpty() }?.let { categoryLabel(it) },
+                    document.details.dateDay?.let { LocalDate.ofEpochDay(it).format(DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM)) },
                     document.daysLeft(today)?.let { expiryLabel(it) },
                     if (document.isUploaded) null else stringResource(R.string.feature_family_uploading),
                 )
@@ -635,6 +650,62 @@ private fun ExpiringCard(expiring: List<Document>, today: Long, names: Map<Strin
     }
 }
 
+/** The space's categories: each can go, a new one is typed in, and Save stores the whole list. */
+@Composable
+private fun CategoriesDialog(initial: List<String>, onConfirm: (List<String>) -> Unit, onDismiss: () -> Unit) {
+    var items by rememberSaveable { mutableStateOf(initial) }
+    var draft by rememberSaveable { mutableStateOf("") }
+    val name = draft.trim()
+    // shortcut: a duplicate is the same spelling only, so a typed "Health" stands next to the built-in one, until labels are compared.
+    val canAdd = name.isNotEmpty() && name !in items && items.size < MAX_CATEGORIES
+    val add = {
+        if (canAdd) {
+            items = items + name
+            draft = ""
+        }
+    }
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.feature_family_categories)) },
+        text = {
+            Column(Modifier.verticalScroll(rememberScrollState())) {
+                Text(stringResource(R.string.feature_family_categories_hint), Modifier.padding(bottom = 8.dp), style = MaterialTheme.typography.bodyMedium)
+                items.forEach { category ->
+                    val label = categoryLabel(category)
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text(label, Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        IconButton(onClick = { items = items - category }) {
+                            AppIcon(AppIcons.Close, stringResource(R.string.feature_family_remove_category, label))
+                        }
+                    }
+                }
+                OutlinedTextField(
+                    value = draft,
+                    onValueChange = { draft = it.take(MAX_CATEGORY_LENGTH) },
+                    label = { Text(stringResource(R.string.feature_family_new_category)) },
+                    singleLine = true,
+                    enabled = items.size < MAX_CATEGORIES,
+                    keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences, imeAction = ImeAction.Done),
+                    keyboardActions = KeyboardActions(onDone = { add() }),
+                    trailingIcon = {
+                        IconButton(onClick = add, enabled = canAdd) {
+                            AppIcon(AppIcons.Add, stringResource(R.string.feature_family_add_category))
+                        }
+                    },
+                    supportingText = if (items.size >= MAX_CATEGORIES) {
+                        { Text(stringResource(R.string.feature_family_categories_full, MAX_CATEGORIES)) }
+                    } else {
+                        null
+                    },
+                    modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
+                )
+            }
+        },
+        confirmButton = { TextButton(onClick = { onConfirm(items) }) { Text(stringResource(CoreR.string.core_ui_save)) } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(CoreR.string.core_ui_cancel)) } },
+    )
+}
+
 @Composable
 private fun SpaceMenu(state: SpaceDetailUiState.Ready, onSelect: (SpaceDialog) -> Unit, onSetAllLocked: (Boolean) -> Unit, onOpenActivity: () -> Unit) {
     var expanded by remember { mutableStateOf(false) }
@@ -655,6 +726,11 @@ private fun SpaceMenu(state: SpaceDetailUiState.Ready, onSelect: (SpaceDialog) -
                         expanded = false
                         onOpenActivity()
                     },
+                )
+                DropdownMenuItem(
+                    text = { Text(stringResource(R.string.feature_family_categories)) },
+                    leadingIcon = { AppIcon(AppIcons.Folder, null) },
+                    onClick = { select(SpaceDialog.Categories) },
                 )
             }
             // Locking takes a PIN. Unlocking everything takes the locked ones being open already, or no PIN left to ask for.
@@ -983,9 +1059,9 @@ private fun SpaceDetailScreenPreview() {
                 ),
                 currentUserId = "u1",
                 allDocuments = listOf(
-                    Document("d1", "1", "u1", "Passport", DocumentKind.FILE, DocumentDetails(DocumentCategory.IDENTITY, expiresDay = today + 40, isFavorite = true)),
-                    Document("d2", "1", "u3", "School report", DocumentKind.IMAGE, DocumentDetails(DocumentCategory.SCHOOL)),
-                    Document("d3", "1", "u2", "Insurance portal", DocumentKind.LINK, DocumentDetails(DocumentCategory.CAR), link = "https://example.com"),
+                    Document("d1", "1", "u1", "Passport", DocumentKind.FILE, DocumentDetails("identity", expiresDay = today + 40, isFavorite = true)),
+                    Document("d2", "1", "u3", "School report", DocumentKind.IMAGE, DocumentDetails("school", dateDay = today - 12)),
+                    Document("d3", "1", "u2", "Insurance portal", DocumentKind.LINK, DocumentDetails("car"), link = "https://example.com"),
                 ),
                 today = today,
             ),
@@ -998,6 +1074,7 @@ private fun SpaceDetailScreenPreview() {
             onShowFavorites = {},
             onSearch = {},
             onRenameSpace = {},
+            onSetCategories = {},
             onShareCode = {},
             onResetCode = {},
             onInviteEmail = {},

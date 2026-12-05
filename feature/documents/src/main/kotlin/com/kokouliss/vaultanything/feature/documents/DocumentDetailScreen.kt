@@ -1,11 +1,9 @@
 package com.kokouliss.vaultanything.feature.documents
 
 import android.content.ActivityNotFoundException
-import android.content.ClipData
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
-import android.os.Build
 import android.os.Bundle
 import android.os.CancellationSignal
 import android.os.ParcelFileDescriptor
@@ -24,14 +22,12 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.AssistChip
@@ -62,8 +58,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.platform.ClipEntry
-import androidx.compose.ui.platform.LocalClipboard
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
@@ -81,7 +75,6 @@ import androidx.core.content.FileProvider
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.print.PrintHelper
 import com.kokouliss.vaultanything.core.domain.model.Document
-import com.kokouliss.vaultanything.core.domain.model.DocumentCategory
 import com.kokouliss.vaultanything.core.domain.model.DocumentDetails
 import com.kokouliss.vaultanything.core.domain.model.DocumentKind
 import com.kokouliss.vaultanything.core.domain.model.SHARE_HOURS
@@ -100,7 +93,7 @@ import com.kokouliss.vaultanything.core.ui.component.confirmWithDeviceLock
 import com.kokouliss.vaultanything.core.ui.component.destructiveMenuItemColors
 import com.kokouliss.vaultanything.core.ui.component.expiryLabel
 import com.kokouliss.vaultanything.core.ui.component.icon
-import com.kokouliss.vaultanything.core.ui.component.label
+import com.kokouliss.vaultanything.core.ui.component.categoryLabel
 import com.kokouliss.vaultanything.core.ui.component.pageWidth
 import com.kokouliss.vaultanything.core.ui.component.rememberImageBitmap
 import com.kokouliss.vaultanything.core.ui.component.rememberPaperScroll
@@ -482,10 +475,15 @@ private fun Details(state: DocumentDetailUiState.Ready, isKept: Boolean) {
     val context = LocalContext.current
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            AssistChip(onClick = {}, enabled = false, label = { Text(stringResource(document.details.category.label)) })
+            if (document.details.category.isNotEmpty()) {
+                AssistChip(onClick = {}, enabled = false, label = { Text(categoryLabel(document.details.category)) })
+            }
             document.details.tags.forEach { tag -> AssistChip(onClick = {}, enabled = false, label = { Text(tag) }) }
         }
         Line(stringResource(R.string.feature_documents_belongs_to, state.ownerName))
+        document.details.dateDay?.let { day ->
+            Line(stringResource(R.string.feature_documents_dated, LocalDate.ofEpochDay(day).format(DateTimeFormatter.ofLocalizedDate(FormatStyle.LONG))))
+        }
         document.daysLeft(state.today)?.let { days ->
             val date = LocalDate.ofEpochDay(document.details.expiresDay!!).format(DateTimeFormatter.ofLocalizedDate(FormatStyle.LONG))
             Line(
@@ -509,7 +507,6 @@ private fun Details(state: DocumentDetailUiState.Ready, isKept: Boolean) {
         }
         Line(stringResource(R.string.feature_documents_added_by, document.addedByName))
         if (isKept) Line(stringResource(R.string.feature_documents_kept))
-        document.text?.takeIf { it.isNotBlank() }?.let { Words(it) }
     }
 }
 
@@ -572,34 +569,6 @@ private fun LinkDialog(onPick: (hours: Int) -> Unit, onDismiss: () -> Unit) {
         confirmButton = {},
         dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(CoreR.string.core_ui_cancel)) } },
     )
-}
-
-/** The words read off the paper, to copy a number or a name off it without typing. */
-@Composable
-private fun Words(text: String) {
-    val clipboard = LocalClipboard.current
-    val context = LocalContext.current
-    val scope = rememberCoroutineScope()
-    val label = stringResource(R.string.feature_documents_words)
-    Row(Modifier.padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-        Text(label, Modifier.weight(1f).semantics { heading() }, style = MaterialTheme.typography.titleMedium)
-        IconButton(
-            onClick = {
-                scope.launch {
-                    clipboard.setClipEntry(ClipEntry(ClipData.newPlainText(label, text)))
-                    // Android 13 and up says "Copied" by itself.
-                    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) {
-                        Toast.makeText(context, R.string.feature_documents_copied, Toast.LENGTH_SHORT).show()
-                    }
-                }
-            },
-        ) {
-            AppIcon(AppIcons.ContentCopy, stringResource(R.string.feature_documents_copy_words))
-        }
-    }
-    SelectionContainer {
-        Text(text, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-    }
 }
 
 @Composable
@@ -686,7 +655,7 @@ private fun DocumentDetailScreenPreview() {
                     ownerId = "u1",
                     title = "Passport",
                     kind = DocumentKind.FILE,
-                    details = DocumentDetails(DocumentCategory.IDENTITY, listOf("travel", "Panos"), today + 40, "Renew at the police station.", true),
+                    details = DocumentDetails("identity", listOf("travel", "Panos"), today + 40, "Renew at the police station.", true, dateDay = today - 300),
                     fileName = "passport.pdf",
                     mimeType = "application/pdf",
                     sizeBytes = 1_234_567,

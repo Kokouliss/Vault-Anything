@@ -102,6 +102,12 @@
     <string name="feature_family_reset">Ορισμός</string>
     <string name="feature_family_pin_reset_done">%1$s έχει νέο PIN.</string>
     <string name="feature_family_activity">Δραστηριότητα</string>
+    <string name="feature_family_categories">Κατηγορίες</string>
+    <string name="feature_family_categories_hint">Κάθε έγγραφο σε αυτόν τον χώρο διαλέγει κατηγορία από αυτή τη λίστα. Όταν μια κατηγορία βγει από τη λίστα, τα έγγραφα που την έχουν μένουν όπως είναι.</string>
+    <string name="feature_family_new_category">Νέα κατηγορία</string>
+    <string name="feature_family_add_category">Προσθήκη</string>
+    <string name="feature_family_remove_category">Αφαίρεση: %1$s</string>
+    <string name="feature_family_categories_full">Έως %1$d κατηγορίες</string>
     <string name="feature_family_activity_empty_title">Τίποτα ακόμη</string>
     <string name="feature_family_activity_empty_body">Ποιος πρόσθεσε, άνοιξε ή διέγραψε ένα έγγραφο φαίνεται εδώ, για τους ενήλικες του χώρου.</string>
     <string name="feature_family_activity_added">%1$s πρόσθεσε: %2$s</string>

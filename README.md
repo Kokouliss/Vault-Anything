@@ -33,7 +33,7 @@ The app stores everything in a Firebase project that you own. Files need Cloud S
 4. Go to **Build > Firestore Database** and create a database in **production mode**. Choose a location close to you, for example `eur3 (Europe)`. The location cannot be changed later.
 5. Go to **Build > Storage** and press **Get started**, in production mode, in the same location.
 6. Go to **Project settings > Your apps**, add an **Android app**, and enter:
-   - Package name: `com.kokouliss.vaultanything`
+   - Package name: `com.vaultanything.app`
    - SHA-1: `5E:BF:9C:15:BD:EF:A2:D2:88:F0:B2:39:01:8C:A5:5A:48:5E:2A:E8`. The console calls this field optional, but Google sign-in does not work without it. To add it later, open **Project settings > Your apps**, pick the Android app and press **Add fingerprint**.
 7. Download `google-services.json`. For builds on your own computer, put it in the `app` folder, so the file is `app/google-services.json` (it is ignored by git on purpose). For the builds GitHub makes, go to the repository's **Settings → Secrets and variables → Actions** and add a repository secret named `GOOGLE_SERVICES_JSON` with the whole content of the file. Do this after step 3, because the file must contain the Google sign-in client id.
 8. Deploy the security rules, the clean-up functions and the invite page. On a computer with [Node.js](https://nodejs.org) 22 or newer, in this folder:

@@ -24,7 +24,8 @@ android {
     namespace = "com.kokouliss.vaultanything"
 
     defaultConfig {
-        applicationId = "com.kokouliss.vaultanything"
+        // The name a phone and a password manager know the app by; the code keeps its own package. Chosen by Panos (2026-12-05).
+        applicationId = "com.vaultanything.app"
         versionCode = buildNumber
         versionName = "0.1.$buildNumber"
     }

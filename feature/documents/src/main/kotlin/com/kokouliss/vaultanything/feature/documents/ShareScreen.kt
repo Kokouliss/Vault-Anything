@@ -38,6 +38,7 @@ import com.kokouliss.vaultanything.core.ui.component.BackButton
 import com.kokouliss.vaultanything.core.ui.component.EmptyState
 import com.kokouliss.vaultanything.core.ui.component.LoadingCrossfade
 import com.kokouliss.vaultanything.core.ui.component.pageWidth
+import com.kokouliss.vaultanything.core.ui.theme.tabular
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
 import kotlinx.coroutines.flow.SharingStarted
@@ -82,7 +83,7 @@ internal fun ShareRoute(onPickSpace: (spaceId: String) -> Unit, onBack: () -> Un
                                     colors = ListItemDefaults.colors(containerColor = Color.Transparent),
                                     headlineContent = { Text(space.name, style = MaterialTheme.typography.titleMedium) },
                                     supportingContent = {
-                                        Text(pluralStringResource(R.plurals.feature_documents_member_count, space.members.size, space.members.size))
+                                        Text(pluralStringResource(R.plurals.feature_documents_member_count, space.members.size, space.members.size), style = MaterialTheme.typography.bodyMedium.tabular())
                                     },
                                 )
                             }

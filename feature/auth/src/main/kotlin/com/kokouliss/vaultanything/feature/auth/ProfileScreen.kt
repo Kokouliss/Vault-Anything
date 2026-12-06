@@ -60,6 +60,7 @@ import com.kokouliss.vaultanything.core.domain.repository.PinResult
 import com.kokouliss.vaultanything.core.domain.repository.UNLOCK_MINUTES
 import com.kokouliss.vaultanything.core.ui.R as CoreR
 import com.kokouliss.vaultanything.core.ui.component.AnyKindWordmark
+import com.kokouliss.vaultanything.core.ui.component.ChoiceRow
 import com.kokouliss.vaultanything.core.ui.component.AppIcon
 import com.kokouliss.vaultanything.core.ui.component.AppIcons
 import com.kokouliss.vaultanything.core.ui.component.BackButton
@@ -231,25 +232,19 @@ internal fun ProfileScreen(
             }
             HorizontalDivider()
 
-            SectionTitle(stringResource(R.string.feature_auth_appearance))
-            Column(Modifier.selectableGroup()) {
-                NightModes.forEach { (mode, label) ->
-                    Choice(stringResource(label), selected = nightMode == mode, onClick = { onNightModeChange(mode) })
-                }
-            }
-            HorizontalDivider(Modifier.padding(top = 8.dp))
-
-            SectionTitle(stringResource(R.string.feature_auth_language))
-            Column(Modifier.selectableGroup()) {
-                Choice(
-                    label = stringResource(R.string.feature_auth_same_as_phone),
-                    selected = languageTag == SYSTEM_LANGUAGE,
-                    onClick = { onLanguageChange(SYSTEM_LANGUAGE) },
-                )
-                Languages.forEach { (tag, name) ->
-                    Choice(label = name, selected = languageTag == tag, onClick = { onLanguageChange(tag) })
-                }
-            }
+            // One row per setting: what it is set to, and a menu with the other choices.
+            ChoiceRow(
+                title = stringResource(R.string.feature_auth_appearance),
+                options = NightModes.map { (mode, label) -> mode to stringResource(label) },
+                selected = nightMode,
+                onSelect = onNightModeChange,
+            )
+            ChoiceRow(
+                title = stringResource(R.string.feature_auth_language),
+                options = listOf(SYSTEM_LANGUAGE to stringResource(R.string.feature_auth_same_as_phone)) + Languages,
+                selected = languageTag,
+                onSelect = onLanguageChange,
+            )
             HorizontalDivider(Modifier.padding(top = 8.dp))
 
             SectionTitle(stringResource(R.string.feature_auth_pin_section))

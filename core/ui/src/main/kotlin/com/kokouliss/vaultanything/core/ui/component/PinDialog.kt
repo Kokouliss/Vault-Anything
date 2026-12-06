@@ -1,10 +1,13 @@
 package com.kokouliss.vaultanything.core.ui.component
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import com.kokouliss.vaultanything.core.domain.repository.PIN_MAX_LENGTH
@@ -27,6 +30,9 @@ fun PinDialog(
     supportingText: String = stringResource(R.string.core_ui_pin_hint),
 ) {
     var tooShort by rememberSaveable { mutableStateOf(false) }
+    // A refused PIN is felt as well as read.
+    val haptics = LocalHapticFeedback.current
+    LaunchedEffect(result) { if (result != null && result != PinResult.Ok) haptics.performHapticFeedback(HapticFeedbackType.Reject) }
     TextInputDialog(
         title = title,
         label = stringResource(R.string.core_ui_pin),

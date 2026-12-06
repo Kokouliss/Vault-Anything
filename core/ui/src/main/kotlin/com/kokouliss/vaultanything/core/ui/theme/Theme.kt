@@ -1,24 +1,57 @@
 package com.kokouliss.vaultanything.core.ui.theme
 
+import androidx.annotation.FontRes
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Shapes
 import androidx.compose.material3.Typography
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.text.ExperimentalTextApi
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontVariation
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.kokouliss.vaultanything.core.ui.R
 
-// Headings in the phone's serif, like the printed head of a notepad. It has Greek letters too.
+/** One cut of a variable font file per weight the app writes in. [opticalSize] picks the drawing made for that size of letter. */
+@OptIn(ExperimentalTextApi::class)
+private fun family(@FontRes font: Int, opticalSize: Float? = null) = FontFamily(
+    listOf(FontWeight.Normal, FontWeight.Medium, FontWeight.SemiBold, FontWeight.Bold).map { weight ->
+        val axes = listOfNotNull(FontVariation.weight(weight.weight), opticalSize?.let { FontVariation.Setting("opsz", it) })
+        Font(font, weight, variationSettings = FontVariation.Settings(*axes.toTypedArray()))
+    },
+)
+
+// The two faces of every AnyKind app travel with it, so a heading looks the same on every phone, and
+// both have Greek. Literata is a book face, for headings; its large cut is drawn for big letters.
+private val Headings = family(R.font.core_ui_literata, opticalSize = 28f)
+private val SmallHeadings = family(R.font.core_ui_literata)
+private val Writing = family(R.font.core_ui_inter)
+
+// Inter is drawn with its own room between letters; Material's extra spacing is for Roboto.
+private fun TextStyle.written() = copy(fontFamily = Writing, letterSpacing = 0.sp)
+
 private val AppTypography = Typography().run {
     copy(
-        headlineLarge = headlineLarge.copy(fontFamily = FontFamily.Serif),
-        headlineMedium = headlineMedium.copy(fontFamily = FontFamily.Serif),
-        headlineSmall = headlineSmall.copy(fontFamily = FontFamily.Serif),
-        titleLarge = titleLarge.copy(fontFamily = FontFamily.Serif),
-        titleMedium = titleMedium.copy(fontFamily = FontFamily.Serif),
-        titleSmall = titleSmall.copy(fontFamily = FontFamily.Serif),
+        displayLarge = displayLarge.copy(fontFamily = Headings),
+        displayMedium = displayMedium.copy(fontFamily = Headings),
+        displaySmall = displaySmall.copy(fontFamily = Headings),
+        headlineLarge = headlineLarge.copy(fontFamily = Headings),
+        headlineMedium = headlineMedium.copy(fontFamily = Headings),
+        headlineSmall = headlineSmall.copy(fontFamily = Headings),
+        titleLarge = titleLarge.copy(fontFamily = Headings),
+        titleMedium = titleMedium.copy(fontFamily = SmallHeadings),
+        titleSmall = titleSmall.copy(fontFamily = SmallHeadings),
+        bodyLarge = bodyLarge.written(),
+        bodyMedium = bodyMedium.written(),
+        bodySmall = bodySmall.written(),
+        labelLarge = labelLarge.written(),
+        labelMedium = labelMedium.written(),
+        labelSmall = labelSmall.written(),
     )
 }
 

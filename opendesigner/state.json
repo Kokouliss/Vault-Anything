@@ -596,7 +596,7 @@
   "taste": {},
   "research": {},
   "hashes": {
-    "DESIGN.md": "ccb4fad2365642a8",
+    "DESIGN.md": "9824de204a0c1d1c",
     "PRODUCT.md": "8aa51627be990584"
   },
   "exports": {
@@ -969,7 +969,13 @@
       "STD-visual-details-65",
       "STD-visual-details-66"
     ],
-    "overridden": {},
+    "overridden": {
+      "STD-visual-details-66": {
+        "why": "Black on white, as in List",
+        "decision": "D-0034",
+        "date": "2026-12-06"
+      }
+    },
     "project": [],
     "retired_seen": [],
     "records": {

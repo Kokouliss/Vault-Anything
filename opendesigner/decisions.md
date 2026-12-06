@@ -498,3 +498,10 @@ Append-only, ADR-style (spec 7.9): one entry per decision, newest last. A later 
 ## D-0033 · profile.handoff = "yes"
 - set_by: chosen · locked: no · date: 2026-12-06 · supersedes: none · source_ref: none
 - reason: Panos chose Yes, write the note on the decision card of 2026-12-06 01:13 UTC
+
+## D-0034 · override STD-visual-details-66 (house standard)
+- set_by: chosen · locked: no · date: 2026-12-06 · supersedes: D-0006 · source_ref: none
+- reason: Black on white, as in List
+- house standard STD-visual-details-66: A product that uses pure white (#FFFFFF) as a surface, text or icon colour never also uses pure black (#000000), and the reverse. Pair pure white with an off-black (such as #111111) and pure black with an off-white. Transparent black or white in shadows, scrims and overlays does not count.
+- why the house follows it: The owner's rule for every project: the two extremes together are harsh and cause problems later.
+- unlocked: nothing (it sets no values)

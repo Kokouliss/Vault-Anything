@@ -3,6 +3,11 @@
 build/
 .kotlin/
 
+# The design system's exports are generated, and committed so that agents read them without running the engine.
+!opendesigner/build/
+# The owner's private design log.
+opendesigner/journey/
+
 # Android Studio
 .idea/
 *.iml

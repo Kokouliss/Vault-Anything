@@ -55,15 +55,16 @@ private val AppTypography = Typography().run {
     )
 }
 
-// Corners a little tighter than the Material default, closer to cut paper.
+// The corners of cardboard and card: a box and a tab are nearly square, a folder a little rounder,
+// and only the buttons and the sheets are soft.
 private val AppShapes = Shapes(
-    small = RoundedCornerShape(6.dp),
-    medium = RoundedCornerShape(10.dp),
-    large = RoundedCornerShape(14.dp),
+    small = RoundedCornerShape(4.dp),
+    medium = RoundedCornerShape(6.dp),
+    large = RoundedCornerShape(16.dp),
     extraLarge = RoundedCornerShape(20.dp),
 )
 
-/** The notepad look. Always these colours: the wallpaper colours of Android 12 would replace the paper. */
+/** The document box look. Always these colours: the wallpaper colours of Android 12 would replace the box's own. */
 @Composable
 fun VaultAnythingTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),

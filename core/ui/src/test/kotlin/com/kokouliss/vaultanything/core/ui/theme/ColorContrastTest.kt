@@ -37,6 +37,10 @@ class ColorContrastTest {
                     primary to surface,
                     primary to surfaceContainerLow,
                     error to surface,
+                    // Writing on a folder, and the quieter line under a title.
+                    onSurface to surfaceVariant,
+                    onSurfaceVariant to surfaceVariant,
+                    onSurface to secondaryContainer,
                 )
             }
             pairs.forEach { (text, paper) ->
@@ -51,8 +55,9 @@ class ColorContrastTest {
             assertTrue(contrast(colors.outline, colors.surface) >= 3f)
             // Chip borders take the outline, and chips sit on white cards and sheets as well as on paper.
             assertTrue(contrast(colors.outline, colors.surfaceContainerLow) >= 3f)
-            // The margin line of a list on paper. At night it is fainter on purpose (marginLineColor).
-            assertTrue(contrast(colors.tertiary, colors.surface) >= 3f)
+            // The star and the lock of a document are drawn on its folder.
+            assertTrue(contrast(colors.primary, colors.surfaceVariant) >= 3f)
+            assertTrue(contrast(colors.onSurfaceVariant, colors.surfaceVariant) >= 3f)
         }
         LightBubbles.forEach { (fill, _) -> assertTrue(contrast(fill, LightColors.background) >= 3f, "$fill") }
         DarkBubbles.forEach { (fill, _) -> assertTrue(contrast(fill, DarkColors.background) >= 3f, "$fill") }

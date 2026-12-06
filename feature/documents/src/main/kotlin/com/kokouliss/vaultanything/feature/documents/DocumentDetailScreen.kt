@@ -88,6 +88,7 @@ import com.kokouliss.vaultanything.core.ui.component.AppIcon
 import com.kokouliss.vaultanything.core.ui.component.AppIcons
 import com.kokouliss.vaultanything.core.ui.component.BackButton
 import com.kokouliss.vaultanything.core.ui.component.ConfirmDialog
+import com.kokouliss.vaultanything.core.ui.component.Doodle
 import com.kokouliss.vaultanything.core.ui.component.EmptyState
 import com.kokouliss.vaultanything.core.ui.component.LoadingCrossfade
 import com.kokouliss.vaultanything.core.ui.component.PinDialog
@@ -99,8 +100,7 @@ import com.kokouliss.vaultanything.core.ui.component.icon
 import com.kokouliss.vaultanything.core.ui.component.categoryLabel
 import com.kokouliss.vaultanything.core.ui.component.pageWidth
 import com.kokouliss.vaultanything.core.ui.component.rememberImageBitmap
-import com.kokouliss.vaultanything.core.ui.component.rememberPaperScroll
-import com.kokouliss.vaultanything.core.ui.component.ruledPaper
+import com.kokouliss.vaultanything.core.ui.component.strap
 import com.kokouliss.vaultanything.core.ui.theme.VaultAnythingTheme
 import java.io.File
 import java.io.FileInputStream
@@ -353,7 +353,7 @@ internal fun DocumentDetailScreen(
                                 AppIcon(
                                     if (document.isFavorite) AppIcons.Star else AppIcons.StarOutline,
                                     stringResource(if (document.isFavorite) R.string.feature_documents_unfavorite else R.string.feature_documents_favorite),
-                                    tint = if (document.isFavorite) MaterialTheme.colorScheme.tertiary else MaterialTheme.colorScheme.onSurface,
+                                    tint = if (document.isFavorite) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
                                 )
                             }
                         }
@@ -373,7 +373,6 @@ internal fun DocumentDetailScreen(
         Box(
             Modifier
                 .fillMaxSize()
-                .ruledPaper(MaterialTheme.colorScheme.primary, rememberPaperScroll())
                 .padding(padding)
                 .pageWidth(),
         ) {
@@ -384,6 +383,7 @@ internal fun DocumentDetailScreen(
                         icon = AppIcons.Lock,
                         title = stringResource(R.string.feature_documents_locked_title),
                         body = stringResource(R.string.feature_documents_locked_body),
+                        doodle = Doodle.Padlock,
                     ) {
                         Button(onClick = onUnlock) {
                             AppIcon(AppIcons.LockOpen, null, Modifier.padding(end = 8.dp))
@@ -452,11 +452,12 @@ internal fun DocumentDetailScreen(
     }
 }
 
-/** The picture of the document when it has one, else the icon of its kind on a card. */
+/** The picture of the document when it has one, else the icon of its kind on a card. A locked one keeps its strap. */
 @Composable
 private fun Preview(document: Document) {
     val bitmap = rememberImageBitmap(document.thumbnail)
-    ElevatedCard(Modifier.fillMaxWidth()) {
+    val strap = MaterialTheme.colorScheme.primary
+    ElevatedCard(Modifier.fillMaxWidth().then(if (document.isLocked) Modifier.strap(strap) else Modifier)) {
         Box(Modifier.fillMaxWidth().heightIn(min = 160.dp, max = 320.dp), contentAlignment = Alignment.Center) {
             if (bitmap != null) {
                 Image(

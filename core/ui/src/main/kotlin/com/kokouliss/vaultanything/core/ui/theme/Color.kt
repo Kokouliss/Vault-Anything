@@ -7,143 +7,143 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
 
-// A paper notepad in strong ink: manila paper under white cards, near-black ink, ballpoint blue for
-// actions, pad yellow for highlights, the red of a margin line (tertiary) and the blue of ruled lines
-// (outlineVariant). Chosen by hand. ColorContrastTest keeps every text pair at 4.5:1 or more.
-// Public, like DarkColors, for the home-screen widget: its Glance theme is built from the two schemes.
+// A family's document box: the paper of the AnyKind palette under white cards, the ink of the logos
+// for writing, the mauve of the Vault piece for actions and its tint for notes, manila folders
+// (surfaceVariant and secondaryContainer) for the documents, and the red of a stamp (tertiary).
+// Chosen by hand with Panos. ColorContrastTest keeps every text pair at 4.5:1 or more.
 val LightColors = lightColorScheme(
-    primary = Color(0xFF173B9C),
+    primary = Color(0xFFA8556B),
     onPrimary = Color(0xFFFFFFFF),
-    primaryContainer = Color(0xFFFFCB2E),
-    onPrimaryContainer = Color(0xFF231B00),
-    secondary = Color(0xFF5B4E2E),
+    primaryContainer = Color(0xFFF2DCE2),
+    onPrimaryContainer = Color(0xFF5A2535),
+    secondary = Color(0xFF6B5536),
     onSecondary = Color(0xFFFFFFFF),
-    secondaryContainer = Color(0xFFE9D9A9),
-    onSecondaryContainer = Color(0xFF221A05),
-    tertiary = Color(0xFFC23420),
+    secondaryContainer = Color(0xFFF3E9D2),
+    onSecondaryContainer = Color(0xFF171A21),
+    tertiary = Color(0xFFB4472E),
     onTertiary = Color(0xFFFFFFFF),
-    tertiaryContainer = Color(0xFFFFD2C7),
-    onTertiaryContainer = Color(0xFF3F0900),
+    tertiaryContainer = Color(0xFFF8D9D0),
+    onTertiaryContainer = Color(0xFF4A1507),
     error = Color(0xFFB3261E),
     onError = Color(0xFFFFFFFF),
     errorContainer = Color(0xFFFFDAD6),
     onErrorContainer = Color(0xFF93000A),
-    background = Color(0xFFF7F0DD),
-    onBackground = Color(0xFF12151C),
-    surface = Color(0xFFF7F0DD),
-    onSurface = Color(0xFF12151C),
-    surfaceVariant = Color(0xFFE6DCC0),
-    onSurfaceVariant = Color(0xFF3A372F),
-    outline = Color(0xFF5F5A4E),
-    outlineVariant = Color(0xFF8FA8CE),
+    background = Color(0xFFF7F7FA),
+    onBackground = Color(0xFF171A21),
+    surface = Color(0xFFF7F7FA),
+    onSurface = Color(0xFF171A21),
+    surfaceVariant = Color(0xFFF3E9D2),
+    onSurfaceVariant = Color(0xFF4A4650),
+    outline = Color(0xFF6B6670),
+    outlineVariant = Color(0xFFCFCAD4),
     scrim = Color(0xFF000000),
-    inverseSurface = Color(0xFF2B2D33),
-    inverseOnSurface = Color(0xFFF5F0E4),
-    inversePrimary = Color(0xFFAFC6FF),
-    surfaceDim = Color(0xFFD9CFB4),
-    surfaceBright = Color(0xFFFFFBEF),
-    // Cards and sheets are white, so they stand out from the paper under them.
+    inverseSurface = Color(0xFF2C3039),
+    inverseOnSurface = Color(0xFFF2EFF3),
+    inversePrimary = Color(0xFFE39DB2),
+    surfaceDim = Color(0xFFDEDCE3),
+    surfaceBright = Color(0xFFFFFFFF),
+    // Cards, sheets and the inside of an open box are white, so they stand out from the paper under them.
     surfaceContainerLowest = Color(0xFFFFFFFF),
     surfaceContainerLow = Color(0xFFFFFFFF),
-    surfaceContainer = Color(0xFFEFE6CE),
-    surfaceContainerHigh = Color(0xFFE9DFC4),
-    surfaceContainerHighest = Color(0xFFE2D7B9),
-    primaryFixed = Color(0xFFFFCB2E),
-    primaryFixedDim = Color(0xFFE0AF14),
-    onPrimaryFixed = Color(0xFF231B00),
-    onPrimaryFixedVariant = Color(0xFF5A4700),
-    secondaryFixed = Color(0xFFE9D9A9),
-    secondaryFixedDim = Color(0xFFD9CBA4),
-    onSecondaryFixed = Color(0xFF221A05),
-    onSecondaryFixedVariant = Color(0xFF4A4027),
-    tertiaryFixed = Color(0xFFFFD2C7),
-    tertiaryFixedDim = Color(0xFFFF9A85),
-    onTertiaryFixed = Color(0xFF3F0900),
-    onTertiaryFixedVariant = Color(0xFF7A1F12),
+    surfaceContainer = Color(0xFFEFEEF3),
+    surfaceContainerHigh = Color(0xFFE9E7EE),
+    surfaceContainerHighest = Color(0xFFE3E1E8),
+    primaryFixed = Color(0xFFF2DCE2),
+    primaryFixedDim = Color(0xFFE6C3CD),
+    onPrimaryFixed = Color(0xFF3B1420),
+    onPrimaryFixedVariant = Color(0xFF5A2535),
+    secondaryFixed = Color(0xFFF3E9D2),
+    secondaryFixedDim = Color(0xFFE6D6B3),
+    onSecondaryFixed = Color(0xFF241B0A),
+    onSecondaryFixedVariant = Color(0xFF4A3C22),
+    tertiaryFixed = Color(0xFFF8D9D0),
+    tertiaryFixedDim = Color(0xFFF0907A),
+    onTertiaryFixed = Color(0xFF4A1507),
+    onTertiaryFixedVariant = Color(0xFF7A2E1A),
 )
 
-// The same notepad at night: the ink of the AnyKind logos as paper, bright writing, and the pad
-// yellow kept at full strength.
+// The same box at night: the ink of the AnyKind logos as the table, bright writing, the mauve
+// lightened so it reads on the ink, and the folders a shade above the table.
 val DarkColors = darkColorScheme(
-    primary = Color(0xFFAFC6FF),
-    onPrimary = Color(0xFF06245F),
-    primaryContainer = Color(0xFFFFD24A),
-    onPrimaryContainer = Color(0xFF241C00),
-    secondary = Color(0xFFD9CBA4),
-    onSecondary = Color(0xFF3A2F12),
-    secondaryContainer = Color(0xFF4A4027),
-    onSecondaryContainer = Color(0xFFF4E6BF),
-    tertiary = Color(0xFFFF9A85),
-    onTertiary = Color(0xFF5C1206),
-    tertiaryContainer = Color(0xFF7A1F12),
-    onTertiaryContainer = Color(0xFFFFDAD2),
+    primary = Color(0xFFE39DB2),
+    onPrimary = Color(0xFF171A21),
+    primaryContainer = Color(0xFF4A2A35),
+    onPrimaryContainer = Color(0xFFF6D6DF),
+    secondary = Color(0xFFD9BE94),
+    onSecondary = Color(0xFF2E2415),
+    secondaryContainer = Color(0xFF3F3324),
+    onSecondaryContainer = Color(0xFFF2E6CF),
+    tertiary = Color(0xFFF0907A),
+    onTertiary = Color(0xFF4A1507),
+    tertiaryContainer = Color(0xFF7A2E1A),
+    onTertiaryContainer = Color(0xFFFBD9D0),
     error = Color(0xFFFFB4AB),
     onError = Color(0xFF690005),
     errorContainer = Color(0xFF93000A),
     onErrorContainer = Color(0xFFFFDAD6),
-    background = Color(0xFF0E1014),
-    onBackground = Color(0xFFF5F0E4),
-    surface = Color(0xFF0E1014),
-    onSurface = Color(0xFFF5F0E4),
-    surfaceVariant = Color(0xFF3A3F4A),
-    onSurfaceVariant = Color(0xFFCDC7B8),
-    outline = Color(0xFFA19B8E),
-    outlineVariant = Color(0xFF46577A),
+    background = Color(0xFF171A21),
+    onBackground = Color(0xFFF2EFF3),
+    surface = Color(0xFF171A21),
+    onSurface = Color(0xFFF2EFF3),
+    surfaceVariant = Color(0xFF2C3039),
+    onSurfaceVariant = Color(0xFFC3BEC8),
+    outline = Color(0xFF9B95A2),
+    outlineVariant = Color(0xFF4A4650),
     scrim = Color(0xFF000000),
-    inverseSurface = Color(0xFFF5F0E4),
-    inverseOnSurface = Color(0xFF2B2D33),
-    inversePrimary = Color(0xFF173B9C),
-    surfaceDim = Color(0xFF0E1014),
-    surfaceBright = Color(0xFF383D48),
-    surfaceContainerLowest = Color(0xFF090A0D),
-    surfaceContainerLow = Color(0xFF1B1E25),
-    surfaceContainer = Color(0xFF20242C),
-    surfaceContainerHigh = Color(0xFF2A2F38),
-    surfaceContainerHighest = Color(0xFF343A45),
-    primaryFixed = Color(0xFFFFCB2E),
-    primaryFixedDim = Color(0xFFE0AF14),
-    onPrimaryFixed = Color(0xFF231B00),
-    onPrimaryFixedVariant = Color(0xFF5A4700),
-    secondaryFixed = Color(0xFFE9D9A9),
-    secondaryFixedDim = Color(0xFFD9CBA4),
-    onSecondaryFixed = Color(0xFF221A05),
-    onSecondaryFixedVariant = Color(0xFF4A4027),
-    tertiaryFixed = Color(0xFFFFD2C7),
-    tertiaryFixedDim = Color(0xFFFF9A85),
-    onTertiaryFixed = Color(0xFF3F0900),
-    onTertiaryFixedVariant = Color(0xFF7A1F12),
+    inverseSurface = Color(0xFFF2EFF3),
+    inverseOnSurface = Color(0xFF2C3039),
+    inversePrimary = Color(0xFFA8556B),
+    surfaceDim = Color(0xFF171A21),
+    surfaceBright = Color(0xFF3A3E48),
+    surfaceContainerLowest = Color(0xFF101216),
+    surfaceContainerLow = Color(0xFF23262F),
+    surfaceContainer = Color(0xFF282C35),
+    surfaceContainerHigh = Color(0xFF2C3039),
+    surfaceContainerHighest = Color(0xFF363A44),
+    primaryFixed = Color(0xFFF2DCE2),
+    primaryFixedDim = Color(0xFFE6C3CD),
+    onPrimaryFixed = Color(0xFF3B1420),
+    onPrimaryFixedVariant = Color(0xFF5A2535),
+    secondaryFixed = Color(0xFFF3E9D2),
+    secondaryFixedDim = Color(0xFFE6D6B3),
+    onSecondaryFixed = Color(0xFF241B0A),
+    onSecondaryFixedVariant = Color(0xFF4A3C22),
+    tertiaryFixed = Color(0xFFF8D9D0),
+    tertiaryFixedDim = Color(0xFFF0907A),
+    onTertiaryFixed = Color(0xFF4A1507),
+    onTertiaryFixedVariant = Color(0xFF7A2E1A),
 )
 
-// Fill and text colour of a person's stamp and avatar: the blue of the app and the six colours of
-// the AnyKind pieces, teal and ochre a shade darker than on the logo so that the writing on them
-// reads. Strong on paper, lighter with dark text at night.
+// Fill and text colour of a person's stamp: the six colours of the AnyKind pieces, teal and ochre
+// a shade darker than on the logo so that the writing on them reads. Strong on paper, lighter with
+// dark text at night.
 internal val LightBubbles = listOf(
-    Color(0xFF173B9C) to Color.White,
     Color(0xFF1F6F82) to Color.White,
     Color(0xFFB4472E) to Color.White,
-    Color(0xFFAD7D22) to Color(0xFF12151C),
+    Color(0xFFAD7D22) to Color(0xFF171A21),
     Color(0xFFA8556B) to Color.White,
     Color(0xFF7E5BA0) to Color.White,
     Color(0xFF5E7A33) to Color.White,
 )
-private val NightInk = Color(0xFF0E1014)
-internal val DarkBubbles = listOf(0xFF9DB8FF, 0xFF6FC4D6, 0xFFF08F78, 0xFFE6B559, 0xFFCC99A7, 0xFFB39DC8, 0xFFB9D293)
+private val NightInk = Color(0xFF171A21)
+internal val DarkBubbles = listOf(0xFF6FC4D6, 0xFFF08F78, 0xFFE6B559, 0xFFCC99A7, 0xFFB39DC8, 0xFFB9D293)
     .map { Color(it) to NightInk }
 
-/** The margin red of a list at night, drawn at half strength so it does not glare. */
-internal val NightMarginRed = Color(0xFFFF5A45)
+// The cardboard of a box and the shadow under the edge of its lid. Nothing is written on it: the
+// label is a white strip. Darker at night, so the box still sits on the table.
+internal val DayKraft = Color(0xFFC8A77A) to Color(0xFFA98756)
+internal val NightKraft = Color(0xFF5C4B33) to Color(0xFF3F3324)
 
 @Composable
 private fun isNight() = MaterialTheme.colorScheme.background.luminance() < 0.5f
 
-/** The fill and the text colour of a bubble. The same [seed] always gives the same pair. */
+/** The fill and the text colour of a stamp. The same [seed] always gives the same pair. */
 @Composable
 fun bubbleColors(seed: Int): Pair<Color, Color> {
     val bubbles = if (isNight()) DarkBubbles else LightBubbles
     return bubbles[seed.mod(bubbles.size)]
 }
 
-/** The margin line of a list: a faint red on paper, fainter still at night so it does not glare. */
+/** The cardboard of a box and the shadow of its edge, by day or at night. */
 @Composable
-fun marginLineColor(): Color =
-    if (isNight()) NightMarginRed.copy(alpha = 0.25f) else MaterialTheme.colorScheme.tertiary.copy(alpha = 0.4f)
+fun kraftColors(): Pair<Color, Color> = if (isNight()) NightKraft else DayKraft

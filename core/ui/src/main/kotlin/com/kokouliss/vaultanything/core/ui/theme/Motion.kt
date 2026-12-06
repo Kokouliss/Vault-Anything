@@ -31,16 +31,10 @@ object Motion {
     /** One loop of the loader, and how long a fresh start of the app shows it: one second, Panos's rule for every AnyKind app. */
     const val LOADER_LOOP = 1000
 
-    /** One rise and fall of a floating bubble. Each bubble adds a little, so they never move as one. */
-    const val FLOAT_PERIOD = 3600
-
-    /** How far a floating bubble rises and falls, in dp. */
-    const val FLOAT_REACH = 5f
-
     /** Fast at first, then settling. */
     val Enter = CubicBezierEasing(0.23f, 1f, 0.32f, 1f)
 
-    /** What a pressed card or bubble shrinks to. */
+    /** What a pressed card or box shrinks to. */
     const val PRESS_SCALE = 0.97f
 
     /** A spring with a little give, for things that follow a finger. */

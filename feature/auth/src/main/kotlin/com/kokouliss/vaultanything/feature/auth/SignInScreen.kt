@@ -56,8 +56,6 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.kokouliss.vaultanything.core.ui.component.AnyKindWordmark
 import com.kokouliss.vaultanything.core.ui.component.AppLogo
 import com.kokouliss.vaultanything.core.ui.component.pageWidth
-import com.kokouliss.vaultanything.core.ui.component.rememberPaperScroll
-import com.kokouliss.vaultanything.core.ui.component.ruledPaper
 import com.kokouliss.vaultanything.core.ui.theme.VaultAnythingTheme
 
 /** Shown by the app whenever nobody is signed in. */
@@ -88,7 +86,7 @@ internal fun SignInScreen(
     val title = stringResource(R.string.feature_auth_title)
     Surface(Modifier.fillMaxSize().semantics { paneTitle = title }) {
         // Scrolls when large text or a short window makes the page taller than the screen.
-        BoxWithConstraints(Modifier.ruledPaper(MaterialTheme.colorScheme.primary, rememberPaperScroll()).safeDrawingPadding()) {
+        BoxWithConstraints(Modifier.safeDrawingPadding()) {
             Column(
                 modifier = Modifier
                     .pageWidth()

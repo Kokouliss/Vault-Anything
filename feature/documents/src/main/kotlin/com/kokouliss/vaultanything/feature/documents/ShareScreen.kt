@@ -35,6 +35,7 @@ import com.kokouliss.vaultanything.core.domain.model.Space
 import com.kokouliss.vaultanything.core.domain.repository.SpaceRepository
 import com.kokouliss.vaultanything.core.ui.component.AppIcons
 import com.kokouliss.vaultanything.core.ui.component.BackButton
+import com.kokouliss.vaultanything.core.ui.component.Doodle
 import com.kokouliss.vaultanything.core.ui.component.EmptyState
 import com.kokouliss.vaultanything.core.ui.component.LoadingCrossfade
 import com.kokouliss.vaultanything.core.ui.component.pageWidth
@@ -74,6 +75,7 @@ internal fun ShareRoute(onPickSpace: (spaceId: String) -> Unit, onBack: () -> Un
                         icon = AppIcons.Group,
                         title = stringResource(R.string.feature_documents_share_none_title),
                         body = stringResource(R.string.feature_documents_share_none_body),
+                        doodle = Doodle.Box,
                     )
                 } else {
                     LazyColumn(contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {

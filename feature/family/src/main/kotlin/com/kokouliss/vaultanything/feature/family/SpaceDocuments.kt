@@ -1,32 +1,34 @@
 package com.kokouliss.vaultanything.feature.family
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.ElevatedCard
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -34,7 +36,6 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
-import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
@@ -43,10 +44,14 @@ import com.kokouliss.vaultanything.core.domain.model.Document
 import com.kokouliss.vaultanything.core.ui.R as CoreR
 import com.kokouliss.vaultanything.core.ui.component.AppIcon
 import com.kokouliss.vaultanything.core.ui.component.AppIcons
+import com.kokouliss.vaultanything.core.ui.component.BoxLid
 import com.kokouliss.vaultanything.core.ui.component.DocumentThumbnail
+import com.kokouliss.vaultanything.core.ui.component.FolderCard
+import com.kokouliss.vaultanything.core.ui.component.FolderTab
+import com.kokouliss.vaultanything.core.ui.component.PersonStamp
 import com.kokouliss.vaultanything.core.ui.component.categoryLabel
 import com.kokouliss.vaultanything.core.ui.component.expiryLabel
-import com.kokouliss.vaultanything.core.ui.component.pressScale
+import com.kokouliss.vaultanything.core.ui.theme.kraftColors
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
@@ -65,125 +70,139 @@ internal fun Documents(
     val names = members.associate { it.id to it.name }
     val me = state.currentUserId
     val lookingAt = state.filter.memberId
-    LazyColumn(
-        // Bottom room so the last row is not hidden behind the floating button.
-        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 96.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp),
-    ) {
-        item("search") {
-            OutlinedTextField(
-                value = state.filter.query,
-                onValueChange = onSearch,
-                label = { Text(stringResource(R.string.feature_family_search_hint)) },
-                leadingIcon = { AppIcon(AppIcons.Search, null) },
-                trailingIcon = if (state.filter.query.isEmpty()) {
-                    null
-                } else {
-                    {
-                        IconButton(onClick = { onSearch("") }) {
-                            AppIcon(AppIcons.Close, stringResource(R.string.feature_family_search_clear))
+    Column(Modifier.fillMaxSize().padding(horizontal = 16.dp)) {
+        // The open box: the search strip lies on its lid, the folders' tabs stand up under it, and
+        // everything else sits on the white inside.
+        BoxLid(Modifier.padding(top = 8.dp)) { SearchStrip(state.filter.query, onSearch) }
+        FolderTabs(state, onShowCategory, onShowFavorites)
+        LazyColumn(
+            Modifier.weight(1f).fillMaxWidth().background(MaterialTheme.colorScheme.surfaceContainerLowest),
+            // Bottom room so the last row is not hidden behind the floating button.
+            contentPadding = PaddingValues(start = 12.dp, end = 12.dp, top = 12.dp, bottom = 96.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            // Whose documents: only for an adult, who sees more than their own.
+            if (members.size > 1) {
+                item("members") {
+                    LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        item {
+                            MemberChip(stringResource(R.string.feature_family_everyone), state.filter.memberId == null) { onShowMember(null) }
+                        }
+                        itemsIndexed(members, key = { _, member -> member.id }) { index, member ->
+                            MemberChip(member.name, state.filter.memberId == member.id, stamp = { PersonStamp(member.name, index, "") }) {
+                                onShowMember(member.id)
+                            }
                         }
                     }
-                },
-                singleLine = true,
-                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
-                modifier = Modifier.fillMaxWidth(),
-            )
-        }
-        if (state.expiring.isNotEmpty()) {
-            item("expiring") { ExpiringCard(state.expiring, state.today, names, onOpenDocument) }
-        }
-        // Whose documents: only for an adult, who sees more than their own.
-        if (members.size > 1) {
-            item("members") {
-                LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    item {
-                        FilterChip(
-                            selected = state.filter.memberId == null,
-                            onClick = { onShowMember(null) },
-                            label = { Text(stringResource(R.string.feature_family_everyone)) },
-                        )
-                    }
-                    items(members, key = { it.id }) { member ->
-                        FilterChip(
-                            selected = state.filter.memberId == member.id,
-                            onClick = { onShowMember(member.id) },
-                            label = { Text(member.name, maxLines = 1, overflow = TextOverflow.Ellipsis) },
-                        )
-                    }
                 }
             }
-        }
-        item("categories") {
-            LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                item {
-                    FilterChip(
-                        selected = state.filter.category == null && !state.filter.favoritesOnly,
-                        onClick = { onShowCategory(null) },
-                        label = { Text(stringResource(R.string.feature_family_all)) },
-                    )
+            if (state.expiring.isNotEmpty()) {
+                item("expiring") { ExpiringCard(state.expiring, state.today, names, onOpenDocument) }
+            }
+            // Locked documents wait behind a PIN: one's own behind one's own, another member's behind theirs.
+            if ((lookingAt == null || lookingAt == me) && state.ownLockedHidden) {
+                item("locked") {
+                    LockedRow(pluralStringResource(R.plurals.feature_family_locked_own, state.lockedOwnCount, state.lockedOwnCount)) { onUnlock(me) }
                 }
-                item {
-                    FilterChip(
-                        selected = state.filter.favoritesOnly,
-                        onClick = onShowFavorites,
-                        leadingIcon = { AppIcon(AppIcons.Star, null, Modifier.size(18.dp)) },
-                        label = { Text(stringResource(R.string.feature_family_favorites)) },
-                    )
+            } else if (lookingAt != null && lookingAt != me && lookingAt !in state.unlockedOwners) {
+                // shortcut: shows for every other member, even one with nothing locked (nobody may count another's
+                // locked documents), until a count is kept on the space.
+                item("locked") {
+                    LockedRow(stringResource(R.string.feature_family_locked_of, names[lookingAt].orEmpty())) { onUnlock(lookingAt) }
                 }
-                items(state.space.categories, key = { it }) { category ->
-                    FilterChip(
-                        selected = state.filter.category == category,
-                        onClick = { onShowCategory(category) },
-                        label = { Text(categoryLabel(category)) },
+            }
+            if (state.documents.isEmpty()) {
+                item("nothing") {
+                    Text(
+                        if (state.filter.query.isBlank()) {
+                            stringResource(R.string.feature_family_nothing_here)
+                        } else {
+                            stringResource(R.string.feature_family_nothing_found, state.filter.query.trim())
+                        },
+                        Modifier.padding(vertical = 24.dp).fillMaxWidth(),
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        style = MaterialTheme.typography.bodyLarge,
                     )
                 }
             }
-        }
-        // Locked documents wait behind a PIN: one's own behind one's own, another member's behind theirs.
-        if ((lookingAt == null || lookingAt == me) && state.ownLockedHidden) {
-            item("locked") {
-                LockedRow(pluralStringResource(R.plurals.feature_family_locked_own, state.lockedOwnCount, state.lockedOwnCount)) { onUnlock(me) }
-            }
-        } else if (lookingAt != null && lookingAt != me && lookingAt !in state.unlockedOwners) {
-            // shortcut: shows for every other member, even one with nothing locked (nobody may count another's
-            // locked documents), until a count is kept on the space.
-            item("locked") {
-                LockedRow(stringResource(R.string.feature_family_locked_of, names[lookingAt].orEmpty())) { onUnlock(lookingAt) }
-            }
-        }
-        if (state.documents.isEmpty()) {
-            item("nothing") {
-                Text(
-                    if (state.filter.query.isBlank()) {
-                        stringResource(R.string.feature_family_nothing_here)
-                    } else {
-                        stringResource(R.string.feature_family_nothing_found, state.filter.query.trim())
-                    },
-                    Modifier.padding(vertical = 24.dp).fillMaxWidth(),
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    style = MaterialTheme.typography.bodyLarge,
+            items(state.documents, key = { it.id }) { document ->
+                DocumentCard(
+                    document = document,
+                    ownerName = names[document.ownerId].takeIf { members.size > 1 },
+                    today = state.today,
+                    onClick = { onOpenDocument(document.id) },
+                    modifier = Modifier.animateItem(),
                 )
             }
-        }
-        items(state.documents, key = { it.id }) { document ->
-            DocumentCard(
-                document = document,
-                ownerName = names[document.ownerId].takeIf { members.size > 1 },
-                today = state.today,
-                onClick = { onOpenDocument(document.id) },
-                modifier = Modifier.animateItem(),
-            )
         }
     }
 }
 
+/** The search field as a white strip on the lid. */
+@Composable
+private fun SearchStrip(query: String, onSearch: (String) -> Unit) {
+    val white = MaterialTheme.colorScheme.surfaceContainerLowest
+    OutlinedTextField(
+        value = query,
+        onValueChange = onSearch,
+        label = { Text(stringResource(R.string.feature_family_search_hint)) },
+        leadingIcon = { AppIcon(AppIcons.Search, null) },
+        trailingIcon = if (query.isEmpty()) {
+            null
+        } else {
+            {
+                IconButton(onClick = { onSearch("") }) {
+                    AppIcon(AppIcons.Close, stringResource(R.string.feature_family_search_clear))
+                }
+            }
+        },
+        singleLine = true,
+        keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+        colors = OutlinedTextFieldDefaults.colors(focusedContainerColor = white, unfocusedContainerColor = white),
+        modifier = Modifier.fillMaxWidth(),
+    )
+}
+
+/** One tab per folder in the box: everything, the favourites, then the space's categories. */
+@Composable
+private fun FolderTabs(state: SpaceDetailUiState.Ready, onShowCategory: (String?) -> Unit, onShowFavorites: () -> Unit) {
+    val (fill, _) = kraftColors()
+    LazyRow(
+        Modifier.fillMaxWidth().background(fill).padding(start = 8.dp, end = 8.dp, top = 8.dp).selectableGroup(),
+        horizontalArrangement = Arrangement.spacedBy(4.dp),
+        verticalAlignment = Alignment.Bottom,
+    ) {
+        item {
+            FolderTab(stringResource(R.string.feature_family_all), state.filter.category == null && !state.filter.favoritesOnly, { onShowCategory(null) })
+        }
+        item {
+            FolderTab(stringResource(R.string.feature_family_favorites), state.filter.favoritesOnly, onShowFavorites) {
+                AppIcon(AppIcons.Star, null, Modifier.padding(end = 6.dp).size(16.dp), MaterialTheme.colorScheme.primary)
+            }
+        }
+        items(state.space.categories, key = { it }) { category ->
+            FolderTab(categoryLabel(category), state.filter.category == category, { onShowCategory(category) })
+        }
+    }
+}
+
+/** A chip for one member, with their stamp. The chosen one is in ink, so it is not told by a tint alone. */
+@Composable
+private fun MemberChip(label: String, selected: Boolean, stamp: (@Composable () -> Unit)? = null, onClick: () -> Unit) {
+    val colors = MaterialTheme.colorScheme
+    FilterChip(
+        selected = selected,
+        onClick = onClick,
+        label = { Text(label, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+        leadingIcon = stamp,
+        colors = FilterChipDefaults.filterChipColors(selectedContainerColor = colors.inverseSurface, selectedLabelColor = colors.inverseOnSurface),
+        border = FilterChipDefaults.filterChipBorder(enabled = true, selected = selected, borderColor = colors.outline),
+    )
+}
+
 @Composable
 private fun LockedRow(text: String, onUnlock: () -> Unit) {
-    Card(
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
-        modifier = Modifier.fillMaxWidth(),
-    ) {
+    FolderCard(Modifier.fillMaxWidth(), strapped = true) {
         Row(Modifier.padding(start = 16.dp, end = 8.dp, top = 4.dp, bottom = 4.dp), verticalAlignment = Alignment.CenterVertically) {
             AppIcon(AppIcons.Lock, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
             Text(text, Modifier.weight(1f).padding(horizontal = 12.dp), style = MaterialTheme.typography.bodyLarge)
@@ -192,15 +211,16 @@ private fun LockedRow(text: String, onUnlock: () -> Unit) {
     }
 }
 
+/** A document as a folder: its category on the tab, a strap over the corner while it is locked. */
 @Composable
 private fun DocumentCard(document: Document, ownerName: String?, today: Long, onClick: () -> Unit, modifier: Modifier = Modifier) {
-    val touch = remember { MutableInteractionSource() }
     val favoriteLabel = stringResource(R.string.feature_family_favorite)
     val lockedLabel = stringResource(R.string.feature_family_locked)
-    ElevatedCard(
+    FolderCard(
+        modifier.fillMaxWidth(),
+        tab = document.details.category.takeIf { it.isNotEmpty() }?.let { categoryLabel(it) },
+        strapped = document.isLocked,
         onClick = onClick,
-        modifier = modifier.pressScale(touch).fillMaxWidth().semantics { role = Role.Button },
-        interactionSource = touch,
     ) {
         ListItem(
             colors = ListItemDefaults.colors(containerColor = Color.Transparent),
@@ -211,7 +231,6 @@ private fun DocumentCard(document: Document, ownerName: String?, today: Long, on
             supportingContent = {
                 val parts = listOfNotNull(
                     ownerName,
-                    document.details.category.takeIf { it.isNotEmpty() }?.let { categoryLabel(it) },
                     document.details.dateDay?.let { LocalDate.ofEpochDay(it).format(DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM)) },
                     document.daysLeft(today)?.let { expiryLabel(it) },
                     if (document.isUploaded) null else stringResource(R.string.feature_family_uploading),
@@ -222,7 +241,7 @@ private fun DocumentCard(document: Document, ownerName: String?, today: Long, on
                 {
                     Row {
                         if (document.isLocked) AppIcon(AppIcons.Lock, lockedLabel, tint = MaterialTheme.colorScheme.onSurfaceVariant)
-                        if (document.isFavorite) AppIcon(AppIcons.Star, favoriteLabel, tint = MaterialTheme.colorScheme.tertiary)
+                        if (document.isFavorite) AppIcon(AppIcons.Star, favoriteLabel, tint = MaterialTheme.colorScheme.primary)
                     }
                 }
             } else {
@@ -232,11 +251,10 @@ private fun DocumentCard(document: Document, ownerName: String?, today: Long, on
     }
 }
 
-/** The documents that run out soon, as a note on top of the list. */
+/** The documents that run out soon, as a note in the app's tint on top of the folders. */
 @Composable
 private fun ExpiringCard(expiring: List<Document>, today: Long, names: Map<String, String>, onOpenDocument: (String) -> Unit) {
     Card(
-        // Yellow, like a sticky note left on the folder.
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer),
         modifier = Modifier.fillMaxWidth(),
     ) {

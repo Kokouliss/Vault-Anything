@@ -4,7 +4,7 @@
 
 **Follow these rules when you build.** They come from sources marked non-negotiable, their values are locked, and `engine.py review` checks the ones it can.
 
-This system follows OpenDesigner's house standards v4: 314 house rules.
+This system follows OpenDesigner's house standards v4: 313 house rules and 1 overridden.
 
 **When to animate**
 - **Decide whether to animate first.** Before choosing any tool, easing or duration, decide whether the element should animate at all (how often it is seen) and name its purpose; if either check fails, ship no animation. Values: decision-order `frequency, then purpose; only then tool, properties, easing and duration`. (STD-when-to-animate-01)
@@ -799,7 +799,7 @@ This system follows OpenDesigner's house standards v4: 314 house rules.
 - **Known meanings keep their colours.** Keep the commonly known colour for a meaning, unless the person asks otherwise: approved or success green, rejected or error red, pending or warning amber, info blue; a well-known app or channel keeps its own colour (Microsoft Teams purple, email in Outlook blue, a call green). The brand accent never takes a meaning that has a known colour. Values: success `green`; danger `red`; warning `amber`; info `blue`. (STD-visual-details-65)
   - Why: People recognise the known colours at a glance, and a product that uses them feels made with care, not by AI.
   - Sources: owner-house-rules.
-- **Never pure white with pure black.** A product that uses pure white (#FFFFFF) as a surface, text or icon colour never also uses pure black (#000000), and the reverse. Pair pure white with an off-black (such as #111111) and pure black with an off-white. Transparent black or white in shadows, scrims and overlays does not count. Values: pure-white `#FFFFFF`; pure-black `#000000`. (STD-visual-details-66)
+- ~~Never pure white with pure black~~ Overridden in this project: "Black on white, as in List" (D-0034). The house rule: A product that uses pure white (#FFFFFF) as a surface, text or icon colour never also uses pure black (#000000), and the reverse. Pair pure white with an off-black (such as #111111) and pure black with an off-white. Transparent black or white in shadows, scrims and overlays does not count. Values: pure-white `#FFFFFF`; pure-black `#000000`. (STD-visual-details-66).
   - Why: The owner's rule for every project: the two extremes together are harsh and cause problems later.
   - Sources: owner-house-rules.
 

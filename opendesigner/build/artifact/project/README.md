@@ -6,7 +6,7 @@
 - **Feel:** not asked yet
 - **Brand color:** Your brand color (#A8556B) is on the buttons exactly, with white text that reads clearly on it. In dark mode, buttons use a lighter shade of it (#C06A80), so their dark text reads clearly.
 - **Decided:** 5 answers you gave, 4 picked for you; everything else uses sourced defaults
-- **Standards:** 314 house standards followed (locked, house standards v4); see the Standards section
+- **Standards:** 313 house standards followed (locked, house standards v4), 1 overridden by you; see the Standards section
 - **Next:** zoom into Colors, Typography, Layout, or stop here: each level works
 - **Licence risks:** none found
 
@@ -82,6 +82,10 @@ Designers: style brief, mood in words · Code: `taste.brief, taste.never`
 | Shape | Buttons and fields have 4px corners; cards have 6px corners. Cards get a faint outline and a very soft shadow. | roundness 40/100, depth 30/100 |
 | Motion | Leaning calm. Most movements take 200ms. They turn into fades when a person asks for less motion. | energy 35/100 |
 | Never | Nothing yet. Say what it should never look like, or rate real screens in the taste poll. | not asked yet |
+
+<!-- od:keep -->
+**The document box (Panos's picks of 2026-12-05, "1) A 2) A 3) A 4) B").** Vault Anything looks like a family's document box on the table: a kraft archive box with the shadow of its lid, an elastic strap over one corner, and manila folders with their category on the tab. Those three details, drawn once in `core/ui/.../component/Box.kt` (`Modifier.kraft`, `Modifier.strap`, `FolderCard`, `FolderTab`, `BoxLid`), are the whole decoration; nothing competes with the documents. Each family is one closed box with a white label (no floating bubbles); an open box shows the search strip on its lid, the folder tabs under it, and everything else on the white inside. The strap is also the sign of a PIN: it lies over a locked document's folder and its preview. Android's wallpaper colours are off, so the box's own colours always show. Dark mode is the same box at night, on the ink of the logos, not a grey theme. Every fresh start plays one full loop of the loader (the Vault door with its six pieces sliding in), one second, never after a rotation; every motion has a still version for phones with animations off. A light haptic answers save, star, lock and a wrong PIN. No empty page is blank: a box, a folder or a padlock draws itself once. The ruled lines, the torn edge, the paper palette and the bubbles stay with List Anything and are listed under Removed on Purpose.
+<!-- /od:keep -->
 
 ## Colors
 
@@ -216,6 +220,10 @@ Designers: primary or brand accent · Code: `color.bg.accent`
 Decisions: D-0004 (answers.Q-theme-01), D-0010 (answers.Q-color-01), D-0012 (raw.brandColor), D-0013 (raw.neutralBase).
 
 </details>
+
+<!-- od:keep -->
+**In the app, colours come from `MaterialTheme.colorScheme`,** tuned by hand in `core/ui/.../theme/Color.kt` and held at 4.5:1 by `ColorContrastTest` (D-0010). The `DsColors` export is not used in Compose. By day: paper `#F7F7FA` (surface), ink `#171A21` (onSurface), mauve `#A8556B` (primary, every action, the star and the strap), its tint `#F2DCE2` with `#5A2535` on it (primaryContainer, the notes: an invitation, documents running out), folder `#F3E9D2` (surfaceVariant and secondaryContainer), quiet text `#4A4650` (onSurfaceVariant), outline `#6B6670`, white cards and the inside of the box (surfaceContainerLowest), red `#B4472E` (tertiary, a stamp). At night: ink `#171A21` as the table, text `#F2EFF3`, mauve `#E39DB2` with ink on it, tint `#4A2A35` with `#F6D6DF`, folder `#2C3039`, quiet `#C3BEC8`, outline `#9B95A2`. The cardboard (`color.bg.kraft`, `color.border.kraft-edge`, `kraftColors()` in Color.kt) carries no text: its label is a white strip. Mauve text never sits on a folder or on kraft (under 4.5:1); mauve icons may sit on a folder (3:1 floor). The person stamps take the six AnyKind piece colours, darkened until the letter on them reads. No `Color.Black` or `Color.White` in a screen.
+<!-- /od:keep -->
 
 ## Typography
 
@@ -353,6 +361,10 @@ Decisions: D-0011 (answers.Q-shape-01), D-0018 (overrides.radius.control), D-001
 
 </details>
 
+<!-- od:keep -->
+**Corners of cardboard and card:** `Theme.kt` maps Material's shapes to 4 dp (small: a box, a tab, a thumbnail), 6 dp (medium: a folder, a note), 16 dp (large: the floating button) and 20 dp (extraLarge: dialogs and sheets). A folder with a tab keeps its top left corner square where the tab joins. The cut-paper corners of List Anything are not used here.
+<!-- /od:keep -->
+
 ## Components
 
 > Zoom: sketch (0 of 3), 0 decisions in this area. To zoom in, answer Q-comp-01, Q-comp-02, Q-state-01.
@@ -474,7 +486,7 @@ Designers: guardrails and design linting · Code: `engine.py validate, engine.py
 
 **Follow these rules when you build.** They come from sources marked non-negotiable, their values are locked, and `engine.py review` checks the ones it can.
 
-House standards v4: 314 rules followed in this project.
+House standards v4: 313 rules followed in this project; 1 overridden.
 
 **Don't break these:**
 - No motion on 100+ times-a-day actions (STD-when-to-animate-05).
@@ -483,7 +495,10 @@ House standards v4: 314 rules followed in this project.
 - Never use transition: all (STD-performance-properties-06).
 - Never disable pinch zoom (STD-accessibility-motion-27).
 
-<details><summary>Every theme (250 rules)</summary>
+**Overridden in this project**
+- ~~Never pure white with pure black~~ Overridden in this project: "Black on white, as in List" (D-0034). The house rule: A product that uses pure white (#FFFFFF) as a surface, text or icon colour never also uses pure black (#000000), and the reverse. Pair pure white with an off-black (such as #111111) and pure black with an off-white. Transparent black or white in shadows, scrims and overlays does not count. (STD-visual-details-66).
+
+<details><summary>Every theme (249 rules)</summary>
 
 - **When to animate** (15 rules, 13 must): Decide whether to animate first; Name a valid purpose for every animation; Scale motion down as frequency rises; No motion on 100+ times-a-day actions; Never animate keyboard-initiated actions; Remove or shrink motion seen tens-of-times daily; Spend delight only on rare moments; Explanatory motion only in marketing, onboarding; and 5 more must rules. Locks `motion.duration.instant` 0ms.
 - **Easing and duration** (12 rules, 10 must): Pick easing by the motion's job; Strong custom curves, not built-in keywords; Never use ease-in on UI; UI motion under 300ms unless justified; Duration budget for each element; Nothing over 1s unless illustrative; Duration grows with size and distance; Slow deliberate phase, snappy response; and 2 more must rules. Locks `motion.easing.linear` [0, 0, 1, 1], `motion.easing.hover` [0.25, 0.1, 0.25, 1], `motion.easing.enter` [0.23, 1, 0.32, 1], `motion.easing.exit` [0.23, 1, 0.32, 1], `motion.easing.standard` [0.77, 0, 0.175, 1], `motion.duration.micro` 100ms, `motion.duration.short` 150ms, `motion.duration.medium` 200ms, `motion.duration.long` 250ms.
@@ -493,7 +508,7 @@ House standards v4: 314 rules followed in this project.
 - **Accessibility in motion** (18 rules, 11 must): Ship reduced motion with the animation; Reduced motion is gentler, never zero; Check reduced motion by toggling it; Reduced transparency makes surfaces solid; Increased contrast gets solid, bordered surfaces; Scale layout with the user's text size; Gate hover motion to fine pointers; Build overlays on accessible primitives; and 3 more must rules. Locks `raw.reducedMotion` "replace", `motion.duration.reduced-fade` 200ms, `reduced:motion.transition.enter` a composite value (see standards.md), `reduced:motion.transition.exit` a composite value (see standards.md), `reduced:motion.transition.expand` a composite value (see standards.md).
 - **Toasts, drawers and overlays** (25 rules, 9 must): React Native toasts: 300ms in, 250ms out; Fill gaps between toasts for hover; Pause toast timers in a hidden tab; Toast classNames need !important; Copy Sonner styles into shadow DOM; Drawer curve: cubic-bezier(0.32, 0.72, 0, 1); React Native: form sheets on both platforms; Feedback on press, commit on release; and 1 more must rule. Locks `motion.duration.toast` 400ms, `motion.easing.toast` [0.25, 0.1, 0.25, 1], `component.toast.gap` 14px, `component.toast.visible` 3, `component.toast.duration` 4000ms, `component.toast.offset.desktop` 32px, `component.toast.offset.mobile` 16px, `motion.easing.drawer` [0.32, 0.72, 0, 1] (STD-enter-exit-origin-41 wins), `motion.gesture.drag-lock-after-scroll` 100ms.
 - **Mobile and touch** (35 rules, 28 must): Detect touch by capability, never by device; Remove the tap highlight flash globally; Press feedback scales to 0.97, briefly; Remove the tap delay on tappables; Touch targets 44pt on iOS, 48dp on Android; Size full-height layouts with dvh and svh; Form inputs at 16px or larger; Contain overscroll in app layouts; and 20 more must rules. Locks `motion.scale.press` 0.97, `motion.duration.micro` 100ms (STD-easing-duration-07 wins), `size.target.min` 44px, `font.size.input` 16px, `motion.spring.spatial.dampingRatio` 1.0 (STD-springs-gestures-04 wins).
-- **Visual details** (51 rules, 21 must): Cap body text near 65ch; Tabular digits for changing numbers; Use the ellipsis character; Loosen tracking on uppercase labels; Make letter-spacing specific to size; Reserve underlines for links; Metric-matched fallback font stack; Never stack light translucent surfaces; and 13 more must rules.
+- **Visual details** (50 rules, 20 must): Cap body text near 65ch; Tabular digits for changing numbers; Use the ellipsis character; Loosen tracking on uppercase labels; Make letter-spacing specific to size; Reserve underlines for links; Metric-matched fallback font stack; Never stack light translucent surfaces; and 12 more must rules.
 - **Process, review and taste** (14 rules, 8 must): Motion that merely runs is not done; Self-check motion before finishing; Report review findings as one table; Close every motion review with Block or Approve; Make the motion call yourself; Keep the motion note to a few lines; Say when feel can't be judged from code; Judge feel on real hardware.
 
 </details>
@@ -634,6 +649,10 @@ Decisions: none recorded yet; values are defaults from references/levers.json.
 
 </details>
 
+<!-- od:keep -->
+**Voice: a label on a box.** Short, plain, careful with a family's papers, written by hand in Greek and English, never translated word for word. Every string is a resource (EN and EL keys identical, only `app_name` stays English); no sentence glued from parts, no words inside pictures. The screens still say "space" and "New space" for a family's box; Panos has not asked for "box" in the words. Buttons say what they do, Settings is called Settings, and a top bar holds three buttons at most.
+<!-- /od:keep -->
+
 ## Accessibility
 
 > Zoom: sketch (0 of 3), 0 decisions in this area. To zoom in, answer Q-aud-02, Q-aud-03, Q-aud-04.
@@ -696,7 +715,7 @@ Decisions: D-0003 (answers.Q-plat-01).
 
 ## Decisions
 
-**32 decisions so far.** Each one says who set it and why.
+**34 decisions so far.** Each one says who set it and why.
 Designers: decision history with reasons · Code: `opendesigner/decisions.md`
 
 <details><summary>More</summary>
@@ -735,6 +754,8 @@ Your own decisions first (the newest value per path), then your changes to stand
 | D-0030 | `removed.R-02` | "spaces as floating bubbles (SpaceBubble, FLOAT_PERIOD, FLOAT_REACH)" | chosen (locked) | 3) A |
 | D-0031 | `removed.R-03` | "the notepad palette copied from List Anything: paper #F7F0DD, ballpoint blue #173B9C, pad yellow #FFCB2E, margin red #C23420" | chosen (locked) | 2) A |
 | D-0032 | `removed.R-04` | "cut-paper corners of 6, 10, 14 and 20 dp, and the yellow sticky-note cards" | chosen (locked) | 1) A |
+| D-0033 | `profile.handoff` | "yes" | chosen | Panos chose Yes, write the note on the decision card of 2026-12-06 01:13 UTC |
+| D-0034 | standards | override STD-visual-details-66 (house standard) | chosen, overrides STD-visual-details-66 | Black on white, as in List |
 | D-0006 | standards | House standards v4: 314 applied | standard (locked) | OpenDesigner's house standards (sources marked non-negotiable) are applied without asking and locked. Change one only when the person asks: engine.py... |
 
 </details>
@@ -802,3 +823,7 @@ Your own decisions first (the newest value per path), then your changes to stand
 | Motion | `ease-enter` | `var(--ds-motion-easing-enter)` |
 | Motion | `ease-exit` | `var(--ds-motion-easing-exit)` |
 | Motion | `ease-hover` | `var(--ds-motion-easing-hover)` |
+
+<!-- od:keep -->
+**How Vault Anything uses this system (read before the generic list below).** This is an Android app in Compose; the Tailwind and CSS tables are exports nobody consumes yet. In code: colours from `MaterialTheme.colorScheme` (not `DsColors`), type from `MaterialTheme.typography` (Literata headings, Inter body, both bundled), shapes from `MaterialTheme.shapes`, durations from `Motion` in `core/ui/.../theme/Motion.kt` (the same figures as the motion tokens), the box details from `Box.kt`. Spacing is still written as `.dp` in the screens: the Compose export `opendesigner/build/compose/DesignTokens.kt` is not wired into a module yet, so `engine.py review` lists those as raw values until that is done (List Anything did it with `androidComponents.onVariants` and `DsSpace`). A raw value kept on purpose carries `od-ignore: <why>` and Panos's yes. His standing rules for the whole family are in the AnyKind apps skill; what is List Anything's alone is not copied here.
+<!-- /od:keep -->

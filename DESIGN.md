@@ -27,7 +27,7 @@ spacing:
 - **Feel:** not asked yet
 - **Brand color:** Your brand color (#A8556B) is on the buttons exactly, with white text that reads clearly on it. In dark mode, buttons use a lighter shade of it (#C06A80), so their dark text reads clearly.
 - **Decided:** 5 answers you gave, 4 picked for you; everything else uses sourced defaults
-- **Standards:** 314 house standards followed (locked, house standards v4); see the Standards section
+- **Standards:** 313 house standards followed (locked, house standards v4), 1 overridden by you; see the Standards section
 - **Next:** zoom into Colors, Typography, Layout, or stop here: each level works
 - **Licence risks:** none found
 
@@ -507,7 +507,7 @@ Designers: guardrails and design linting · Code: `engine.py validate, engine.py
 
 **Follow these rules when you build.** They come from sources marked non-negotiable, their values are locked, and `engine.py review` checks the ones it can.
 
-House standards v4: 314 rules followed in this project.
+House standards v4: 313 rules followed in this project; 1 overridden.
 
 **Don't break these:**
 - No motion on 100+ times-a-day actions (STD-when-to-animate-05).
@@ -516,7 +516,10 @@ House standards v4: 314 rules followed in this project.
 - Never use transition: all (STD-performance-properties-06).
 - Never disable pinch zoom (STD-accessibility-motion-27).
 
-<details><summary>Every theme (250 rules)</summary>
+**Overridden in this project**
+- ~~Never pure white with pure black~~ Overridden in this project: "Black on white, as in List" (D-0034). The house rule: A product that uses pure white (#FFFFFF) as a surface, text or icon colour never also uses pure black (#000000), and the reverse. Pair pure white with an off-black (such as #111111) and pure black with an off-white. Transparent black or white in shadows, scrims and overlays does not count. (STD-visual-details-66).
+
+<details><summary>Every theme (249 rules)</summary>
 
 - **When to animate** (15 rules, 13 must): Decide whether to animate first; Name a valid purpose for every animation; Scale motion down as frequency rises; No motion on 100+ times-a-day actions; Never animate keyboard-initiated actions; Remove or shrink motion seen tens-of-times daily; Spend delight only on rare moments; Explanatory motion only in marketing, onboarding; and 5 more must rules. Locks `motion.duration.instant` 0ms.
 - **Easing and duration** (12 rules, 10 must): Pick easing by the motion's job; Strong custom curves, not built-in keywords; Never use ease-in on UI; UI motion under 300ms unless justified; Duration budget for each element; Nothing over 1s unless illustrative; Duration grows with size and distance; Slow deliberate phase, snappy response; and 2 more must rules. Locks `motion.easing.linear` [0, 0, 1, 1], `motion.easing.hover` [0.25, 0.1, 0.25, 1], `motion.easing.enter` [0.23, 1, 0.32, 1], `motion.easing.exit` [0.23, 1, 0.32, 1], `motion.easing.standard` [0.77, 0, 0.175, 1], `motion.duration.micro` 100ms, `motion.duration.short` 150ms, `motion.duration.medium` 200ms, `motion.duration.long` 250ms.
@@ -526,7 +529,7 @@ House standards v4: 314 rules followed in this project.
 - **Accessibility in motion** (18 rules, 11 must): Ship reduced motion with the animation; Reduced motion is gentler, never zero; Check reduced motion by toggling it; Reduced transparency makes surfaces solid; Increased contrast gets solid, bordered surfaces; Scale layout with the user's text size; Gate hover motion to fine pointers; Build overlays on accessible primitives; and 3 more must rules. Locks `raw.reducedMotion` "replace", `motion.duration.reduced-fade` 200ms, `reduced:motion.transition.enter` a composite value (see standards.md), `reduced:motion.transition.exit` a composite value (see standards.md), `reduced:motion.transition.expand` a composite value (see standards.md).
 - **Toasts, drawers and overlays** (25 rules, 9 must): React Native toasts: 300ms in, 250ms out; Fill gaps between toasts for hover; Pause toast timers in a hidden tab; Toast classNames need !important; Copy Sonner styles into shadow DOM; Drawer curve: cubic-bezier(0.32, 0.72, 0, 1); React Native: form sheets on both platforms; Feedback on press, commit on release; and 1 more must rule. Locks `motion.duration.toast` 400ms, `motion.easing.toast` [0.25, 0.1, 0.25, 1], `component.toast.gap` 14px, `component.toast.visible` 3, `component.toast.duration` 4000ms, `component.toast.offset.desktop` 32px, `component.toast.offset.mobile` 16px, `motion.easing.drawer` [0.32, 0.72, 0, 1] (STD-enter-exit-origin-41 wins), `motion.gesture.drag-lock-after-scroll` 100ms.
 - **Mobile and touch** (35 rules, 28 must): Detect touch by capability, never by device; Remove the tap highlight flash globally; Press feedback scales to 0.97, briefly; Remove the tap delay on tappables; Touch targets 44pt on iOS, 48dp on Android; Size full-height layouts with dvh and svh; Form inputs at 16px or larger; Contain overscroll in app layouts; and 20 more must rules. Locks `motion.scale.press` 0.97, `motion.duration.micro` 100ms (STD-easing-duration-07 wins), `size.target.min` 44px, `font.size.input` 16px, `motion.spring.spatial.dampingRatio` 1.0 (STD-springs-gestures-04 wins).
-- **Visual details** (51 rules, 21 must): Cap body text near 65ch; Tabular digits for changing numbers; Use the ellipsis character; Loosen tracking on uppercase labels; Make letter-spacing specific to size; Reserve underlines for links; Metric-matched fallback font stack; Never stack light translucent surfaces; and 13 more must rules.
+- **Visual details** (50 rules, 20 must): Cap body text near 65ch; Tabular digits for changing numbers; Use the ellipsis character; Loosen tracking on uppercase labels; Make letter-spacing specific to size; Reserve underlines for links; Metric-matched fallback font stack; Never stack light translucent surfaces; and 12 more must rules.
 - **Process, review and taste** (14 rules, 8 must): Motion that merely runs is not done; Self-check motion before finishing; Report review findings as one table; Close every motion review with Block or Approve; Make the motion call yourself; Keep the motion note to a few lines; Say when feel can't be judged from code; Judge feel on real hardware.
 
 </details>
@@ -733,7 +736,7 @@ Decisions: D-0003 (answers.Q-plat-01).
 
 ## Decisions
 
-**33 decisions so far.** Each one says who set it and why.
+**34 decisions so far.** Each one says who set it and why.
 Designers: decision history with reasons · Code: `opendesigner/decisions.md`
 
 <details><summary>More</summary>
@@ -773,6 +776,7 @@ Your own decisions first (the newest value per path), then your changes to stand
 | D-0031 | `removed.R-03` | "the notepad palette copied from List Anything: paper #F7F0DD, ballpoint blue #173B9C, pad yellow #FFCB2E, margin red #C23420" | chosen (locked) | 2) A |
 | D-0032 | `removed.R-04` | "cut-paper corners of 6, 10, 14 and 20 dp, and the yellow sticky-note cards" | chosen (locked) | 1) A |
 | D-0033 | `profile.handoff` | "yes" | chosen | Panos chose Yes, write the note on the decision card of 2026-12-06 01:13 UTC |
+| D-0034 | standards | override STD-visual-details-66 (house standard) | chosen, overrides STD-visual-details-66 | Black on white, as in List |
 | D-0006 | standards | House standards v4: 314 applied | standard (locked) | OpenDesigner's house standards (sources marked non-negotiable) are applied without asking and locked. Change one only when the person asks: engine.py... |
 
 </details>

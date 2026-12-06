@@ -733,7 +733,7 @@ Decisions: D-0003 (answers.Q-plat-01).
 
 ## Decisions
 
-**32 decisions so far.** Each one says who set it and why.
+**33 decisions so far.** Each one says who set it and why.
 Designers: decision history with reasons · Code: `opendesigner/decisions.md`
 
 <details><summary>More</summary>
@@ -772,6 +772,7 @@ Your own decisions first (the newest value per path), then your changes to stand
 | D-0030 | `removed.R-02` | "spaces as floating bubbles (SpaceBubble, FLOAT_PERIOD, FLOAT_REACH)" | chosen (locked) | 3) A |
 | D-0031 | `removed.R-03` | "the notepad palette copied from List Anything: paper #F7F0DD, ballpoint blue #173B9C, pad yellow #FFCB2E, margin red #C23420" | chosen (locked) | 2) A |
 | D-0032 | `removed.R-04` | "cut-paper corners of 6, 10, 14 and 20 dp, and the yellow sticky-note cards" | chosen (locked) | 1) A |
+| D-0033 | `profile.handoff` | "yes" | chosen | Panos chose Yes, write the note on the decision card of 2026-12-06 01:13 UTC |
 | D-0006 | standards | House standards v4: 314 applied | standard (locked) | OpenDesigner's house standards (sources marked non-negotiable) are applied without asking and locked. Change one only when the person asks: engine.py... |
 
 </details>

@@ -87,6 +87,8 @@ A build without `app/google-services.json` still works, but only shows a "Setup 
 
 ```
 ./gradlew testDebugUnitTest :core:domain:test   # unit tests
+./gradlew :app:lint                              # lint, on the app and every module it uses
+./gradlew verifyRoborazziDebug                   # screenshot tests: every preview in light, dark and Greek, against src/test/screenshots
 cd firebase && npm install && npm test          # security rules, on the local Firestore and Storage emulators, and the functions' day arithmetic
 ```
 

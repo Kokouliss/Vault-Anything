@@ -38,25 +38,16 @@ import androidx.compose.material3.MenuDefaults
 import androidx.compose.material3.MenuItemColors
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
-import androidx.compose.ui.graphics.PointMode
-import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
-import androidx.compose.ui.input.nestedscroll.NestedScrollSource
-import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -75,7 +66,7 @@ import com.kokouliss.vaultanything.core.ui.theme.bubbleColors
 import com.kokouliss.vaultanything.core.ui.theme.rememberReducedMotion
 
 /**
- * What a screen shows while it waits: the logo with its bullets arriving. With animations off on the
+ * What a screen shows while it waits: the logo with its pieces arriving. With animations off on the
  * phone the logo is still, so the word is written under it.
  */
 @Composable
@@ -255,90 +246,8 @@ fun AnyKindWordmark(modifier: Modifier = Modifier) {
     }
 }
 
-/** How far apart the lines of the paper are: a line of writing with room around it. */
 /** The widest a page of content gets, so rows do not stretch across a tablet. Centred past that. */
 fun Modifier.pageWidth(): Modifier = fillMaxWidth().wrapContentWidth().widthIn(max = 840.dp).fillMaxWidth()
-
-private val RuledLineGap = 32.dp
-
-/**
- * Faint ruled lines behind a screen, like the paper of a notepad. Decoration only. [line] is drawn
- * at a small fraction of its strength, so it stays well behind whatever is written on top.
- */
-fun Modifier.ruledPaper(line: Color, scrolled: () -> Float = { 0f }): Modifier = drawBehind {
-    val gap = RuledLineGap.toPx()
-    // The lines travel with the content: the first one starts where the scroll left it.
-    var y = (scrolled() % gap + gap) % gap
-    while (y < size.height) {
-        drawLine(line, Offset(0f, y), Offset(size.width, y), 1.dp.toPx(), alpha = 0.08f)
-        y += gap
-    }
-}
-
-/** Ruled lines that scroll with the list or column inside, so the writing does not slide over the paper. */
-fun Modifier.ruledPaper(line: Color, scroll: PaperScroll): Modifier =
-    nestedScroll(scroll).ruledPaper(line) { scroll.offset }
-
-/** The paper behind a list. Each kind of list has its own, so a page says what it is before a word is read. */
-enum class Paper { Ruled, Squared, Grid, Dotted, Plain }
-
-/**
- * The pattern of [paper] behind a list, faint like [ruledPaper] and moving with [scroll]. Ruled
- * paper draws nothing here: its lines come from the rows, which are not all one height.
- */
-// shortcut: the pattern follows scrolling by finger, not a jump to a row or rows that come and go, so
-// it can sit a few pixels off the rows. It lines up with nothing, so nobody sees. Read the list's
-// own scroll position if a pattern ever has to meet the rows.
-fun Modifier.paper(paper: Paper, line: Color, scroll: PaperScroll): Modifier = when (paper) {
-    Paper.Ruled, Paper.Plain -> this
-    else -> nestedScroll(scroll).drawBehind {
-        // Small squares and dots for writing, wide squares for a map.
-        val gap = (if (paper == Paper.Grid) RuledLineGap * 3 else RuledLineGap / 2).toPx()
-        val top = (scroll.offset % gap + gap) % gap
-        if (paper == Paper.Dotted) {
-            val (width, height) = size
-            val dots = buildList {
-                var y = top
-                while (y < height) {
-                    var x = gap
-                    while (x < width) {
-                        add(Offset(x, y))
-                        x += gap
-                    }
-                    y += gap
-                }
-            }
-            // A dot is far less ink than a line, so it is drawn stronger to look as faint.
-            drawPoints(dots, PointMode.Points, line, 2.dp.toPx(), StrokeCap.Round, alpha = 0.3f)
-        } else {
-            var y = top
-            while (y < size.height) {
-                drawLine(line, Offset(0f, y), Offset(size.width, y), 1.dp.toPx(), alpha = 0.08f)
-                y += gap
-            }
-            var x = gap
-            while (x < size.width) {
-                drawLine(line, Offset(x, 0f), Offset(x, size.height), 1.dp.toPx(), alpha = 0.08f)
-                x += gap
-            }
-        }
-    }
-}
-
-/** How far the scrolling content inside has moved, summed from what each scroll consumed. */
-@Stable
-class PaperScroll : NestedScrollConnection {
-    var offset by mutableFloatStateOf(0f)
-        private set
-
-    override fun onPostScroll(consumed: Offset, available: Offset, source: NestedScrollSource): Offset {
-        offset += consumed.y
-        return Offset.Zero
-    }
-}
-
-@Composable
-fun rememberPaperScroll(): PaperScroll = remember { PaperScroll() }
 
 @Composable
 fun BackButton(onClick: () -> Unit) {

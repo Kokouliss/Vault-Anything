@@ -36,8 +36,6 @@ import com.kokouliss.vaultanything.core.ui.component.EmptyState
 import com.kokouliss.vaultanything.core.ui.component.InitialAvatar
 import com.kokouliss.vaultanything.core.ui.component.LoadingCrossfade
 import com.kokouliss.vaultanything.core.ui.component.pageWidth
-import com.kokouliss.vaultanything.core.ui.component.rememberPaperScroll
-import com.kokouliss.vaultanything.core.ui.component.ruledPaper
 import com.kokouliss.vaultanything.core.ui.theme.VaultAnythingTheme
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedFactory
@@ -79,7 +77,6 @@ internal fun ActivityScreen(entries: List<ActivityEntry>?, onBack: () -> Unit) {
         Box(
             Modifier
                 .fillMaxSize()
-                .ruledPaper(MaterialTheme.colorScheme.primary, rememberPaperScroll())
                 .padding(padding)
                 .pageWidth(),
         ) {

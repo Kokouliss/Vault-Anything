@@ -66,6 +66,7 @@ import com.kokouliss.vaultanything.core.ui.component.AppIcon
 import com.kokouliss.vaultanything.core.ui.component.AppIcons
 import com.kokouliss.vaultanything.core.ui.component.BackButton
 import com.kokouliss.vaultanything.core.ui.component.ConfirmDialog
+import com.kokouliss.vaultanything.core.ui.component.Doodle
 import com.kokouliss.vaultanything.core.ui.component.EmptyState
 import com.kokouliss.vaultanything.core.ui.component.LoadingCrossfade
 import com.kokouliss.vaultanything.core.ui.component.PinDialog
@@ -77,8 +78,6 @@ import com.kokouliss.vaultanything.core.ui.component.categoryLabel
 import com.kokouliss.vaultanything.core.ui.component.confirmWithDeviceLock
 import com.kokouliss.vaultanything.core.ui.component.destructiveMenuItemColors
 import com.kokouliss.vaultanything.core.ui.component.pageWidth
-import com.kokouliss.vaultanything.core.ui.component.rememberPaperScroll
-import com.kokouliss.vaultanything.core.ui.component.ruledPaper
 import com.kokouliss.vaultanything.core.ui.theme.VaultAnythingTheme
 import kotlinx.coroutines.launch
 
@@ -268,7 +267,7 @@ internal fun SpaceDetailScreen(
             )
         },
         floatingActionButton = {
-            // The ink blue of every other main action, not Material's pad yellow.
+            // The mauve of every other main action, not Material's tint.
             PopIn(ready != null && !ready.isEmpty) {
                 ExtendedFloatingActionButton(
                     onClick = { ready?.let { onAddDocument(it.addFor) } },
@@ -283,7 +282,6 @@ internal fun SpaceDetailScreen(
         Box(
             Modifier
                 .fillMaxSize()
-                .ruledPaper(MaterialTheme.colorScheme.primary, rememberPaperScroll())
                 .padding(padding)
                 .pageWidth(),
         ) {
@@ -296,6 +294,7 @@ internal fun SpaceDetailScreen(
                         icon = AppIcons.Folder,
                         title = stringResource(R.string.feature_family_documents_empty_title),
                         body = stringResource(R.string.feature_family_documents_empty_body),
+                        doodle = Doodle.Folder,
                     ) {
                         Button(onClick = { onAddDocument(ready.addFor) }) {
                             Text(stringResource(R.string.feature_family_add_document))

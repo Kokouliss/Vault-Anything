@@ -13,6 +13,7 @@ import com.kokouliss.vaultanything.core.ui.R
 object AppIcons {
     val Add = R.drawable.core_ui_ic_add
     val ArrowBack = R.drawable.core_ui_ic_arrow_back
+    val ArrowDropDown = R.drawable.core_ui_ic_arrow_drop_down
     val Camera = R.drawable.core_ui_ic_photo_camera
     val Check = R.drawable.core_ui_ic_check
     val Close = R.drawable.core_ui_ic_close

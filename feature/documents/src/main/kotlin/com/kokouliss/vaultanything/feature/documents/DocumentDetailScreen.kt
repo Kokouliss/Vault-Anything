@@ -57,8 +57,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -343,7 +345,11 @@ internal fun DocumentDetailScreen(
                 actions = {
                     if (document != null && !ready.isSealed) {
                         if (ready.canEdit) {
-                            IconButton(onClick = { onSetFavorite(!document.isFavorite) }) {
+                            val haptics = LocalHapticFeedback.current
+                            IconButton(onClick = {
+                                haptics.performHapticFeedback(if (document.isFavorite) HapticFeedbackType.ToggleOff else HapticFeedbackType.ToggleOn)
+                                onSetFavorite(!document.isFavorite)
+                            }) {
                                 AppIcon(
                                     if (document.isFavorite) AppIcons.Star else AppIcons.StarOutline,
                                     stringResource(if (document.isFavorite) R.string.feature_documents_unfavorite else R.string.feature_documents_favorite),
@@ -595,6 +601,7 @@ private fun DocumentMenu(
     isKept: Boolean,
 ) {
     var expanded by remember { mutableStateOf(false) }
+    val haptics = LocalHapticFeedback.current
     if (onEdit == null && onSetKept == null) return
     Box {
         IconButton(onClick = { expanded = true }) {
@@ -626,6 +633,7 @@ private fun DocumentMenu(
                     leadingIcon = { AppIcon(if (isLocked) AppIcons.LockOpen else AppIcons.Lock, null) },
                     onClick = {
                         expanded = false
+                        haptics.performHapticFeedback(if (isLocked) HapticFeedbackType.ToggleOff else HapticFeedbackType.ToggleOn)
                         onSetLocked(!isLocked)
                     },
                 )

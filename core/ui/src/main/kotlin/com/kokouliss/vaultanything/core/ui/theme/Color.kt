@@ -114,17 +114,21 @@ val DarkColors = darkColorScheme(
     onTertiaryFixedVariant = Color(0xFF7A1F12),
 )
 
-// Fill and text colour of the space bubbles: the blue of the app and the teal, red, ochre and mauve
-// of the AnyKind logo. Strong on paper, lighter with dark text at night.
+// Fill and text colour of a person's stamp and avatar: the blue of the app and the six colours of
+// the AnyKind pieces, teal and ochre a shade darker than on the logo so that the writing on them
+// reads. Strong on paper, lighter with dark text at night.
 internal val LightBubbles = listOf(
     Color(0xFF173B9C) to Color.White,
     Color(0xFF1F6F82) to Color.White,
     Color(0xFFB4472E) to Color.White,
     Color(0xFFAD7D22) to Color(0xFF12151C),
-    Color(0xFF7A4B77) to Color.White,
+    Color(0xFFA8556B) to Color.White,
+    Color(0xFF7E5BA0) to Color.White,
+    Color(0xFF5E7A33) to Color.White,
 )
-internal val DarkBubbles = listOf(0xFF9DB8FF, 0xFF6FC4D6, 0xFFF08F78, 0xFFE6B559, 0xFFCFA0CC)
-    .map { Color(it) to Color(0xFF0E1014) }
+private val NightInk = Color(0xFF0E1014)
+internal val DarkBubbles = listOf(0xFF9DB8FF, 0xFF6FC4D6, 0xFFF08F78, 0xFFE6B559, 0xFFCC99A7, 0xFFB39DC8, 0xFFB9D293)
+    .map { Color(it) to NightInk }
 
 /** The margin red of a list at night, drawn at half strength so it does not glare. */
 internal val NightMarginRed = Color(0xFFFF5A45)

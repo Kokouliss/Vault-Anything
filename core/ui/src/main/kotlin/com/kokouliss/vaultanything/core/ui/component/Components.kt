@@ -64,6 +64,7 @@ import com.kokouliss.vaultanything.core.ui.R
 import com.kokouliss.vaultanything.core.ui.theme.Motion
 import com.kokouliss.vaultanything.core.ui.theme.bubbleColors
 import com.kokouliss.vaultanything.core.ui.theme.rememberReducedMotion
+import ds.tokens.DsSpace
 
 /**
  * What a screen shows while it waits: the logo with its pieces arriving. With animations off on the
@@ -77,10 +78,10 @@ fun LoadingBox(modifier: Modifier = Modifier) {
             contentDescription = loading
             liveRegion = LiveRegionMode.Polite
         },
-        verticalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterVertically),
+        verticalArrangement = Arrangement.spacedBy(DsSpace.space12, Alignment.CenterVertically),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        AppLoader(Modifier.size(88.dp))
+        AppLoader(Modifier.size(DsSpace.sizeLoader))
         if (rememberReducedMotion()) {
             Text(loading, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
@@ -105,18 +106,18 @@ fun EmptyState(
                 .fillMaxWidth()
                 .verticalScroll(rememberScrollState())
                 .heightIn(min = maxHeight)
-                .padding(32.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterVertically),
+                .padding(DsSpace.space32),
+            verticalArrangement = Arrangement.spacedBy(DsSpace.space12, Alignment.CenterVertically),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             if (doodle != null) {
                 DoodleImage(doodle)
             } else {
                 Box(
-                    Modifier.size(88.dp).clip(CircleShape).background(MaterialTheme.colorScheme.secondaryContainer),
+                    Modifier.size(DsSpace.sizeLoader).clip(CircleShape).background(MaterialTheme.colorScheme.secondaryContainer),
                     contentAlignment = Alignment.Center,
                 ) {
-                    AppIcon(icon, null, Modifier.size(40.dp), MaterialTheme.colorScheme.onSecondaryContainer)
+                    AppIcon(icon, null, Modifier.size(DsSpace.sizeControlMd), MaterialTheme.colorScheme.onSecondaryContainer)
                 }
             }
             Text(
@@ -145,7 +146,7 @@ fun destructiveMenuItemColors(): MenuItemColors = MenuDefaults.itemColors(
 
 /** A circle with the first letter of [name]. Decorative: the name is always shown next to it. */
 @Composable
-fun InitialAvatar(name: String, modifier: Modifier = Modifier, size: Dp = 40.dp) {
+fun InitialAvatar(name: String, modifier: Modifier = Modifier, size: Dp = DsSpace.sizeControlMd) {
     Box(
         modifier.size(size).clip(CircleShape).background(MaterialTheme.colorScheme.secondaryContainer)
             .clearAndSetSemantics { },
@@ -168,7 +169,7 @@ fun InitialAvatar(name: String, modifier: Modifier = Modifier, size: Dp = 40.dp)
 fun PersonStamp(name: String, seed: Int, description: String, modifier: Modifier = Modifier) {
     val (fill, ink) = bubbleColors(seed)
     Box(
-        modifier.size(24.dp).clip(CircleShape).background(fill).clearAndSetSemantics { contentDescription = description },
+        modifier.size(DsSpace.sizeIconLg).clip(CircleShape).background(fill).clearAndSetSemantics { contentDescription = description },
         contentAlignment = Alignment.Center,
     ) {
         Text(name.trim().take(1).uppercase().ifEmpty { "?" }, style = MaterialTheme.typography.labelMedium, color = ink)
@@ -247,7 +248,7 @@ fun AnyKindWordmark(modifier: Modifier = Modifier) {
 }
 
 /** The widest a page of content gets, so rows do not stretch across a tablet. Centred past that. */
-fun Modifier.pageWidth(): Modifier = fillMaxWidth().wrapContentWidth().widthIn(max = 840.dp).fillMaxWidth()
+fun Modifier.pageWidth(): Modifier = fillMaxWidth().wrapContentWidth().widthIn(max = DsSpace.sizePageMax).fillMaxWidth()
 
 @Composable
 fun BackButton(onClick: () -> Unit) {

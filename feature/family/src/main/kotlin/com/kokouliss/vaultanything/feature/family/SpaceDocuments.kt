@@ -55,6 +55,7 @@ import com.kokouliss.vaultanything.core.ui.theme.kraftColors
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
+import ds.tokens.DsSpace
 
 @Composable
 internal fun Documents(
@@ -70,21 +71,21 @@ internal fun Documents(
     val names = members.associate { it.id to it.name }
     val me = state.currentUserId
     val lookingAt = state.filter.memberId
-    Column(Modifier.fillMaxSize().padding(horizontal = 16.dp)) {
+    Column(Modifier.fillMaxSize().padding(horizontal = DsSpace.space16)) {
         // The open box: the search strip lies on its lid, the folders' tabs stand up under it, and
         // everything else sits on the white inside.
-        BoxLid(Modifier.padding(top = 8.dp)) { SearchStrip(state.filter.query, onSearch) }
+        BoxLid(Modifier.padding(top = DsSpace.space8)) { SearchStrip(state.filter.query, onSearch) }
         FolderTabs(state, onShowCategory, onShowFavorites)
         LazyColumn(
             Modifier.weight(1f).fillMaxWidth().background(MaterialTheme.colorScheme.surfaceContainerLowest),
             // Bottom room so the last row is not hidden behind the floating button.
-            contentPadding = PaddingValues(start = 12.dp, end = 12.dp, top = 12.dp, bottom = 96.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
+            contentPadding = PaddingValues(start = DsSpace.space12, end = DsSpace.space12, top = DsSpace.space12, bottom = DsSpace.space96),
+            verticalArrangement = Arrangement.spacedBy(DsSpace.space8),
         ) {
             // Whose documents: only for an adult, who sees more than their own.
             if (members.size > 1) {
                 item("members") {
-                    LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    LazyRow(horizontalArrangement = Arrangement.spacedBy(DsSpace.space8)) {
                         item {
                             MemberChip(stringResource(R.string.feature_family_everyone), state.filter.memberId == null) { onShowMember(null) }
                         }
@@ -119,7 +120,7 @@ internal fun Documents(
                         } else {
                             stringResource(R.string.feature_family_nothing_found, state.filter.query.trim())
                         },
-                        Modifier.padding(vertical = 24.dp).fillMaxWidth(),
+                        Modifier.padding(vertical = DsSpace.space24).fillMaxWidth(),
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         style = MaterialTheme.typography.bodyLarge,
                     )
@@ -168,8 +169,8 @@ private fun SearchStrip(query: String, onSearch: (String) -> Unit) {
 private fun FolderTabs(state: SpaceDetailUiState.Ready, onShowCategory: (String?) -> Unit, onShowFavorites: () -> Unit) {
     val (fill, _) = kraftColors()
     LazyRow(
-        Modifier.fillMaxWidth().background(fill).padding(start = 8.dp, end = 8.dp, top = 8.dp).selectableGroup(),
-        horizontalArrangement = Arrangement.spacedBy(4.dp),
+        Modifier.fillMaxWidth().background(fill).padding(start = DsSpace.space8, end = DsSpace.space8, top = DsSpace.space8).selectableGroup(),
+        horizontalArrangement = Arrangement.spacedBy(DsSpace.space4),
         verticalAlignment = Alignment.Bottom,
     ) {
         item {
@@ -177,7 +178,7 @@ private fun FolderTabs(state: SpaceDetailUiState.Ready, onShowCategory: (String?
         }
         item {
             FolderTab(stringResource(R.string.feature_family_favorites), state.filter.favoritesOnly, onShowFavorites) {
-                AppIcon(AppIcons.Star, null, Modifier.padding(end = 6.dp).size(16.dp), MaterialTheme.colorScheme.primary)
+                AppIcon(AppIcons.Star, null, Modifier.padding(end = DsSpace.space6).size(DsSpace.sizeIconSm), MaterialTheme.colorScheme.primary)
             }
         }
         items(state.space.categories, key = { it }) { category ->
@@ -203,9 +204,9 @@ private fun MemberChip(label: String, selected: Boolean, stamp: (@Composable () 
 @Composable
 private fun LockedRow(text: String, onUnlock: () -> Unit) {
     FolderCard(Modifier.fillMaxWidth(), strapped = true) {
-        Row(Modifier.padding(start = 16.dp, end = 8.dp, top = 4.dp, bottom = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+        Row(Modifier.padding(start = DsSpace.space16, end = DsSpace.space8, top = DsSpace.space4, bottom = DsSpace.space4), verticalAlignment = Alignment.CenterVertically) {
             AppIcon(AppIcons.Lock, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
-            Text(text, Modifier.weight(1f).padding(horizontal = 12.dp), style = MaterialTheme.typography.bodyLarge)
+            Text(text, Modifier.weight(1f).padding(horizontal = DsSpace.space12), style = MaterialTheme.typography.bodyLarge)
             TextButton(onClick = onUnlock) { Text(stringResource(CoreR.string.core_ui_unlock)) }
         }
     }
@@ -258,10 +259,10 @@ private fun ExpiringCard(expiring: List<Document>, today: Long, names: Map<Strin
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer),
         modifier = Modifier.fillMaxWidth(),
     ) {
-        Column(Modifier.padding(vertical = 8.dp)) {
+        Column(Modifier.padding(vertical = DsSpace.space8)) {
             Text(
                 stringResource(R.string.feature_family_expiring_title),
-                Modifier.padding(horizontal = 16.dp, vertical = 4.dp).semantics { heading() },
+                Modifier.padding(horizontal = DsSpace.space16, vertical = DsSpace.space4).semantics { heading() },
                 style = MaterialTheme.typography.titleMedium,
             )
             expiring.forEach { document ->

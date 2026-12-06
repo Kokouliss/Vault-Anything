@@ -396,6 +396,66 @@
         0.2235
       ],
       "hex": "#2c3039"
+    },
+    "size.strap.stroke": {
+      "value": 3,
+      "unit": "px"
+    },
+    "size.strap.reach": {
+      "value": 44,
+      "unit": "px"
+    },
+    "size.strap.reach.lg": {
+      "value": 56,
+      "unit": "px"
+    },
+    "size.tab.open": {
+      "value": 36,
+      "unit": "px"
+    },
+    "space.inset.tab": {
+      "value": 14,
+      "unit": "px"
+    },
+    "size.box.lid": {
+      "value": 28,
+      "unit": "px"
+    },
+    "size.loader": {
+      "value": 88,
+      "unit": "px"
+    },
+    "size.logo.signin": {
+      "value": 104,
+      "unit": "px"
+    },
+    "size.spinner.button": {
+      "value": 18,
+      "unit": "px"
+    },
+    "size.preview.min": {
+      "value": 160,
+      "unit": "px"
+    },
+    "size.preview.max": {
+      "value": 320,
+      "unit": "px"
+    },
+    "size.qr": {
+      "value": 200,
+      "unit": "px"
+    },
+    "size.field.max": {
+      "value": 360,
+      "unit": "px"
+    },
+    "size.icon.hero": {
+      "value": 64,
+      "unit": "px"
+    },
+    "size.strap.box": {
+      "value": 56,
+      "unit": "px"
     }
   },
   "answers": {
@@ -596,7 +656,7 @@
   "taste": {},
   "research": {},
   "hashes": {
-    "DESIGN.md": "9824de204a0c1d1c",
+    "DESIGN.md": "e549bb7fcd35ff1f",
     "PRODUCT.md": "8aa51627be990584"
   },
   "exports": {
@@ -2898,5 +2958,13 @@
       "status": "removed",
       "decision": "D-0032"
     }
-  ]
+  ],
+  "checkins": {
+    "last": {
+      "date": "2026-12-06",
+      "decisions": 45,
+      "rounds": 0,
+      "toFix": 236
+    }
+  }
 }

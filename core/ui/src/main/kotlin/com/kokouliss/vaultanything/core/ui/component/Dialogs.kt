@@ -35,6 +35,7 @@ import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import com.kokouliss.vaultanything.core.ui.R
+import ds.tokens.DsSpace
 
 /**
  * A dialog that asks for one line of text. Confirm stays disabled while the field is blank or
@@ -95,8 +96,8 @@ fun TextInputDialog(
         confirmButton = {
             TextButton(onClick = submit, enabled = value.isNotBlank() && !isBusy) {
                 if (isBusy) {
-                    CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp)
-                    Spacer(Modifier.width(8.dp))
+                    CircularProgressIndicator(Modifier.size(DsSpace.sizeSpinnerButton), strokeWidth = DsSpace.borderWidth2)
+                    Spacer(Modifier.width(DsSpace.space8))
                 }
                 Text(confirmLabel)
             }

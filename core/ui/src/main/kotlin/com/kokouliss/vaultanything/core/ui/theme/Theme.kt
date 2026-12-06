@@ -16,6 +16,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.kokouliss.vaultanything.core.ui.R
+import ds.tokens.DsSpace
 
 /** One cut of a variable font file per weight the app writes in. [opticalSize] picks the drawing made for that size of letter. */
 @OptIn(ExperimentalTextApi::class)
@@ -58,10 +59,10 @@ private val AppTypography = Typography().run {
 // The corners of cardboard and card: a box and a tab are nearly square, a folder a little rounder,
 // and only the buttons and the sheets are soft.
 private val AppShapes = Shapes(
-    small = RoundedCornerShape(4.dp),
-    medium = RoundedCornerShape(6.dp),
-    large = RoundedCornerShape(16.dp),
-    extraLarge = RoundedCornerShape(20.dp),
+    small = RoundedCornerShape(DsSpace.radiusControl),
+    medium = RoundedCornerShape(DsSpace.radiusContainer),
+    large = RoundedCornerShape(DsSpace.radiusOverlay),
+    extraLarge = RoundedCornerShape(DsSpace.radius20),
 )
 
 /** The document box look. Always these colours: the wallpaper colours of Android 12 would replace the box's own. */

@@ -57,6 +57,7 @@ import com.kokouliss.vaultanything.core.ui.component.AnyKindWordmark
 import com.kokouliss.vaultanything.core.ui.component.AppLogo
 import com.kokouliss.vaultanything.core.ui.component.pageWidth
 import com.kokouliss.vaultanything.core.ui.theme.VaultAnythingTheme
+import ds.tokens.DsSpace
 
 /** Shown by the app whenever nobody is signed in. */
 @Composable
@@ -92,15 +93,15 @@ internal fun SignInScreen(
                     .pageWidth()
                     .verticalScroll(rememberScrollState())
                     .heightIn(min = maxHeight)
-                    .padding(32.dp),
+                    .padding(DsSpace.space32),
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
                 Column(
                     modifier = Modifier.weight(1f),
-                    verticalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterVertically),
+                    verticalArrangement = Arrangement.spacedBy(DsSpace.space16, Alignment.CenterVertically),
                     horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
-                    AppLogo(Modifier.size(104.dp))
+                    AppLogo(Modifier.size(DsSpace.sizeLogoSignin))
                     Text(
                         title,
                         style = MaterialTheme.typography.headlineMedium,
@@ -117,11 +118,11 @@ internal fun SignInScreen(
                     Button(
                         onClick = onSignInClick,
                         enabled = !uiState.isSigningIn,
-                        modifier = Modifier.padding(top = 16.dp).widthIn(max = 360.dp).fillMaxWidth(),
+                        modifier = Modifier.padding(top = DsSpace.space16).widthIn(max = DsSpace.sizeFieldMax).fillMaxWidth(),
                     ) {
                         if (uiState.isSigningIn) {
-                            CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp)
-                            Spacer(Modifier.width(8.dp))
+                            CircularProgressIndicator(Modifier.size(DsSpace.sizeSpinnerButton), strokeWidth = DsSpace.borderWidth2)
+                            Spacer(Modifier.width(DsSpace.space8))
                         }
                         // The button keeps its name while it waits; the state tells a screen reader why it is off.
                         Text(
@@ -159,7 +160,7 @@ internal fun SignInScreen(
                         OutlinedButton(
                             onClick = { showEmail = true },
                             enabled = !uiState.isSigningIn,
-                            modifier = Modifier.widthIn(max = 360.dp).fillMaxWidth(),
+                            modifier = Modifier.widthIn(max = DsSpace.sizeFieldMax).fillMaxWidth(),
                         ) {
                             Text(stringResource(R.string.feature_auth_continue_with_email))
                         }
@@ -192,10 +193,10 @@ private fun EmailForm(
             if (creating) onCreate(name, email, password) else onSignIn(email, password)
         }
     }
-    val fieldWidth = Modifier.widthIn(max = 360.dp).fillMaxWidth()
+    val fieldWidth = Modifier.widthIn(max = DsSpace.sizeFieldMax).fillMaxWidth()
 
     Column(
-        verticalArrangement = Arrangement.spacedBy(8.dp),
+        verticalArrangement = Arrangement.spacedBy(DsSpace.space8),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         if (creating) {
@@ -240,10 +241,10 @@ private fun EmailForm(
                 contentType = if (creating) ContentType.NewPassword else ContentType.Password
             },
         )
-        Button(onClick = submit, enabled = canSubmit, modifier = fieldWidth.padding(top = 8.dp)) {
+        Button(onClick = submit, enabled = canSubmit, modifier = fieldWidth.padding(top = DsSpace.space8)) {
             if (uiState.isSigningIn) {
-                CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp)
-                Spacer(Modifier.width(8.dp))
+                CircularProgressIndicator(Modifier.size(DsSpace.sizeSpinnerButton), strokeWidth = DsSpace.borderWidth2)
+                Spacer(Modifier.width(DsSpace.space8))
             }
             Text(stringResource(if (creating) R.string.feature_auth_create_account else R.string.feature_auth_sign_in))
         }

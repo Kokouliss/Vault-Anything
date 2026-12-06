@@ -457,6 +457,19 @@
       "default": {
         "$value": "{size.icon.md}",
         "$description": "Default icon size from the Density dial (DC-L05-05)."
+      },
+      "hero": {
+        "$value": {
+          "value": 64,
+          "unit": "px"
+        },
+        "$type": "dimension",
+        "$description": "Added by a person (engine.py set).",
+        "$extensions": {
+          "opendesigner": {
+            "source": "person"
+          }
+        }
       }
     },
     "target": {
@@ -487,10 +500,193 @@
         }
       }
     },
+    "box": {
+      "lid": {
+        "$value": {
+          "value": 28,
+          "unit": "px"
+        },
+        "$type": "dimension",
+        "$description": "Added by a person (engine.py set).",
+        "$extensions": {
+          "opendesigner": {
+            "source": "person"
+          }
+        }
+      }
+    },
+    "field": {
+      "max": {
+        "$value": {
+          "value": 360,
+          "unit": "px"
+        },
+        "$type": "dimension",
+        "$description": "Added by a person (engine.py set).",
+        "$extensions": {
+          "opendesigner": {
+            "source": "person"
+          }
+        }
+      }
+    },
+    "loader": {
+      "$value": {
+        "value": 88,
+        "unit": "px"
+      },
+      "$type": "dimension",
+      "$description": "Added by a person (engine.py set).",
+      "$extensions": {
+        "opendesigner": {
+          "source": "person"
+        }
+      }
+    },
+    "logo": {
+      "signin": {
+        "$value": {
+          "value": 104,
+          "unit": "px"
+        },
+        "$type": "dimension",
+        "$description": "Added by a person (engine.py set).",
+        "$extensions": {
+          "opendesigner": {
+            "source": "person"
+          }
+        }
+      }
+    },
     "page": {
       "max": {
         "$value": {
           "value": 840,
+          "unit": "px"
+        },
+        "$type": "dimension",
+        "$description": "Added by a person (engine.py set).",
+        "$extensions": {
+          "opendesigner": {
+            "source": "person"
+          }
+        }
+      }
+    },
+    "preview": {
+      "max": {
+        "$value": {
+          "value": 320,
+          "unit": "px"
+        },
+        "$type": "dimension",
+        "$description": "Added by a person (engine.py set).",
+        "$extensions": {
+          "opendesigner": {
+            "source": "person"
+          }
+        }
+      },
+      "min": {
+        "$value": {
+          "value": 160,
+          "unit": "px"
+        },
+        "$type": "dimension",
+        "$description": "Added by a person (engine.py set).",
+        "$extensions": {
+          "opendesigner": {
+            "source": "person"
+          }
+        }
+      }
+    },
+    "qr": {
+      "$value": {
+        "value": 200,
+        "unit": "px"
+      },
+      "$type": "dimension",
+      "$description": "Added by a person (engine.py set).",
+      "$extensions": {
+        "opendesigner": {
+          "source": "person"
+        }
+      }
+    },
+    "spinner": {
+      "button": {
+        "$value": {
+          "value": 18,
+          "unit": "px"
+        },
+        "$type": "dimension",
+        "$description": "Added by a person (engine.py set).",
+        "$extensions": {
+          "opendesigner": {
+            "source": "person"
+          }
+        }
+      }
+    },
+    "strap": {
+      "box": {
+        "$value": {
+          "value": 56,
+          "unit": "px"
+        },
+        "$type": "dimension",
+        "$description": "Added by a person (engine.py set).",
+        "$extensions": {
+          "opendesigner": {
+            "source": "person"
+          }
+        }
+      },
+      "reach": {
+        "$value": {
+          "value": 44,
+          "unit": "px"
+        },
+        "$type": "dimension",
+        "$description": "Added by a person (engine.py set).",
+        "$extensions": {
+          "opendesigner": {
+            "source": "person"
+          }
+        },
+        "lg": {
+          "$value": {
+            "value": 56,
+            "unit": "px"
+          },
+          "$type": "dimension",
+          "$description": "Added by a person (engine.py set).",
+          "$extensions": {
+            "opendesigner": {
+              "source": "person"
+            }
+          }
+        }
+      },
+      "stroke": {
+        "$value": {
+          "value": 3,
+          "unit": "px"
+        },
+        "$type": "dimension",
+        "$description": "Added by a person (engine.py set).",
+        "$extensions": {
+          "opendesigner": {
+            "source": "person"
+          }
+        }
+      }
+    },
+    "tab": {
+      "open": {
+        "$value": {
+          "value": 36,
           "unit": "px"
         },
         "$type": "dimension",

@@ -87,6 +87,7 @@ import java.io.File
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
+import ds.tokens.DsSpace
 
 private const val MILLIS_PER_DAY = 86_400_000L
 
@@ -221,8 +222,8 @@ internal fun EditDocumentScreen(
         Box(Modifier.fillMaxSize().padding(padding).pageWidth()) {
             LoadingCrossfade(!uiState.isLoaded) {
                 Column(
-                    Modifier.verticalScroll(rememberScrollState()).imePadding().padding(16.dp),
-                    verticalArrangement = Arrangement.spacedBy(16.dp),
+                    Modifier.verticalScroll(rememberScrollState()).imePadding().padding(DsSpace.space16),
+                    verticalArrangement = Arrangement.spacedBy(DsSpace.space16),
                 ) {
                     if (uiState.isSaving) {
                         val label = stringResource(R.string.feature_documents_uploading)
@@ -272,7 +273,7 @@ internal fun EditDocumentScreen(
 
                     if (uiState.isNew && uiState.owners.size > 1) {
                         SectionTitle(stringResource(R.string.feature_documents_owner_label))
-                        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        FlowRow(horizontalArrangement = Arrangement.spacedBy(DsSpace.space8)) {
                             uiState.owners.forEach { member ->
                                 FilterChip(
                                     selected = member.id == uiState.ownerId,
@@ -284,7 +285,7 @@ internal fun EditDocumentScreen(
                     }
 
                     SectionTitle(stringResource(R.string.feature_documents_category_label))
-                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(DsSpace.space8), verticalArrangement = Arrangement.spacedBy(DsSpace.space8)) {
                         // A category the family took off its list stays on the document until another is picked.
                         val shown = uiState.categories + listOfNotNull(uiState.category.takeIf { it.isNotEmpty() && it !in uiState.categories })
                         shown.forEach { category ->
@@ -333,7 +334,7 @@ internal fun EditDocumentScreen(
                             .fillMaxWidth()
                             .toggleable(uiState.isFavorite, role = Role.Switch, onValueChange = onFavoriteChange)
                             .semantics { toggleableState = if (uiState.isFavorite) ToggleableState.On else ToggleableState.Off }
-                            .padding(vertical = 8.dp),
+                            .padding(vertical = DsSpace.space8),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         Text(favoriteLabel, Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge)
@@ -376,9 +377,9 @@ private fun DateRow(
     onClear: () -> Unit,
 ) {
     val date = day?.let { LocalDate.ofEpochDay(it).format(DateTimeFormatter.ofLocalizedDate(FormatStyle.LONG)) }
-    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(DsSpace.space8)) {
         OutlinedButton(onClick = onPick, modifier = Modifier.weight(1f)) {
-            AppIcon(AppIcons.Event, null, Modifier.padding(end = 8.dp))
+            AppIcon(AppIcons.Event, null, Modifier.padding(end = DsSpace.space8))
             Text(if (date != null) stringResource(setLabel, date) else stringResource(noneLabel), maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
         if (date != null) {
@@ -404,21 +405,21 @@ private fun AttachmentPicker(
     when (val attachment = uiState.attachment) {
         null -> {
             Text(stringResource(R.string.feature_documents_attachment_needed), style = MaterialTheme.typography.bodyLarge)
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(DsSpace.space8), verticalArrangement = Arrangement.spacedBy(DsSpace.space8)) {
                 Button(onClick = onScan) {
-                    AppIcon(AppIcons.Document, null, Modifier.padding(end = 8.dp))
+                    AppIcon(AppIcons.Document, null, Modifier.padding(end = DsSpace.space8))
                     Text(stringResource(R.string.feature_documents_scan_paper))
                 }
                 OutlinedButton(onClick = onTakePhoto) {
-                    AppIcon(AppIcons.Camera, null, Modifier.padding(end = 8.dp))
+                    AppIcon(AppIcons.Camera, null, Modifier.padding(end = DsSpace.space8))
                     Text(stringResource(R.string.feature_documents_take_photo))
                 }
                 OutlinedButton(onClick = onChooseFile) {
-                    AppIcon(AppIcons.AttachFile, null, Modifier.padding(end = 8.dp))
+                    AppIcon(AppIcons.AttachFile, null, Modifier.padding(end = DsSpace.space8))
                     Text(stringResource(R.string.feature_documents_choose_file))
                 }
                 OutlinedButton(onClick = onPasteLink) {
-                    AppIcon(AppIcons.Link, null, Modifier.padding(end = 8.dp))
+                    AppIcon(AppIcons.Link, null, Modifier.padding(end = DsSpace.space8))
                     Text(stringResource(R.string.feature_documents_paste_link))
                 }
             }
@@ -427,7 +428,7 @@ private fun AttachmentPicker(
             AppIcon(AppIcons.AttachFile, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
             Text(
                 attachment.name,
-                Modifier.weight(1f).padding(horizontal = 12.dp),
+                Modifier.weight(1f).padding(horizontal = DsSpace.space12),
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
             )
@@ -435,7 +436,7 @@ private fun AttachmentPicker(
         }
         is Attachment.Link -> Row(verticalAlignment = Alignment.Top) {
             LinkField(uiState, onLinkChange, Modifier.weight(1f))
-            TextButton(onClick = onClearAttachment, Modifier.padding(top = 8.dp), enabled = !uiState.isSaving) {
+            TextButton(onClick = onClearAttachment, Modifier.padding(top = DsSpace.space8), enabled = !uiState.isSaving) {
                 Text(stringResource(R.string.feature_documents_change))
             }
         }

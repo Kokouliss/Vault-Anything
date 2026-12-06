@@ -112,6 +112,7 @@ import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
 import kotlinx.coroutines.launch
+import ds.tokens.DsSpace
 
 /** What is done with the file once it is on the phone. */
 private enum class FileAction { Open, Share, Print }
@@ -386,15 +387,15 @@ internal fun DocumentDetailScreen(
                         doodle = Doodle.Padlock,
                     ) {
                         Button(onClick = onUnlock) {
-                            AppIcon(AppIcons.LockOpen, null, Modifier.padding(end = 8.dp))
+                            AppIcon(AppIcons.LockOpen, null, Modifier.padding(end = DsSpace.space8))
                             Text(stringResource(CoreR.string.core_ui_unlock))
                         }
                     }
                     return@LoadingCrossfade
                 }
                 Column(
-                    Modifier.verticalScroll(rememberScrollState()).padding(16.dp),
-                    verticalArrangement = Arrangement.spacedBy(16.dp),
+                    Modifier.verticalScroll(rememberScrollState()).padding(DsSpace.space16),
+                    verticalArrangement = Arrangement.spacedBy(DsSpace.space16),
                 ) {
                     Preview(document)
                     if (fetching) {
@@ -407,26 +408,26 @@ internal fun DocumentDetailScreen(
                         )
                     }
                     // Wraps, so all three fit at a large font.
-                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(DsSpace.space8), verticalArrangement = Arrangement.spacedBy(DsSpace.space8)) {
                         Button(onClick = { onOpen(document) }) {
-                            AppIcon(AppIcons.OpenInNew, null, Modifier.padding(end = 8.dp))
+                            AppIcon(AppIcons.OpenInNew, null, Modifier.padding(end = DsSpace.space8))
                             Text(stringResource(R.string.feature_documents_open))
                         }
                         OutlinedButton(onClick = { onShare(document) }) {
-                            AppIcon(AppIcons.Share, null, Modifier.padding(end = 8.dp))
+                            AppIcon(AppIcons.Share, null, Modifier.padding(end = DsSpace.space8))
                             Text(stringResource(R.string.feature_documents_share))
                         }
                         // Only pictures and PDFs print; other files go to the app that knows them.
                         if (document.mimeType?.startsWith("image/") == true || document.mimeType == "application/pdf") {
                             OutlinedButton(onClick = { onPrint(document) }) {
-                                AppIcon(AppIcons.Print, null, Modifier.padding(end = 8.dp))
+                                AppIcon(AppIcons.Print, null, Modifier.padding(end = DsSpace.space8))
                                 Text(stringResource(R.string.feature_documents_print))
                             }
                         }
                         // A link for someone outside the family: shareDocument in firebase/functions allows the same people.
                         if (document.hasFile && ready.canEdit && (!document.isLocked || ready.isOwner)) {
                             OutlinedButton(onClick = onShareLink, enabled = !fetching) {
-                                AppIcon(AppIcons.Link, null, Modifier.padding(end = 8.dp))
+                                AppIcon(AppIcons.Link, null, Modifier.padding(end = DsSpace.space8))
                                 Text(stringResource(R.string.feature_documents_share_link))
                             }
                         }
@@ -458,7 +459,7 @@ private fun Preview(document: Document) {
     val bitmap = rememberImageBitmap(document.thumbnail)
     val strap = MaterialTheme.colorScheme.primary
     ElevatedCard(Modifier.fillMaxWidth().then(if (document.isLocked) Modifier.strap(strap) else Modifier)) {
-        Box(Modifier.fillMaxWidth().heightIn(min = 160.dp, max = 320.dp), contentAlignment = Alignment.Center) {
+        Box(Modifier.fillMaxWidth().heightIn(min = DsSpace.sizePreviewMin, max = DsSpace.sizePreviewMax), contentAlignment = Alignment.Center) {
             if (bitmap != null) {
                 Image(
                     bitmap,
@@ -467,7 +468,7 @@ private fun Preview(document: Document) {
                     contentScale = ContentScale.Fit,
                 )
             } else {
-                AppIcon(document.kind.icon, null, Modifier.size(64.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                AppIcon(document.kind.icon, null, Modifier.size(DsSpace.sizeIconHero), tint = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
     }
@@ -481,8 +482,8 @@ private val Document.hasFile: Boolean get() = kind != DocumentKind.LINK && isUpl
 private fun Details(state: DocumentDetailUiState.Ready, isKept: Boolean) {
     val document = state.document
     val context = LocalContext.current
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(DsSpace.space8)) {
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(DsSpace.space8)) {
             if (document.details.category.isNotEmpty()) {
                 AssistChip(onClick = {}, enabled = false, label = { Text(categoryLabel(document.details.category)) })
             }
@@ -508,7 +509,7 @@ private fun Details(state: DocumentDetailUiState.Ready, isKept: Boolean) {
         document.details.note?.let { note ->
             Text(
                 stringResource(R.string.feature_documents_note),
-                Modifier.padding(top = 8.dp).semantics { heading() },
+                Modifier.padding(top = DsSpace.space8).semantics { heading() },
                 style = MaterialTheme.typography.titleMedium,
             )
             Text(note, style = MaterialTheme.typography.bodyLarge)
@@ -525,7 +526,7 @@ private fun Links(shares: List<Share>, onSend: (Share) -> Unit, onStop: (Share) 
     Column {
         Text(
             stringResource(R.string.feature_documents_links),
-            Modifier.padding(top = 8.dp).semantics { heading() },
+            Modifier.padding(top = DsSpace.space8).semantics { heading() },
             style = MaterialTheme.typography.titleMedium,
         )
         shares.forEach { share ->

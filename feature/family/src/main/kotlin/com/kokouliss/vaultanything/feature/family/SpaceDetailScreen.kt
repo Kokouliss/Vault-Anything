@@ -80,6 +80,7 @@ import com.kokouliss.vaultanything.core.ui.component.destructiveMenuItemColors
 import com.kokouliss.vaultanything.core.ui.component.pageWidth
 import com.kokouliss.vaultanything.core.ui.theme.VaultAnythingTheme
 import kotlinx.coroutines.launch
+import ds.tokens.DsSpace
 
 private enum class SpaceDialog { None, Rename, Categories, Leave, Delete, ResetCode }
 
@@ -410,7 +411,7 @@ private fun CategoriesDialog(initial: List<String>, onConfirm: (List<String>) ->
         title = { Text(stringResource(R.string.feature_family_categories)) },
         text = {
             Column(Modifier.verticalScroll(rememberScrollState())) {
-                Text(stringResource(R.string.feature_family_categories_hint), Modifier.padding(bottom = 8.dp), style = MaterialTheme.typography.bodyMedium)
+                Text(stringResource(R.string.feature_family_categories_hint), Modifier.padding(bottom = DsSpace.space8), style = MaterialTheme.typography.bodyMedium)
                 items.forEach { category ->
                     val label = categoryLabel(category)
                     Row(verticalAlignment = Alignment.CenterVertically) {
@@ -438,7 +439,7 @@ private fun CategoriesDialog(initial: List<String>, onConfirm: (List<String>) ->
                     } else {
                         null
                     },
-                    modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
+                    modifier = Modifier.fillMaxWidth().padding(top = DsSpace.space8),
                 )
             }
         },

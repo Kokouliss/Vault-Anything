@@ -497,7 +497,7 @@ Designers: guardrails and design linting · Code: `engine.py validate, engine.py
 - Don't use motion as the only signal, or flash more than three times a second.
 - Don't copy another brand's identity from a reference (colors, typeface, logo, imagery, copy).
 
-**Current validation findings:** none (errors 0, warnings 0).
+**Current validation findings:** warn: space.inset.tab = 14px is not on the spacing scale
 
 **Waivers:** none.
 
@@ -736,7 +736,7 @@ Decisions: D-0003 (answers.Q-plat-01).
 
 ## Decisions
 
-**34 decisions so far.** Each one says who set it and why.
+**49 decisions so far.** Each one says who set it and why.
 Designers: decision history with reasons · Code: `opendesigner/decisions.md`
 
 <details><summary>More</summary>
@@ -776,8 +776,17 @@ Your own decisions first (the newest value per path), then your changes to stand
 | D-0031 | `removed.R-03` | "the notepad palette copied from List Anything: paper #F7F0DD, ballpoint blue #173B9C, pad yellow #FFCB2E, margin red #C23420" | chosen (locked) | 2) A |
 | D-0032 | `removed.R-04` | "cut-paper corners of 6, 10, 14 and 20 dp, and the yellow sticky-note cards" | chosen (locked) | 1) A |
 | D-0033 | `profile.handoff` | "yes" | chosen | Panos chose Yes, write the note on the decision card of 2026-12-06 01:13 UTC |
-| D-0034 | standards | override STD-visual-details-66 (house standard) | chosen, overrides STD-visual-details-66 | Black on white, as in List |
-| D-0006 | standards | House standards v4: 314 applied | standard (locked) | OpenDesigner's house standards (sources marked non-negotiable) are applied without asking and locked. Change one only when the person asks: engine.py... |
+| D-0035 | `size.strap.stroke` | {"value": 3, "unit": "px"} | chosen | the elastic strap's line, and the rule on a box label |
+| D-0036 | `size.strap.reach` | {"value": 44, "unit": "px"} | chosen | how far the strap comes down the side of a folder card |
+| D-0037 | `size.strap.reach.lg` | {"value": 56, "unit": "px"} | chosen | how far the strap comes down the side of a box or its lid |
+| D-0038 | `size.tab.open` | {"value": 36, "unit": "px"} | chosen | the open folder's tab stands taller than the others (size.control.sm) |
+| D-0039 | `space.inset.tab` | {"value": 14, "unit": "px"} | chosen | the sides of a folder tab, and the top of the lid under its strap |
+| D-0040 | `size.box.lid` | {"value": 28, "unit": "px"} | chosen | the depth of a box's lid above its label |
+| D-0041 | `size.loader` | {"value": 88, "unit": "px"} | assumed | the loader on a blank screen, and the badge of an empty state |
+| D-0042 | `size.logo.signin` | {"value": 104, "unit": "px"} | assumed | the app logo on the sign-in screen |
+| D-0043 | `size.spinner.button` | {"value": 18, "unit": "px"} | assumed | the progress ring inside a busy button |
+
+8 more in the full log.
 
 </details>
 
@@ -787,10 +796,10 @@ Your own decisions first (the newest value per path), then your changes to stand
 
 - Still defaults (zoom 0, sketch): Colors, Typography, Layout, Elevation & Depth, Components, Motion, Modes and Themes, Iconography and Imagery, Content and Voice, Accessibility, Platforms and Devices
 - Assets not final: Logo, wordmark, symbol, lockups (H-logo): pending; App icon (H-appicon): pending; Favicon set (H-favicon): pending; Custom icons, pictograms, spot icons (H-icons): pending; Illustration, characters, empty-state art (H-illus): pending; Photography and art direction (H-photo): pending; Brand typeface files (H-type): pending; Fixed brand colors (H-color): pending; Motion signature and rich media (H-motion): pending; Graphic devices, patterns, textures, brand gradients, signature shape (H-motif): pending; UI sounds and sonic logo (H-sound): pending; Custom haptic patterns (H-haptic): pending; Voice and tone guide (H-voice): pending; Brand guidelines PDF (H-brandbook): pending
-- Answers taken on assumption or delegated: context.product (assumed), answers.Q-plat-01 (assumed), answers.Q-theme-01 (assumed), answers.Q-scope-07 (assumed)
+- Answers taken on assumption or delegated: context.product (assumed), answers.Q-plat-01 (assumed), answers.Q-theme-01 (assumed), answers.Q-scope-07 (assumed), overrides.size.loader (assumed), overrides.size.logo.signin (assumed), overrides.size.spinner.button (assumed), overrides.size.preview.min (assumed), overrides.size.preview.max (assumed), overrides.size.qr (assumed), overrides.size.field.max (assumed), overrides.size.icon.hero (assumed)
 - Waivers: none.
 - Licence risks: none found.
-- Validation: 0 errors, 0 warnings.
+- Validation: 0 errors, 1 warnings.
 
 ## For Agents
 

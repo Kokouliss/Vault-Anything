@@ -75,6 +75,7 @@ import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
 import kotlinx.coroutines.launch
+import ds.tokens.DsSpace
 
 /**
  * Language tag to the language's own name, which is not translated. Keep in step with the
@@ -204,7 +205,7 @@ internal fun ProfileScreen(
         Column(Modifier.padding(padding).pageWidth().verticalScroll(rememberScrollState())) {
             val name = user?.name.orEmpty()
             ListItem(
-                leadingContent = { InitialAvatar(name, size = 56.dp) },
+                leadingContent = { InitialAvatar(name, size = DsSpace.sizeRowLg) },
                 headlineContent = { Text(name, style = MaterialTheme.typography.titleLarge) },
                 supportingContent = user?.email?.let { email -> { Text(email) } },
                 trailingContent = { AppIcon(AppIcons.Edit, null) },
@@ -245,15 +246,15 @@ internal fun ProfileScreen(
                 selected = languageTag,
                 onSelect = onLanguageChange,
             )
-            HorizontalDivider(Modifier.padding(top = 8.dp))
+            HorizontalDivider(Modifier.padding(top = DsSpace.space8))
 
             SectionTitle(stringResource(R.string.feature_auth_pin_section))
             PinSection(hasPin, usesPassword, onSetPin, onRemovePin, onConfirmIdentity, onConfirmIdentityWithPassword)
-            HorizontalDivider(Modifier.padding(top = 8.dp))
+            HorizontalDivider(Modifier.padding(top = DsSpace.space8))
 
             SectionTitle(stringResource(R.string.feature_auth_emergency_section))
             EmergencySection(emergency, trusting, adults, names, onSetEmergency, onRemoveEmergency, onAskEmergency, onOpenEmergency)
-            HorizontalDivider(Modifier.padding(top = 8.dp))
+            HorizontalDivider(Modifier.padding(top = DsSpace.space8))
 
             ListItem(
                 leadingContent = { AppIcon(AppIcons.Logout, null) },
@@ -277,7 +278,7 @@ internal fun ProfileScreen(
                     null
                 },
                 trailingContent = if (deleting) {
-                    { CircularProgressIndicator(Modifier.size(24.dp)) }
+                    { CircularProgressIndicator(Modifier.size(DsSpace.space24)) }
                 } else {
                     null
                 },
@@ -289,7 +290,7 @@ internal fun ProfileScreen(
                 horizontalAlignment = Alignment.CenterHorizontally,
                 modifier = Modifier
                     .align(Alignment.CenterHorizontally)
-                    .padding(vertical = 24.dp)
+                    .padding(vertical = DsSpace.space24)
                     .clearAndSetSemantics { contentDescription = maker },
             ) {
                 AnyKindWordmark()
@@ -297,7 +298,7 @@ internal fun ProfileScreen(
                     maker,
                     style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(top = 8.dp),
+                    modifier = Modifier.padding(top = DsSpace.space8),
                 )
             }
         }
@@ -430,7 +431,7 @@ private fun PinSection(
                 )
             },
             trailingContent = if (busy && step == PinStep.None) {
-                { CircularProgressIndicator(Modifier.size(24.dp)) }
+                { CircularProgressIndicator(Modifier.size(DsSpace.space24)) }
             } else {
                 null
             },
@@ -614,9 +615,9 @@ private fun EmergencyDialog(
                 Text(
                     stringResource(R.string.feature_auth_emergency_wait_title),
                     style = MaterialTheme.typography.labelLarge,
-                    modifier = Modifier.padding(top = 16.dp, bottom = 8.dp),
+                    modifier = Modifier.padding(top = DsSpace.space16, bottom = DsSpace.space8),
                 )
-                Row(Modifier.selectableGroup(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Row(Modifier.selectableGroup(), horizontalArrangement = Arrangement.spacedBy(DsSpace.space8)) {
                     EMERGENCY_WAIT_DAYS.forEach { wait ->
                         FilterChip(selected = waitDays == wait, onClick = { waitDays = wait }, label = { Text(days(wait)) })
                     }
@@ -642,7 +643,7 @@ private fun days(count: Int): String = pluralStringResource(R.plurals.feature_au
 private fun Hint(text: String) {
     Text(
         text,
-        Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+        Modifier.padding(horizontal = DsSpace.space16, vertical = DsSpace.space8),
         style = MaterialTheme.typography.bodyMedium,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
     )
@@ -655,7 +656,7 @@ private fun SectionTitle(text: String) {
         style = MaterialTheme.typography.titleSmall,
         color = MaterialTheme.colorScheme.primary,
         modifier = Modifier
-            .padding(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 8.dp)
+            .padding(start = DsSpace.space16, end = DsSpace.space16, top = DsSpace.space16, bottom = DsSpace.space8)
             .semantics { heading() },
     )
 }
@@ -667,12 +668,12 @@ private fun Choice(label: String, selected: Boolean, onClick: () -> Unit) {
         Modifier
             .fillMaxWidth()
             .selectable(selected = selected, role = Role.RadioButton, onClick = onClick)
-            .padding(horizontal = 16.dp, vertical = 12.dp),
+            .padding(horizontal = DsSpace.space16, vertical = DsSpace.space12),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         // The whole row is the control. A second click target inside it would be read out twice.
         RadioButton(selected = selected, onClick = null)
-        Text(label, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.padding(start = 16.dp))
+        Text(label, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.padding(start = DsSpace.space16))
     }
 }
 

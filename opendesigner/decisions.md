@@ -505,3 +505,85 @@ Append-only, ADR-style (spec 7.9): one entry per decision, newest last. A later 
 - house standard STD-visual-details-66: A product that uses pure white (#FFFFFF) as a surface, text or icon colour never also uses pure black (#000000), and the reverse. Pair pure white with an off-black (such as #111111) and pure black with an off-white. Transparent black or white in shadows, scrims and overlays does not count.
 - why the house follows it: The owner's rule for every project: the two extremes together are harsh and cause problems later.
 - unlocked: nothing (it sets no values)
+
+## D-0035 · overrides.size.strap.stroke = {"value": 3, "unit": "px"}
+- set_by: chosen · locked: no · date: 2026-12-06 · supersedes: none · source_ref: none
+- reason: the elastic strap's line, and the rule on a box label
+- quote: "Build it as drawn"
+- new dimension token in semantic.tokens.json
+
+## D-0036 · overrides.size.strap.reach = {"value": 44, "unit": "px"}
+- set_by: chosen · locked: no · date: 2026-12-06 · supersedes: none · source_ref: none
+- reason: how far the strap comes down the side of a folder card
+- quote: "Build it as drawn"
+- new dimension token in semantic.tokens.json
+
+## D-0037 · overrides.size.strap.reach.lg = {"value": 56, "unit": "px"}
+- set_by: chosen · locked: no · date: 2026-12-06 · supersedes: none · source_ref: none
+- reason: how far the strap comes down the side of a box or its lid
+- quote: "Build it as drawn"
+- new dimension token in semantic.tokens.json
+
+## D-0038 · overrides.size.tab.open = {"value": 36, "unit": "px"}
+- set_by: chosen · locked: no · date: 2026-12-06 · supersedes: none · source_ref: none
+- reason: the open folder's tab stands taller than the others (size.control.sm)
+- quote: "Build it as drawn"
+- new dimension token in semantic.tokens.json
+
+## D-0039 · overrides.space.inset.tab = {"value": 14, "unit": "px"}
+- set_by: chosen · locked: no · date: 2026-12-06 · supersedes: none · source_ref: none
+- reason: the sides of a folder tab, and the top of the lid under its strap
+- quote: "Build it as drawn"
+- new dimension token in semantic.density.comfortable.tokens.json, semantic.density.compact.tokens.json, semantic.density.spacious.tokens.json
+
+## D-0040 · overrides.size.box.lid = {"value": 28, "unit": "px"}
+- set_by: chosen · locked: no · date: 2026-12-06 · supersedes: none · source_ref: none
+- reason: the depth of a box's lid above its label
+- quote: "Build it as drawn"
+- new dimension token in semantic.tokens.json
+
+## D-0041 · overrides.size.loader = {"value": 88, "unit": "px"}
+- set_by: assumed · locked: no · date: 2026-12-06 · supersedes: none · source_ref: none
+- reason: the loader on a blank screen, and the badge of an empty state
+- new dimension token in semantic.tokens.json
+
+## D-0042 · overrides.size.logo.signin = {"value": 104, "unit": "px"}
+- set_by: assumed · locked: no · date: 2026-12-06 · supersedes: none · source_ref: none
+- reason: the app logo on the sign-in screen
+- new dimension token in semantic.tokens.json
+
+## D-0043 · overrides.size.spinner.button = {"value": 18, "unit": "px"}
+- set_by: assumed · locked: no · date: 2026-12-06 · supersedes: none · source_ref: none
+- reason: the progress ring inside a busy button
+- new dimension token in semantic.tokens.json
+
+## D-0044 · overrides.size.preview.min = {"value": 160, "unit": "px"}
+- set_by: assumed · locked: no · date: 2026-12-06 · supersedes: none · source_ref: none
+- reason: the least height of a document's preview
+- new dimension token in semantic.tokens.json
+
+## D-0045 · overrides.size.preview.max = {"value": 320, "unit": "px"}
+- set_by: assumed · locked: no · date: 2026-12-06 · supersedes: none · source_ref: none
+- reason: the most height of a document's preview
+- new dimension token in semantic.tokens.json
+
+## D-0046 · overrides.size.qr = {"value": 200, "unit": "px"}
+- set_by: assumed · locked: no · date: 2026-12-06 · supersedes: none · source_ref: none
+- reason: the invite QR code, large enough for a camera across a table
+- new dimension token in semantic.tokens.json
+
+## D-0047 · overrides.size.field.max = {"value": 360, "unit": "px"}
+- set_by: assumed · locked: no · date: 2026-12-06 · supersedes: none · source_ref: none
+- reason: the widest a sign-in field or button gets on a wide screen
+- new dimension token in semantic.tokens.json
+
+## D-0048 · overrides.size.icon.hero = {"value": 64, "unit": "px"}
+- set_by: assumed · locked: no · date: 2026-12-06 · supersedes: none · source_ref: none
+- reason: the kind icon standing in for a document that has no picture
+- new dimension token in semantic.tokens.json
+
+## D-0049 · overrides.size.strap.box = {"value": 56, "unit": "px"}
+- set_by: chosen · locked: no · date: 2026-12-06 · supersedes: none · source_ref: none
+- reason: how far the strap comes down the side of a box or its lid
+- quote: "Build it as drawn"
+- new dimension token in semantic.tokens.json

@@ -69,6 +69,7 @@ import com.kokouliss.vaultanything.core.ui.component.InitialAvatar
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
+import ds.tokens.DsSpace
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -96,8 +97,8 @@ internal fun MembersSheet(
                 Modifier
                     .imePadding()
                     .verticalScroll(rememberScrollState())
-                    .padding(start = 24.dp, end = 24.dp, bottom = 24.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp),
+                    .padding(start = DsSpace.space24, end = DsSpace.space24, bottom = DsSpace.space24),
+                verticalArrangement = Arrangement.spacedBy(DsSpace.space12),
             ) {
                 SectionTitle(stringResource(R.string.feature_family_invite_code_title))
                 Hint(stringResource(R.string.feature_family_invite_code_hint))
@@ -110,11 +111,11 @@ internal fun MembersSheet(
                     )
                 }
                 Hint(stringResource(R.string.feature_family_qr_hint))
-                QrCode(InviteCode.link(space.inviteCode), Modifier.size(200.dp).align(Alignment.CenterHorizontally))
+                QrCode(InviteCode.link(space.inviteCode), Modifier.size(DsSpace.sizeQr).align(Alignment.CenterHorizontally))
                 // Wraps, so both buttons fit at a large font.
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), itemVerticalAlignment = Alignment.CenterVertically) {
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(DsSpace.space8), itemVerticalAlignment = Alignment.CenterVertically) {
                     Button(onClick = onShareCode) {
-                        AppIcon(AppIcons.Share, null, Modifier.padding(end = 8.dp))
+                        AppIcon(AppIcons.Share, null, Modifier.padding(end = DsSpace.space8))
                         Text(stringResource(R.string.feature_family_share_code))
                     }
                     // Only the owner may replace the code (enforced by the security rules as well).
@@ -131,7 +132,7 @@ internal fun MembersSheet(
                         AppIcon(AppIcons.Mail, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
                         Text(
                             email,
-                            Modifier.weight(1f).padding(horizontal = 12.dp),
+                            Modifier.weight(1f).padding(horizontal = DsSpace.space12),
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
                         )
@@ -256,7 +257,7 @@ private fun MemberRow(
     var pickingBirthday by rememberSaveable { mutableStateOf(false) }
     Row(verticalAlignment = Alignment.CenterVertically) {
         InitialAvatar(member.name)
-        Column(Modifier.weight(1f).padding(horizontal = 12.dp)) {
+        Column(Modifier.weight(1f).padding(horizontal = DsSpace.space12)) {
             Text(
                 if (isYou) stringResource(R.string.feature_family_you, member.name) else member.name,
                 maxLines = 1,
@@ -320,7 +321,7 @@ private fun MemberRow(
                 TextButton(onClick = { pickingBirthday = false }) { Text(stringResource(CoreR.string.core_ui_cancel)) }
             },
         ) {
-            DatePicker(picked, title = { Text(stringResource(R.string.feature_family_set_birthday, member.name), Modifier.padding(start = 24.dp, top = 16.dp)) })
+            DatePicker(picked, title = { Text(stringResource(R.string.feature_family_set_birthday, member.name), Modifier.padding(start = DsSpace.space24, top = DsSpace.space16)) })
         }
     }
 }

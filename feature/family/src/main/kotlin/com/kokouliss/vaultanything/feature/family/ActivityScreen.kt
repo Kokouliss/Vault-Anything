@@ -44,6 +44,7 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.stateIn
+import ds.tokens.DsSpace
 
 @HiltViewModel(assistedFactory = ActivityViewModel.Factory::class)
 internal class ActivityViewModel @AssistedInject constructor(
@@ -90,7 +91,7 @@ internal fun ActivityScreen(entries: List<ActivityEntry>?, onBack: () -> Unit) {
                     )
                 } else {
                     val context = LocalContext.current
-                    LazyColumn(contentPadding = PaddingValues(vertical = 8.dp)) {
+                    LazyColumn(contentPadding = PaddingValues(vertical = DsSpace.space8)) {
                         items(entries, key = { it.id }) { entry ->
                             ListItem(
                                 colors = ListItemDefaults.colors(containerColor = Color.Transparent),

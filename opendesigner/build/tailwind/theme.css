@@ -171,6 +171,7 @@
   --spacing-control-md: var(--ds-size-control-md);
   --spacing-control-sm: var(--ds-size-control-sm);
   --spacing-icon-default: var(--ds-size-icon-default);
+  --spacing-icon-hero: var(--ds-size-icon-hero);
   --spacing-icon-lg: var(--ds-size-icon-lg);
   --spacing-icon-md: var(--ds-size-icon-md);
   --spacing-icon-sm: var(--ds-size-icon-sm);
@@ -187,6 +188,7 @@
   --spacing-inset-lg: var(--ds-space-inset-lg);
   --spacing-inset-md: var(--ds-space-inset-md);
   --spacing-inset-sm: var(--ds-space-inset-sm);
+  --spacing-inset-tab: var(--ds-space-inset-tab);
   --spacing-inset-xl: var(--ds-space-inset-xl);
   --spacing-inset-xs: var(--ds-space-inset-xs);
   --spacing-section-lg: var(--ds-space-section-lg);

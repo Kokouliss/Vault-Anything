@@ -35,6 +35,19 @@
       },
       "xl": {
         "$value": "{space.24}"
+      },
+      "tab": {
+        "$value": {
+          "value": 14,
+          "unit": "px"
+        },
+        "$type": "dimension",
+        "$description": "Added by a person (engine.py set).",
+        "$extensions": {
+          "opendesigner": {
+            "source": "person"
+          }
+        }
       }
     },
     "stack": {

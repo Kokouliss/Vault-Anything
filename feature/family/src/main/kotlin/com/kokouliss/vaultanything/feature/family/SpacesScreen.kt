@@ -82,6 +82,7 @@ import com.kokouliss.vaultanything.core.ui.component.strap
 import com.kokouliss.vaultanything.core.ui.theme.VaultAnythingTheme
 import com.kokouliss.vaultanything.core.ui.theme.kraftColors
 import kotlinx.coroutines.launch
+import ds.tokens.DsSpace
 
 private enum class SpacesDialog { None, Create, Join }
 
@@ -197,7 +198,7 @@ internal fun SpacesScreen(
                             onClick = onOpenProfile,
                             modifier = Modifier.semantics { contentDescription = profileLabel },
                         ) {
-                            InitialAvatar(ready.userName, size = 32.dp)
+                            InitialAvatar(ready.userName, size = DsSpace.sizeControlSm)
                         }
                     }
                 },
@@ -308,8 +309,8 @@ private fun SpaceList(
 ) {
     LazyColumn(
         // Bottom room so the last box is not hidden behind the floating button.
-        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 96.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp),
+        contentPadding = PaddingValues(start = DsSpace.space16, end = DsSpace.space16, top = DsSpace.space8, bottom = DsSpace.space96),
+        verticalArrangement = Arrangement.spacedBy(DsSpace.space16),
     ) {
         items(state.invitations, key = { "invite-${it.id}" }) { space ->
             InvitationCard(space, onAccept = { onAcceptInvitation(space.id) }, onDecline = { onDeclineInvitation(space.id) })
@@ -341,15 +342,15 @@ private fun SpaceBox(space: Space, onClick: () -> Unit, modifier: Modifier = Mod
             .fillMaxWidth()
             .pressScale(touch)
             .kraft(fill, edge, MaterialTheme.shapes.small)
-            .strap(MaterialTheme.colorScheme.primary, reach = 56.dp)
+            .strap(MaterialTheme.colorScheme.primary, reach = DsSpace.sizeStrapBox)
             .clickable(touch, LocalIndication.current, role = SemanticsRole.Button, onClick = onClick)
-            .padding(bottom = 20.dp),
+            .padding(bottom = DsSpace.space20),
     ) {
-        HorizontalDivider(Modifier.padding(top = 28.dp), thickness = 2.dp, color = edge)
+        HorizontalDivider(Modifier.padding(top = DsSpace.sizeBoxLid), thickness = DsSpace.borderWidth2, color = edge)
         // The label: a white strip with a rule in the app's colour along its top.
-        Column(Modifier.padding(start = 24.dp, end = 72.dp, top = 16.dp).background(MaterialTheme.colorScheme.surfaceContainerLowest)) {
-            HorizontalDivider(thickness = 3.dp, color = MaterialTheme.colorScheme.primary)
-            Column(Modifier.padding(horizontal = 12.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+        Column(Modifier.padding(start = DsSpace.space24, end = (DsSpace.sizeStrapBox + DsSpace.space16), top = DsSpace.space16).background(MaterialTheme.colorScheme.surfaceContainerLowest)) {
+            HorizontalDivider(thickness = DsSpace.sizeStrapStroke, color = MaterialTheme.colorScheme.primary)
+            Column(Modifier.padding(horizontal = DsSpace.space12, vertical = DsSpace.space8), verticalArrangement = Arrangement.spacedBy(DsSpace.space2)) {
                 Text(space.name, style = MaterialTheme.typography.titleLarge, maxLines = 2, overflow = TextOverflow.Ellipsis)
                 Text(
                     pluralStringResource(R.plurals.feature_family_member_count, space.members.size, space.members.size),
@@ -370,7 +371,7 @@ private fun InvitationCard(space: Space, onAccept: () -> Unit, onDecline: () -> 
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer),
         modifier = Modifier.fillMaxWidth(),
     ) {
-        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Column(Modifier.padding(DsSpace.space16), verticalArrangement = Arrangement.spacedBy(DsSpace.space4)) {
             Text(
                 stringResource(R.string.feature_family_invitation_title, space.name),
                 style = MaterialTheme.typography.titleMedium,
@@ -381,7 +382,7 @@ private fun InvitationCard(space: Space, onAccept: () -> Unit, onDecline: () -> 
             )
             Row(
                 Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
+                horizontalArrangement = Arrangement.spacedBy(DsSpace.space8, Alignment.End),
             ) {
                 // Every card has these two buttons, so each one names its space for a screen reader.
                 val declineLabel = stringResource(R.string.feature_family_decline_space, space.name)

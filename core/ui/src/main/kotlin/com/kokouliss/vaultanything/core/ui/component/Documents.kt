@@ -24,6 +24,7 @@ import com.kokouliss.vaultanything.core.domain.model.Document
 import com.kokouliss.vaultanything.core.domain.model.DocumentKind
 import com.kokouliss.vaultanything.core.domain.model.ImageData
 import com.kokouliss.vaultanything.core.ui.R
+import ds.tokens.DsSpace
 
 // DEFAULT_CATEGORIES in core/domain, each in the phone's language.
 private val BUILT_IN_CATEGORIES = mapOf(
@@ -55,7 +56,7 @@ fun rememberImageBitmap(image: ImageData?): ImageBitmap? =
 
 /** The small picture of a document, or the icon of its kind. Decoration: the title next to it says what it is. */
 @Composable
-fun DocumentThumbnail(document: Document, modifier: Modifier = Modifier, size: Dp = 56.dp) {
+fun DocumentThumbnail(document: Document, modifier: Modifier = Modifier, size: Dp = DsSpace.sizeRowLg) {
     val bitmap = rememberImageBitmap(document.thumbnail)
     Box(
         modifier.size(size).clip(MaterialTheme.shapes.small).background(MaterialTheme.colorScheme.surfaceVariant),

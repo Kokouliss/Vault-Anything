@@ -46,6 +46,7 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.stateIn
+import ds.tokens.DsSpace
 
 @HiltViewModel
 internal class ShareViewModel @Inject constructor(spaceRepository: SpaceRepository) : ViewModel() {
@@ -78,7 +79,7 @@ internal fun ShareRoute(onPickSpace: (spaceId: String) -> Unit, onBack: () -> Un
                         doodle = Doodle.Box,
                     )
                 } else {
-                    LazyColumn(contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    LazyColumn(contentPadding = PaddingValues(DsSpace.space16), verticalArrangement = Arrangement.spacedBy(DsSpace.space8)) {
                         items(list, key = { it.id }) { space ->
                             ElevatedCard(onClick = { onPickSpace(space.id) }, modifier = Modifier.fillMaxWidth().semantics { role = Role.Button }) {
                                 ListItem(

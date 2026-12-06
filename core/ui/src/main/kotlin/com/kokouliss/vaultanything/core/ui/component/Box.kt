@@ -36,13 +36,14 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.kokouliss.vaultanything.core.ui.theme.kraftColors
+import ds.tokens.DsSpace
 
 // The three details of the document box, drawn once here so every screen gets the same ones: the
 // cardboard with the shadow of its lid, the elastic strap over a corner, and the tab of a folder.
 
 /** The cardboard of a box, cut to [shape], with the shadow of its lid's edge along the bottom. */
 fun Modifier.kraft(fill: Color, edge: Color, shape: Shape): Modifier = clip(shape).background(fill).drawBehind {
-    val lid = 4.dp.toPx()
+    val lid = DsSpace.borderWidth4.toPx()
     drawRect(edge, Offset(0f, size.height - lid), Size(size.width, lid))
 }
 
@@ -50,7 +51,7 @@ fun Modifier.kraft(fill: Color, edge: Color, shape: Shape): Modifier = clip(shap
  * The elastic strap that holds a box or a folder shut, seen over its top right corner. Drawn over
  * the content, so it lies on the lid. [reach] is how far down the side it comes.
  */
-fun Modifier.strap(color: Color, reach: Dp = 44.dp): Modifier = drawWithContent {
+fun Modifier.strap(color: Color, reach: Dp = DsSpace.sizeStrapReach): Modifier = drawWithContent {
     drawContent()
     val r = reach.toPx()
     val band = Path().apply {
@@ -58,14 +59,14 @@ fun Modifier.strap(color: Color, reach: Dp = 44.dp): Modifier = drawWithContent 
         lineTo(size.width - r * 1.25f, r * 0.4f)
         lineTo(size.width, r)
     }
-    drawPath(band, color, style = Stroke(3.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round))
+    drawPath(band, color, style = Stroke(DsSpace.sizeStrapStroke.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round))
 }
 
 /** The corners of a folder: square where its tab joins, when it has one. */
 @Composable
 private fun folderShape(tabbed: Boolean): Shape {
-    val corner = 6.dp
-    return if (tabbed) RoundedCornerShape(0.dp, corner, corner, corner) else RoundedCornerShape(corner)
+    val corner = DsSpace.radiusContainer
+    return if (tabbed) RoundedCornerShape(DsSpace.radius0, corner, corner, corner) else RoundedCornerShape(corner)
 }
 
 /**
@@ -87,8 +88,8 @@ fun FolderCard(
             Text(
                 tab.uppercase(),
                 Modifier
-                    .background(folder, RoundedCornerShape(6.dp, 6.dp, 0.dp, 0.dp))
-                    .padding(horizontal = 12.dp, vertical = 2.dp),
+                    .background(folder, RoundedCornerShape(DsSpace.radiusContainer, DsSpace.radiusContainer, DsSpace.radius0, DsSpace.radius0))
+                    .padding(horizontal = DsSpace.space12, vertical = DsSpace.space2),
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 maxLines = 1,
@@ -115,11 +116,11 @@ fun FolderTab(label: String, selected: Boolean, onClick: () -> Unit, modifier: M
     val colors = MaterialTheme.colorScheme
     Box(
         modifier
-            .height(if (selected) 36.dp else 32.dp)
-            .clip(RoundedCornerShape(8.dp, 8.dp, 0.dp, 0.dp))
+            .height(if (selected) DsSpace.sizeTabOpen else DsSpace.sizeControlSm)
+            .clip(RoundedCornerShape(DsSpace.radius8, DsSpace.radius8, DsSpace.radius0, DsSpace.radius0))
             .background(if (selected) colors.surfaceContainerLowest else colors.surfaceVariant)
             .selectable(selected, role = Role.Tab, onClick = onClick)
-            .padding(horizontal = 14.dp),
+            .padding(horizontal = DsSpace.spaceInsetTab),
         contentAlignment = Alignment.Center,
     ) {
         androidx.compose.foundation.layout.Row(verticalAlignment = Alignment.CenterVertically) {
@@ -142,9 +143,9 @@ fun BoxLid(modifier: Modifier = Modifier, content: @Composable ColumnScope.() ->
     Column(
         modifier
             .fillMaxWidth()
-            .kraft(fill, edge, RoundedCornerShape(4.dp, 4.dp, 0.dp, 0.dp))
-            .strap(MaterialTheme.colorScheme.primary, reach = 56.dp)
-            .padding(start = 16.dp, end = 16.dp, top = 14.dp, bottom = 16.dp),
+            .kraft(fill, edge, RoundedCornerShape(DsSpace.radiusControl, DsSpace.radiusControl, DsSpace.radius0, DsSpace.radius0))
+            .strap(MaterialTheme.colorScheme.primary, reach = DsSpace.sizeStrapBox)
+            .padding(start = DsSpace.space16, end = DsSpace.space16, top = DsSpace.spaceInsetTab, bottom = DsSpace.space16),
         content = content,
     )
 }

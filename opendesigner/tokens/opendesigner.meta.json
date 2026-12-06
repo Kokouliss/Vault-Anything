@@ -775,9 +775,107 @@
       ],
       "inferred": false
     },
+    "size.box.lid": {
+      "value": {
+        "value": 28,
+        "unit": "px"
+      },
+      "override": true
+    },
+    "size.field.max": {
+      "value": {
+        "value": 360,
+        "unit": "px"
+      },
+      "override": true
+    },
+    "size.icon.hero": {
+      "value": {
+        "value": 64,
+        "unit": "px"
+      },
+      "override": true
+    },
+    "size.loader": {
+      "value": {
+        "value": 88,
+        "unit": "px"
+      },
+      "override": true
+    },
+    "size.logo.signin": {
+      "value": {
+        "value": 104,
+        "unit": "px"
+      },
+      "override": true
+    },
     "size.page.max": {
       "value": {
         "value": 840,
+        "unit": "px"
+      },
+      "override": true
+    },
+    "size.preview.max": {
+      "value": {
+        "value": 320,
+        "unit": "px"
+      },
+      "override": true
+    },
+    "size.preview.min": {
+      "value": {
+        "value": 160,
+        "unit": "px"
+      },
+      "override": true
+    },
+    "size.qr": {
+      "value": {
+        "value": 200,
+        "unit": "px"
+      },
+      "override": true
+    },
+    "size.spinner.button": {
+      "value": {
+        "value": 18,
+        "unit": "px"
+      },
+      "override": true
+    },
+    "size.strap.box": {
+      "value": {
+        "value": 56,
+        "unit": "px"
+      },
+      "override": true
+    },
+    "size.strap.reach": {
+      "value": {
+        "value": 44,
+        "unit": "px"
+      },
+      "override": true
+    },
+    "size.strap.reach.lg": {
+      "value": {
+        "value": 56,
+        "unit": "px"
+      },
+      "override": true
+    },
+    "size.strap.stroke": {
+      "value": {
+        "value": 3,
+        "unit": "px"
+      },
+      "override": true
+    },
+    "size.tab.open": {
+      "value": {
+        "value": 36,
         "unit": "px"
       },
       "override": true
@@ -806,6 +904,13 @@
         "DC-L03-24"
       ],
       "inferred": true
+    },
+    "space.inset.tab": {
+      "value": {
+        "value": 14,
+        "unit": "px"
+      },
+      "override": true
     },
     "target.min": {
       "value": "unchanged",
@@ -3612,8 +3717,25 @@
     "primitives.tokens.json:motion.spring.momentum",
     "primitives.tokens.json:motion.spring.rotation",
     "primitives.tokens.json:motion.spring.sheet",
+    "semantic.tokens.json:size.box.lid",
+    "semantic.tokens.json:size.field.max",
+    "semantic.tokens.json:size.icon.hero",
+    "semantic.tokens.json:size.loader",
+    "semantic.tokens.json:size.logo.signin",
     "semantic.tokens.json:size.page.max",
+    "semantic.tokens.json:size.preview.max",
+    "semantic.tokens.json:size.preview.min",
+    "semantic.tokens.json:size.qr",
+    "semantic.tokens.json:size.spinner.button",
+    "semantic.tokens.json:size.strap.box",
+    "semantic.tokens.json:size.strap.reach",
+    "semantic.tokens.json:size.strap.reach.lg",
+    "semantic.tokens.json:size.strap.stroke",
+    "semantic.tokens.json:size.tab.open",
     "semantic.tokens.json:size.target.min",
+    "semantic.density.comfortable.tokens.json:space.inset.tab",
+    "semantic.density.compact.tokens.json:space.inset.tab",
+    "semantic.density.spacious.tokens.json:space.inset.tab",
     "semantic.color.dark.tokens.json:color.bg.folder",
     "semantic.color.dark.tokens.json:color.bg.kraft",
     "semantic.color.dark.tokens.json:color.border.kraft-edge",
@@ -3703,7 +3825,7 @@
       "S-L15-038"
     ]
   },
-  "stateHash": "42da91aaf0c862df",
+  "stateHash": "a92fbefa3bbb208a",
   "fileHashes": {
     "motion.reduced.tokens.json": "d646a96de314ea27",
     "motion.standard.tokens.json": "74134143dccc82a3",
@@ -3711,10 +3833,10 @@
     "primitives.tokens.json": "6589cc0340eb8e19",
     "semantic.color.dark.tokens.json": "de8c02594bff4847",
     "semantic.color.light.tokens.json": "33899732f434b39c",
-    "semantic.density.comfortable.tokens.json": "8c5970452704eeb0",
-    "semantic.density.compact.tokens.json": "fcc0cbb2cf2228cc",
-    "semantic.density.spacious.tokens.json": "006a7434b7389cc7",
-    "semantic.tokens.json": "cae21291e9eacaf0"
+    "semantic.density.comfortable.tokens.json": "d876ae4def88d7fc",
+    "semantic.density.compact.tokens.json": "210f25b146267d53",
+    "semantic.density.spacious.tokens.json": "20adc9cded68cd84",
+    "semantic.tokens.json": "c9a8c56beb8c94f2"
   },
   "profile": null
 }

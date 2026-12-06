@@ -5,6 +5,7 @@ import com.google.android.gms.tasks.Task
 import com.google.firebase.Timestamp
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.auth.FirebaseUser
+import com.google.firebase.crashlytics.FirebaseCrashlytics
 import com.google.firebase.firestore.DocumentSnapshot
 import com.google.firebase.firestore.DocumentSnapshot.ServerTimestampBehavior
 import com.kokouliss.vaultanything.core.domain.model.ActivityAction
@@ -242,8 +243,15 @@ internal val FirebaseUser.verifiedEmail: String?
 
 /**
  * Offline-first writes are not awaited: Firestore applies them on the device at once and syncs
- * later. A rejection (for example by the security rules) arrives much later, so it is only logged.
+ * later. A rejection (for example by the security rules) arrives much later, so it is logged and
+ * reported to Crashlytics: a rule that was not published shows up in the Firebase console.
  */
 internal fun Task<*>.logFailure(action: String) {
-    addOnFailureListener { Log.w("VaultAnythingSync", "Could not $action", it) }
+    addOnFailureListener {
+        Log.w("VaultAnythingSync", "Could not $action", it)
+        FirebaseCrashlytics.getInstance().apply {
+            log("Could not $action")
+            recordException(it)
+        }
+    }
 }

@@ -64,7 +64,7 @@ class MainActivity : AppCompatActivity() {
         setContent {
             VaultAnythingTheme {
                 if (isConfigured) {
-                    VaultAnythingApp(launch = launch, onLaunchHandled = { launch = Launch() })
+                    VaultAnythingApp(launch = launch, onLaunchHandled = { launch = Launch() }, opened = savedInstanceState == null)
                 } else {
                     SetupNeededScreen()
                 }

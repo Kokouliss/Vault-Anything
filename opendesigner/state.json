@@ -588,7 +588,8 @@
   },
   "zoom": {},
   "profile": {
-    "voice": "plain"
+    "voice": "plain",
+    "handoff": "yes"
   },
   "blocks": {},
   "references": {},

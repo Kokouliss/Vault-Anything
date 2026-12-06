@@ -494,3 +494,7 @@ Append-only, ADR-style (spec 7.9): one entry per decision, newest last. A later 
 - reason: 1) A
 - instead: corners of cardboard and card (4, 6, 16, 20 dp) and notes in the mauve tint (primaryContainer)
 - review cannot see it: check each screen by hand
+
+## D-0033 · profile.handoff = "yes"
+- set_by: chosen · locked: no · date: 2026-12-06 · supersedes: none · source_ref: none
+- reason: Panos chose Yes, write the note on the decision card of 2026-12-06 01:13 UTC

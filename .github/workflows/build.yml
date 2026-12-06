@@ -40,9 +40,23 @@ jobs:
           GOOGLE_SERVICES_JSON: ${{ secrets.GOOGLE_SERVICES_JSON }}
         run: printf '%s' "$GOOGLE_SERVICES_JSON" > app/google-services.json
 
-      - name: Run the unit tests
-        # --continue: one run shows every module's errors, not only the first.
-        run: ./gradlew --continue testDebugUnitTest :core:domain:test
+      - name: Run the unit tests, lint and the screenshot tests
+        # --continue: one run shows every module's errors, not only the first. Lint on the app checks
+        # its dependencies too (checkDependencies in build-logic). The screenshot tests compare every
+        # preview in light, dark and Greek with src/test/screenshots.
+        run: ./gradlew --continue testDebugUnitTest :core:domain:test :app:lint verifyRoborazziDebug
+
+      - name: Keep the reports of a failed check
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: check-reports
+          path: |
+            **/build/reports/tests/
+            **/build/reports/lint-results*.html
+            **/build/test-results/
+            **/build/outputs/roborazzi/
+          if-no-files-found: ignore
 
       # With the real signing key (the four secrets under "Signing key" in the README) a merge to main
       # is the optimized release build, plus the bundle Google Play takes. Pull requests, and main

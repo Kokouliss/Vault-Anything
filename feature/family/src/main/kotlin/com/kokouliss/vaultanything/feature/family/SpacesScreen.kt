@@ -5,6 +5,13 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -76,11 +83,10 @@ import com.kokouliss.vaultanything.core.ui.component.PopIn
 import com.kokouliss.vaultanything.core.ui.component.TextInputDialog
 import com.kokouliss.vaultanything.core.ui.component.UndoSnackbar
 import com.kokouliss.vaultanything.core.ui.component.pageWidth
-import com.kokouliss.vaultanything.core.ui.component.kraft
+import com.kokouliss.vaultanything.core.ui.component.elastics
 import com.kokouliss.vaultanything.core.ui.component.pressScale
-import com.kokouliss.vaultanything.core.ui.component.strap
 import com.kokouliss.vaultanything.core.ui.theme.VaultAnythingTheme
-import com.kokouliss.vaultanything.core.ui.theme.kraftColors
+import com.kokouliss.vaultanything.core.ui.theme.pressboardColors
 import kotlinx.coroutines.launch
 import ds.tokens.DsSpace
 
@@ -316,7 +322,7 @@ private fun SpaceList(
             InvitationCard(space, onAccept = { onAcceptInvitation(space.id) }, onDecline = { onDeclineInvitation(space.id) })
         }
         items(state.spaces, key = { it.id }) { space ->
-            SpaceBox(space, onClick = { onOpenSpace(space.id) }, modifier = Modifier.animateItem())
+            SpaceDossier(space, onClick = { onOpenSpace(space.id) }, modifier = Modifier.animateItem())
         }
     }
 }
@@ -332,34 +338,48 @@ private val JoinResult.message: Int
         JoinResult.Unavailable -> R.string.feature_family_join_unavailable
     }
 
-/** A family's box, closed: the seam of its lid, the strap over the corner, and a label with its name. */
+/**
+ * A family's dossier, closed: a pressboard cover with its spine, the elastic bands over its right
+ * corners, and a white label window with the family's name.
+ */
 @Composable
-private fun SpaceBox(space: Space, onClick: () -> Unit, modifier: Modifier = Modifier) {
-    val (fill, edge) = kraftColors()
+private fun SpaceDossier(space: Space, onClick: () -> Unit, modifier: Modifier = Modifier) {
+    val board = pressboardColors()
     val touch = remember { MutableInteractionSource() }
-    Column(
+    Row(
         modifier
             .fillMaxWidth()
+            .height(IntrinsicSize.Min)
             .pressScale(touch)
-            .kraft(fill, edge, MaterialTheme.shapes.small)
-            .strap(MaterialTheme.colorScheme.primary, reach = DsSpace.sizeStrapBox)
-            .clickable(touch, LocalIndication.current, role = SemanticsRole.Button, onClick = onClick)
-            .padding(bottom = DsSpace.space20),
+            .clip(MaterialTheme.shapes.small)
+            .background(board.cover)
+            .elastics(board.elastic)
+            .clickable(touch, LocalIndication.current, role = SemanticsRole.Button, onClick = onClick),
     ) {
-        HorizontalDivider(Modifier.padding(top = DsSpace.sizeBoxLid), thickness = DsSpace.borderWidth2, color = edge)
-        // The label: a white strip with a rule in the app's colour along its top.
-        Column(Modifier.padding(start = DsSpace.space24, end = (DsSpace.sizeStrapBox + DsSpace.space16), top = DsSpace.space16).background(MaterialTheme.colorScheme.surfaceContainerLowest)) {
-            HorizontalDivider(thickness = DsSpace.sizeStrapStroke, color = MaterialTheme.colorScheme.primary)
-            Column(Modifier.padding(horizontal = DsSpace.space12, vertical = DsSpace.space8), verticalArrangement = Arrangement.spacedBy(DsSpace.space2)) {
-                Text(space.name, style = MaterialTheme.typography.titleLarge, maxLines = 2, overflow = TextOverflow.Ellipsis)
-                Text(
-                    pluralStringResource(R.plurals.feature_family_member_count, space.members.size, space.members.size),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
-            }
+        // The spine, with the rivets of the rings inside.
+        Column(
+            Modifier.width(DsSpace.space24).fillMaxHeight().background(board.spine),
+            verticalArrangement = Arrangement.SpaceEvenly,
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            repeat(2) { Box(Modifier.size(DsSpace.space6).background(MaterialTheme.colorScheme.outline, CircleShape)) }
+        }
+        Column(
+            Modifier
+                .padding(start = DsSpace.space20, top = DsSpace.space24, bottom = DsSpace.space24, end = DsSpace.sizeStrapReach)
+                .fillMaxWidth()
+                .background(MaterialTheme.colorScheme.surfaceContainerLowest, MaterialTheme.shapes.small)
+                .padding(horizontal = DsSpace.space16, vertical = DsSpace.space12),
+            verticalArrangement = Arrangement.spacedBy(DsSpace.space2),
+        ) {
+            Text(space.name, style = MaterialTheme.typography.titleLarge, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            Text(
+                pluralStringResource(R.plurals.feature_family_member_count, space.members.size, space.members.size),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
         }
     }
 }

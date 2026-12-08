@@ -290,6 +290,42 @@
             "source": "person"
           }
         }
+      },
+      "pressboard": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.4784,
+            0.2,
+            0.2784
+          ],
+          "hex": "#7a3347"
+        },
+        "$type": "color",
+        "$description": "Added by a person (engine.py set).",
+        "$extensions": {
+          "opendesigner": {
+            "source": "person"
+          }
+        }
+      },
+      "spine": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.3529,
+            0.1451,
+            0.2078
+          ],
+          "hex": "#5a2535"
+        },
+        "$type": "color",
+        "$description": "Added by a person (engine.py set).",
+        "$extensions": {
+          "opendesigner": {
+            "source": "person"
+          }
+        }
       }
     },
     "border": {
@@ -336,6 +372,24 @@
       "info": {
         "$value": "{color.info.light.8}",
         "$description": "Info boundary, for example an invalid field (3:1)."
+      },
+      "elastic": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.0902,
+            0.102,
+            0.1294
+          ],
+          "hex": "#171a21"
+        },
+        "$type": "color",
+        "$description": "Added by a person (engine.py set).",
+        "$extensions": {
+          "opendesigner": {
+            "source": "person"
+          }
+        }
       },
       "kraft-edge": {
         "$value": {

@@ -84,7 +84,7 @@ Designers: style brief, mood in words · Code: `taste.brief, taste.never`
 | Never | Nothing yet. Say what it should never look like, or rate real screens in the taste poll. | not asked yet |
 
 <!-- od:keep -->
-**The document box (Panos's picks of 2026-12-05, "1) A 2) A 3) A 4) B").** Vault Anything looks like a family's document box on the table: a kraft archive box with the shadow of its lid, an elastic strap over one corner, and manila folders with their category on the tab. Those three details, drawn once in `core/ui/.../component/Box.kt` (`Modifier.kraft`, `Modifier.strap`, `FolderCard`, `FolderTab`, `BoxLid`), are the whole decoration; nothing competes with the documents. Each family is one closed box with a white label (no floating bubbles); an open box shows the search strip on its lid, the folder tabs under it, and everything else on the white inside. The strap is also the sign of a PIN: it lies over a locked document's folder and its preview. Android's wallpaper colours are off, so the box's own colours always show. Dark mode is the same box at night, on the ink of the logos, not a grey theme. Every fresh start plays one full loop of the loader (the Vault door with its six pieces sliding in), one second, never after a rotation; every motion has a still version for phones with animations off. A light haptic answers save, star, lock and a wrong PIN. No empty page is blank: a box, a folder or a padlock draws itself once. The ruled lines, the torn edge, the paper palette and the bubbles stay with List Anything and are listed under Removed on Purpose.
+**The family dossier (Panos's picks of 2026-12-05, "1) A 2) A 3) A 4) B", and of 2026-12-08: "A Dossier (ντοσιέ)" over the box).** Vault Anything looks like a family's pressboard dossier on the table: a wine cover with its spine and black elastic bands over the corners, a coloured divider per person, the binder's rings through a white page, and the documents as sheets. Those details, drawn once in `core/ui/.../component/Dossier.kt` (`Modifier.strap`, `Modifier.elastics`, `Modifier.rings`, `SheetCard`, `DividerTab`), are the whole decoration; nothing competes with the documents. Each family is one closed dossier with a white label window (no floating bubbles, no kraft box: Removed on Purpose R-02 and R-05). Open, it shows the search on the inside of the cover, the dividers under it (Everyone in ink, each person in the colour of their stamp, the open one in the page's colour), and the ringed page: the kind chips, the note of documents running out, and the sheets, each with its owner's colour down its right edge and their name in its text. The timeline shows on the same page. An elastic band is also the sign of a PIN: it lies over a locked document's sheet and its preview. Android's wallpaper colours are off, so the box's own colours always show. Dark mode is the same box at night, on the ink of the logos, not a grey theme. Every fresh start plays one full loop of the loader (the Vault door with its six pieces sliding in), one second, never after a rotation; every motion has a still version for phones with animations off. A light haptic answers save, star, lock and a wrong PIN. No empty page is blank: a drawing (a box, a folder or a padlock) draws itself once. The ruled lines, the torn edge, the paper palette and the bubbles stay with List Anything and are listed under Removed on Purpose.
 <!-- /od:keep -->
 
 ## Colors
@@ -160,6 +160,8 @@ Designers: primary or brand accent · Code: `color.bg.accent`
 | `color.bg.neutral.subtle` | `#ebebec` | `#363637` | Secondary buttons, chips, hovered rows. |
 | `color.bg.neutral.subtle-hover` | `#e3e3e4` | `#3f3f41` | Hover: +1 step (DC-L01-17). |
 | `color.bg.neutral.subtle-pressed` | `#dadadc` | `#48484a` | Pressed or selected: +2 steps (DC-L01-17). |
+| `color.bg.pressboard` | `#7a3347` | `#4a2a35` | Added by a person (engine.py set). |
+| `color.bg.spine` | `#5a2535` | `#2e1a22` | Added by a person (engine.py set). |
 | `color.bg.success.bold` | `#00883d` | `#409357` | Success solid fill. |
 | `color.bg.success.bold-hover` | `#007b36` | `#4ea063` | Hover: one step, at least 1.15:1 from the solid (DC-L01-17). |
 | `color.bg.success.bold-pressed` | `#007132` | `#58aa6c` | Pressed: at least 1.3:1 from the solid. |
@@ -171,6 +173,7 @@ Designers: primary or brand accent · Code: `color.bg.accent`
 | `color.border.accent` | `#b47483` | `#b66c7e` | Selected card or accent outline. |
 | `color.border.danger` | `#c46e64` | `#bc6b62` | Danger boundary, for example an invalid field (3:1). |
 | `color.border.default` | `#c9c9cb` | `#48484a` | Outline buttons and table grids (decorative; the label carries meaning). |
+| `color.border.elastic` | `#171a21` | `#0b0c10` | Added by a person (engine.py set). |
 | `color.border.focus` | `#a8556b` | `#e894a8` | Focus ring (3:1 against every surface, DC-L04-09). |
 | `color.border.info` | `#298dc8` | `#2d89c0` | Info boundary, for example an invalid field (3:1). |
 | `color.border.input` | `#868688` | `#808082` | Text field and select borders (3:1, DC-L01-16). |
@@ -222,7 +225,7 @@ Decisions: D-0004 (answers.Q-theme-01), D-0010 (answers.Q-color-01), D-0012 (raw
 </details>
 
 <!-- od:keep -->
-**In the app, colours come from `MaterialTheme.colorScheme`,** tuned by hand in `core/ui/.../theme/Color.kt` and held at 4.5:1 by `ColorContrastTest` (D-0010). The `DsColors` export is not used in Compose. By day: paper `#F7F7FA` (surface), ink `#171A21` (onSurface), mauve `#A8556B` (primary, every action, the star and the strap), its tint `#F2DCE2` with `#5A2535` on it (primaryContainer, the notes: an invitation, documents running out), folder `#F3E9D2` (surfaceVariant and secondaryContainer), quiet text `#4A4650` (onSurfaceVariant), outline `#6B6670`, white cards and the inside of the box (surfaceContainerLowest), red `#B4472E` (tertiary, a stamp). At night: ink `#171A21` as the table, text `#F2EFF3`, mauve `#E39DB2` with ink on it, tint `#4A2A35` with `#F6D6DF`, folder `#2C3039`, quiet `#C3BEC8`, outline `#9B95A2`. The cardboard (`color.bg.kraft`, `color.border.kraft-edge`, `kraftColors()` in Color.kt) carries no text: its label is a white strip. Mauve text never sits on a folder or on kraft (under 4.5:1); mauve icons may sit on a folder (3:1 floor). The person stamps take the six AnyKind piece colours, darkened until the letter on them reads. No `Color.Black` or `Color.White` in a screen.
+**In the app, colours come from `MaterialTheme.colorScheme`,** tuned by hand in `core/ui/.../theme/Color.kt` and held at 4.5:1 by `ColorContrastTest` (D-0010). The `DsColors` export is not used in Compose. By day: paper `#F7F7FA` (surface), ink `#171A21` (onSurface), mauve `#A8556B` (primary, every action, the star and the strap), its tint `#F2DCE2` with `#5A2535` on it (primaryContainer, the notes: an invitation, documents running out), folder `#F3E9D2` (surfaceVariant and secondaryContainer), quiet text `#4A4650` (onSurfaceVariant), outline `#6B6670`, white cards and the sheets (surfaceContainerLowest), the page of the dossier and its open divider (surfaceContainerLow), red `#B4472E` (tertiary, a stamp). At night: ink `#171A21` as the table, text `#F2EFF3`, mauve `#E39DB2` with ink on it, tint `#4A2A35` with `#F6D6DF`, folder `#2C3039`, quiet `#C3BEC8`, outline `#9B95A2`. The pressboard (`color.bg.pressboard` `#7A3347`, night `#4A2A35`; its spine `color.bg.spine` `#5A2535`, night `#2E1A22`; the bands `color.border.elastic` `#171A21`, night `#0B0C10`; `pressboardColors()` in Color.kt) carries no text: its label is a white window. Text on a divider is the stamp's own pair, held at 4.5:1 by the test. Mauve text never sits on a folder or on the pressboard (under 4.5:1); mauve icons may sit on a folder (3:1 floor). The person stamps take the six AnyKind piece colours, darkened until the letter on them reads. No `Color.Black` or `Color.White` in a screen.
 <!-- /od:keep -->
 
 ## Typography
@@ -362,7 +365,7 @@ Decisions: D-0011 (answers.Q-shape-01), D-0018 (overrides.radius.control), D-001
 </details>
 
 <!-- od:keep -->
-**Corners of cardboard and card:** `Theme.kt` maps Material's shapes to 4 dp (small: a box, a tab, a thumbnail), 6 dp (medium: a folder, a note), 16 dp (large: the floating button) and 20 dp (extraLarge: dialogs and sheets). A folder with a tab keeps its top left corner square where the tab joins. The cut-paper corners of List Anything are not used here.
+**Corners of pressboard and card:** `Theme.kt` maps Material's shapes to 4 dp (small: a closed dossier, its label window, a thumbnail), 6 dp (medium: the open cover's top, a note), 16 dp (large: the floating button) and 20 dp (extraLarge: dialogs and bottom sheets). A document's sheet has 2 dp corners, as paper does; a divider is rounded at the top only, where it stands up from the page. The cut-paper corners of List Anything are not used here.
 <!-- /od:keep -->
 
 ## Components
@@ -517,7 +520,7 @@ Every rule, with its values, reasons and sources: `opendesigner/standards.md` (i
 
 ## Removed on Purpose
 
-**4 things were removed on purpose. Don't bring them back.**
+**5 things were removed on purpose. Don't bring them back.**
 
 | Id | Removed | Instead | Why | Since | Checked by |
 |---|---|---|---|---|---|
@@ -525,6 +528,7 @@ Every rule, with its values, reasons and sources: `opendesigner/standards.md` (i
 | R-02 | spaces as floating bubbles (SpaceBubble, FLOAT_PERIOD, FLOAT_REACH) | one closed kraft box per family, with a seam, a strap and a white label | 3) A | 2026-12-06 | `engine.py review` |
 | R-03 | the notepad palette copied from List Anything: paper #F7F0DD, ballpoint blue #173B9C, pad yellow #FFCB2E, margin red #C23420 | the box palette in Color.kt: paper #F7F7FA, ink #171A21, mauve #A8556B and its tint, kraft and folder | 2) A | 2026-12-06 | `engine.py review` |
 | R-04 | cut-paper corners of 6, 10, 14 and 20 dp, and the yellow sticky-note cards | corners of cardboard and card (4, 6, 16, 20 dp) and notes in the mauve tint (primaryContainer) | 1) A | 2026-12-06 | by hand, on each screen |
+| R-05 | a space drawn as a kraft archive box: the closed box with seam, strap and label on the spaces list, and the open box with its lid and manila folder tabs (Modifier.kraft, BoxLid, FolderTab, FolderCard, kraftColors) | a pressboard dossier per family: wine cover, spine, white label window, elastic bands; open, the search on the cover, a divider per person in their colour, a ringed page, and documents as sheets with their owner's colour down the edge | i dont like the look of a space. I want it more like a dosie or a box; then picked "A Dossier (ντοσιέ)" | 2026-12-08 | `engine.py review` |
 
 - Before you add a control, label, line, color treatment, flow or component, compare it with this table. A match means stop and ask the owner.
 - An audit, research note or reference product that shows a removed thing is out of date on that point: keep what replaced it.
@@ -650,7 +654,7 @@ Decisions: none recorded yet; values are defaults from references/levers.json.
 </details>
 
 <!-- od:keep -->
-**Voice: a label on a box.** Short, plain, careful with a family's papers, written by hand in Greek and English, never translated word for word. Every string is a resource (EN and EL keys identical, only `app_name` stays English); no sentence glued from parts, no words inside pictures. A family's shared place is called a "space" ("New space") in both languages; only the look says box. Panos decided it on 2026-12-06 ("Keep the word space", card, 11:49 UTC; note N-01 in opendesigner/RULES.md). Buttons say what they do, Settings is called Settings, and a top bar holds three buttons at most.
+**Voice: a label on a box.** Short, plain, careful with a family's papers, written by hand in Greek and English, never translated word for word. Every string is a resource (EN and EL keys identical, only `app_name` stays English); no sentence glued from parts, no words inside pictures. A family's shared place is called a "space" ("New space") in both languages; only the look says dossier. Panos decided it on 2026-12-06 ("Keep the word space", card, 11:49 UTC; note N-01 in opendesigner/RULES.md). Buttons say what they do, Settings is called Settings, and a top bar holds three buttons at most.
 <!-- /od:keep -->
 
 ## Accessibility
@@ -715,7 +719,7 @@ Decisions: D-0003 (answers.Q-plat-01).
 
 ## Decisions
 
-**50 decisions so far.** Each one says who set it and why.
+**57 decisions so far.** Each one says who set it and why.
 Designers: decision history with reasons · Code: `opendesigner/decisions.md`
 
 <details><summary>More</summary>
@@ -765,7 +769,7 @@ Your own decisions first (the newest value per path), then your changes to stand
 | D-0042 | `size.logo.signin` | {"value": 104, "unit": "px"} | assumed | the app logo on the sign-in screen |
 | D-0043 | `size.spinner.button` | {"value": 18, "unit": "px"} | assumed | the progress ring inside a busy button |
 
-8 more in the full log.
+15 more in the full log.
 
 </details>
 
@@ -834,5 +838,5 @@ Your own decisions first (the newest value per path), then your changes to stand
 | Motion | `ease-hover` | `var(--ds-motion-easing-hover)` |
 
 <!-- od:keep -->
-**How Vault Anything uses this system (read before the generic list below).** This is an Android app in Compose; the Tailwind and CSS tables are exports nobody consumes yet. In code: colours from `MaterialTheme.colorScheme` (not `DsColors`), type from `MaterialTheme.typography` (Literata headings, Inter body, both bundled), shapes from `MaterialTheme.shapes`, durations from `Motion` in `core/ui/.../theme/Motion.kt` (the same figures as the motion tokens), the box details from `Box.kt`. Spacing, sizes and corners come from `DsSpace` in the Compose export `opendesigner/build/compose/DesignTokens.kt`, which `core/ui/build.gradle.kts` adds as a static source directory (`androidComponents.onVariants`, as in List Anything); the sizes the box look needed are decisions D-0034 to D-0049. The lines `engine.py review` still lists are the palette's own hex values in Color.kt, the logo tile and the two font families, kept on purpose. A raw value kept on purpose carries `od-ignore: <why>` and Panos's yes. His standing rules for the whole family are in the AnyKind apps skill; what is List Anything's alone is not copied here.
+**How Vault Anything uses this system (read before the generic list below).** This is an Android app in Compose; the Tailwind and CSS tables are exports nobody consumes yet. In code: colours from `MaterialTheme.colorScheme` (not `DsColors`), type from `MaterialTheme.typography` (Literata headings, Inter body, both bundled), shapes from `MaterialTheme.shapes`, durations from `Motion` in `core/ui/.../theme/Motion.kt` (the same figures as the motion tokens), the dossier's details from `Dossier.kt`. Spacing, sizes and corners come from `DsSpace` in the Compose export `opendesigner/build/compose/DesignTokens.kt`, which `core/ui/build.gradle.kts` adds as a static source directory (`androidComponents.onVariants`, as in List Anything); the sizes the box look needed are decisions D-0034 to D-0049. The lines `engine.py review` still lists are the palette's own hex values in Color.kt, the logo tile and the two font families, kept on purpose. A raw value kept on purpose carries `od-ignore: <why>` and Panos's yes. His standing rules for the whole family are in the AnyKind apps skill; what is List Anything's alone is not copied here.
 <!-- /od:keep -->

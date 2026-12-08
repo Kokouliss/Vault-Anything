@@ -41,6 +41,10 @@ class ColorContrastTest {
                     onSurface to surfaceVariant,
                     onSurfaceVariant to surfaceVariant,
                     onSurface to secondaryContainer,
+                    // Writing on a document's sheet, and on the page of the dossier.
+                    onSurface to surfaceContainerLowest,
+                    onSurfaceVariant to surfaceContainerLowest,
+                    primary to surfaceContainerLowest,
                 )
             }
             pairs.forEach { (text, paper) ->
@@ -59,6 +63,8 @@ class ColorContrastTest {
             assertTrue(contrast(colors.primary, colors.surfaceVariant) >= 3f)
             assertTrue(contrast(colors.onSurfaceVariant, colors.surfaceVariant) >= 3f)
         }
+        // The binder's rings stand out from the page they go through.
+        for (colors in listOf(LightColors, DarkColors)) assertTrue(contrast(colors.outline, colors.surfaceContainerLow) >= 3f)
         LightBubbles.forEach { (fill, _) -> assertTrue(contrast(fill, LightColors.background) >= 3f, "$fill") }
         DarkBubbles.forEach { (fill, _) -> assertTrue(contrast(fill, DarkColors.background) >= 3f, "$fill") }
     }

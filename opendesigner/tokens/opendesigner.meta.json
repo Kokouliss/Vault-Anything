@@ -98,6 +98,42 @@
       },
       "override": true
     },
+    "color.bg.pressboard": {
+      "value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.4784,
+          0.2,
+          0.2784
+        ],
+        "hex": "#7a3347"
+      },
+      "override": true
+    },
+    "color.bg.spine": {
+      "value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.3529,
+          0.1451,
+          0.2078
+        ],
+        "hex": "#5a2535"
+      },
+      "override": true
+    },
+    "color.border.elastic": {
+      "value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.0902,
+          0.102,
+          0.1294
+        ],
+        "hex": "#171a21"
+      },
+      "override": true
+    },
     "color.border.kraft-edge": {
       "value": {
         "colorSpace": "srgb",
@@ -270,6 +306,42 @@
           0.2
         ],
         "hex": "#5c4b33"
+      },
+      "override": true
+    },
+    "dark:color.bg.pressboard": {
+      "value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.2902,
+          0.1647,
+          0.2078
+        ],
+        "hex": "#4a2a35"
+      },
+      "override": true
+    },
+    "dark:color.bg.spine": {
+      "value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.1804,
+          0.102,
+          0.1333
+        ],
+        "hex": "#2e1a22"
+      },
+      "override": true
+    },
+    "dark:color.border.elastic": {
+      "value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.0431,
+          0.0471,
+          0.0627
+        ],
+        "hex": "#0b0c10"
       },
       "override": true
     },
@@ -3677,6 +3749,12 @@
     "semantic.color.light.tokens.json:color.bg.folder",
     "semantic.color.dark.tokens.json:color.bg.kraft",
     "semantic.color.light.tokens.json:color.bg.kraft",
+    "semantic.color.dark.tokens.json:color.bg.pressboard",
+    "semantic.color.light.tokens.json:color.bg.pressboard",
+    "semantic.color.dark.tokens.json:color.bg.spine",
+    "semantic.color.light.tokens.json:color.bg.spine",
+    "semantic.color.dark.tokens.json:color.border.elastic",
+    "semantic.color.light.tokens.json:color.border.elastic",
     "semantic.color.dark.tokens.json:color.border.kraft-edge",
     "semantic.color.light.tokens.json:color.border.kraft-edge",
     "semantic.tokens.json:component.toast.duration",
@@ -3738,6 +3816,9 @@
     "semantic.density.spacious.tokens.json:space.inset.tab",
     "semantic.color.dark.tokens.json:color.bg.folder",
     "semantic.color.dark.tokens.json:color.bg.kraft",
+    "semantic.color.dark.tokens.json:color.bg.pressboard",
+    "semantic.color.dark.tokens.json:color.bg.spine",
+    "semantic.color.dark.tokens.json:color.border.elastic",
     "semantic.color.dark.tokens.json:color.border.kraft-edge",
     "motion.reduced.tokens.json:motion.transition.enter",
     "motion.reduced.tokens.json:motion.transition.exit",
@@ -3825,14 +3906,14 @@
       "S-L15-038"
     ]
   },
-  "stateHash": "393ffc62b21c9710",
+  "stateHash": "e3de12f3e405ae80",
   "fileHashes": {
     "motion.reduced.tokens.json": "d646a96de314ea27",
     "motion.standard.tokens.json": "74134143dccc82a3",
     "opendesigner.resolver.json": "3c0992e888f315c2",
     "primitives.tokens.json": "6589cc0340eb8e19",
-    "semantic.color.dark.tokens.json": "de8c02594bff4847",
-    "semantic.color.light.tokens.json": "33899732f434b39c",
+    "semantic.color.dark.tokens.json": "4c017dd7f20f4d3b",
+    "semantic.color.light.tokens.json": "fa97e5eba439a892",
     "semantic.density.comfortable.tokens.json": "d876ae4def88d7fc",
     "semantic.density.compact.tokens.json": "210f25b146267d53",
     "semantic.density.spacious.tokens.json": "20adc9cded68cd84",

@@ -374,10 +374,8 @@ internal fun SpaceDetailScreen(
                             Text(stringResource(R.string.feature_family_add_document))
                         }
                     }
-                } else if (showTimeline) {
-                    Timeline(ready, onOpenDocument, onShowMember, onUnlock)
                 } else {
-                    Documents(ready, onOpenDocument, onShowMember, onShowCategory, onShowFavorites, onSearch, onUnlock)
+                    Documents(ready, onOpenDocument, onShowMember, onShowCategory, onShowFavorites, onSearch, onUnlock, timeline = showTimeline)
                 }
             }
         }

@@ -736,7 +736,7 @@ Decisions: D-0003 (answers.Q-plat-01).
 
 ## Decisions
 
-**49 decisions so far.** Each one says who set it and why.
+**50 decisions so far.** Each one says who set it and why.
 Designers: decision history with reasons · Code: `opendesigner/decisions.md`
 
 <details><summary>More</summary>
@@ -796,7 +796,7 @@ Your own decisions first (the newest value per path), then your changes to stand
 
 - Still defaults (zoom 0, sketch): Colors, Typography, Layout, Elevation & Depth, Components, Motion, Modes and Themes, Iconography and Imagery, Content and Voice, Accessibility, Platforms and Devices
 - Assets not final: Logo, wordmark, symbol, lockups (H-logo): pending; App icon (H-appicon): pending; Favicon set (H-favicon): pending; Custom icons, pictograms, spot icons (H-icons): pending; Illustration, characters, empty-state art (H-illus): pending; Photography and art direction (H-photo): pending; Brand typeface files (H-type): pending; Fixed brand colors (H-color): pending; Motion signature and rich media (H-motion): pending; Graphic devices, patterns, textures, brand gradients, signature shape (H-motif): pending; UI sounds and sonic logo (H-sound): pending; Custom haptic patterns (H-haptic): pending; Voice and tone guide (H-voice): pending; Brand guidelines PDF (H-brandbook): pending
-- Answers taken on assumption or delegated: context.product (assumed), answers.Q-plat-01 (assumed), answers.Q-theme-01 (assumed), answers.Q-scope-07 (assumed), overrides.size.loader (assumed), overrides.size.logo.signin (assumed), overrides.size.spinner.button (assumed), overrides.size.preview.min (assumed), overrides.size.preview.max (assumed), overrides.size.qr (assumed), overrides.size.field.max (assumed), overrides.size.icon.hero (assumed)
+- Answers taken on assumption or delegated: context.product (assumed), answers.Q-plat-01 (assumed), answers.Q-theme-01 (assumed), answers.Q-scope-07 (assumed), overrides.size.loader (assumed), overrides.size.logo.signin (assumed), overrides.size.spinner.button (assumed), overrides.size.preview.min (assumed), overrides.size.preview.max (delegated), overrides.size.qr (assumed), overrides.size.field.max (assumed), overrides.size.icon.hero (assumed)
 - Waivers: none.
 - Licence risks: none found.
 - Validation: 0 errors, 1 warnings.

@@ -24,6 +24,7 @@ import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -174,11 +175,19 @@ internal fun DocumentDetailRoute(
     // The link goes out through the share sheet as text, like the address of a link document.
     val sendLink = { document: Document, share: Share -> context.act(FileAction.Share, Uri.parse(share.url), "text/plain", document.title, toast) }
 
+    // The pages to swipe through: the file comes to the phone as the page opens, as it would for Open.
+    var file by remember { mutableStateOf<String?>(null) }
+    val shownDocument = (uiState as? DocumentDetailUiState.Ready)?.takeIf { !it.isSealed }?.document
+    val hasPages = shownDocument != null && shownDocument.isUploaded &&
+        (shownDocument.mimeType == "application/pdf" || shownDocument.kind == DocumentKind.IMAGE)
+    LaunchedEffect(shownDocument?.id, hasPages) { file = if (hasPages) viewModel.localFile() else null }
+
     DocumentDetailScreen(
         uiState = uiState,
         fetching = fetching,
         shares = shares,
         isKept = isKept,
+        file = file,
         onBack = onBack,
         onEdit = onEdit,
         onSetFavorite = viewModel::setFavorite,
@@ -362,6 +371,8 @@ internal fun DocumentDetailScreen(
     fetching: Boolean,
     shares: List<Share>,
     isKept: Boolean,
+    /** The document's file on this phone, once fetched, for its pages. */
+    file: String?,
     onBack: () -> Unit,
     onEdit: () -> Unit,
     onSetFavorite: (Boolean) -> Unit,
@@ -441,7 +452,7 @@ internal fun DocumentDetailScreen(
                     Modifier.verticalScroll(rememberScrollState()).padding(DsSpace.space16),
                     verticalArrangement = Arrangement.spacedBy(DsSpace.space16),
                 ) {
-                    Preview(document)
+                    Preview(document, file)
                     if (fetching) {
                         val label = stringResource(R.string.feature_documents_fetching)
                         LinearProgressIndicator(
@@ -497,22 +508,26 @@ internal fun DocumentDetailScreen(
     }
 }
 
-/** The picture of the document when it has one, else the icon of its kind on a card. A locked one keeps its strap. */
+/**
+ * The document's own pages once its [file] is on this phone, to swipe through; until then the
+ * picture of its first page, else the icon of its kind on a card. A locked one keeps its strap.
+ */
 @Composable
-private fun Preview(document: Document) {
+private fun Preview(document: Document, file: String?) {
     val bitmap = rememberImageBitmap(document.thumbnail)
     val strap = MaterialTheme.colorScheme.primary
     ElevatedCard(Modifier.fillMaxWidth().then(if (document.isLocked) Modifier.strap(strap) else Modifier)) {
         Box(Modifier.fillMaxWidth().heightIn(min = DsSpace.sizePreviewMin, max = DsSpace.sizePreviewMax), contentAlignment = Alignment.Center) {
-            if (bitmap != null) {
-                Image(
+            val pages = file?.let { rememberFilePages(it, isPdf = document.mimeType == "application/pdf") }
+            when {
+                pages != null -> PageSwiper(pages, Modifier.fillMaxWidth().height(DsSpace.sizePreviewMax).padding(vertical = DsSpace.space8))
+                bitmap != null -> Image(
                     bitmap,
                     contentDescription = null,
                     modifier = Modifier.fillMaxWidth().clip(MaterialTheme.shapes.medium),
                     contentScale = ContentScale.Fit,
                 )
-            } else {
-                AppIcon(document.kind.icon, null, Modifier.size(DsSpace.sizeIconHero), tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                else -> AppIcon(document.kind.icon, null, Modifier.size(DsSpace.sizeIconHero), tint = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
     }
@@ -704,6 +719,7 @@ private fun DocumentDetailScreenPreview() {
     val today = 20_000L
     VaultAnythingTheme {
         DocumentDetailScreen(
+            file = null,
             uiState = DocumentDetailUiState.Ready(
                 document = Document(
                     id = "d1",

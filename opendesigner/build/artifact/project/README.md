@@ -650,7 +650,7 @@ Decisions: none recorded yet; values are defaults from references/levers.json.
 </details>
 
 <!-- od:keep -->
-**Voice: a label on a box.** Short, plain, careful with a family's papers, written by hand in Greek and English, never translated word for word. Every string is a resource (EN and EL keys identical, only `app_name` stays English); no sentence glued from parts, no words inside pictures. The screens still say "space" and "New space" for a family's box; Panos has not asked for "box" in the words. Buttons say what they do, Settings is called Settings, and a top bar holds three buttons at most.
+**Voice: a label on a box.** Short, plain, careful with a family's papers, written by hand in Greek and English, never translated word for word. Every string is a resource (EN and EL keys identical, only `app_name` stays English); no sentence glued from parts, no words inside pictures. A family's shared place is called a "space" ("New space") in both languages; only the look says box. Panos decided it on 2026-12-06 ("Keep the word space", card, 11:49 UTC; note N-01 in opendesigner/RULES.md). Buttons say what they do, Settings is called Settings, and a top bar holds three buttons at most.
 <!-- /od:keep -->
 
 ## Accessibility
@@ -715,7 +715,7 @@ Decisions: D-0003 (answers.Q-plat-01).
 
 ## Decisions
 
-**49 decisions so far.** Each one says who set it and why.
+**50 decisions so far.** Each one says who set it and why.
 Designers: decision history with reasons · Code: `opendesigner/decisions.md`
 
 <details><summary>More</summary>
@@ -775,7 +775,7 @@ Your own decisions first (the newest value per path), then your changes to stand
 
 - Still defaults (zoom 0, sketch): Colors, Typography, Layout, Elevation & Depth, Components, Motion, Modes and Themes, Iconography and Imagery, Content and Voice, Accessibility, Platforms and Devices
 - Assets not final: Logo, wordmark, symbol, lockups (H-logo): pending; App icon (H-appicon): pending; Favicon set (H-favicon): pending; Custom icons, pictograms, spot icons (H-icons): pending; Illustration, characters, empty-state art (H-illus): pending; Photography and art direction (H-photo): pending; Brand typeface files (H-type): pending; Fixed brand colors (H-color): pending; Motion signature and rich media (H-motion): pending; Graphic devices, patterns, textures, brand gradients, signature shape (H-motif): pending; UI sounds and sonic logo (H-sound): pending; Custom haptic patterns (H-haptic): pending; Voice and tone guide (H-voice): pending; Brand guidelines PDF (H-brandbook): pending
-- Answers taken on assumption or delegated: context.product (assumed), answers.Q-plat-01 (assumed), answers.Q-theme-01 (assumed), answers.Q-scope-07 (assumed), overrides.size.loader (assumed), overrides.size.logo.signin (assumed), overrides.size.spinner.button (assumed), overrides.size.preview.min (assumed), overrides.size.preview.max (assumed), overrides.size.qr (assumed), overrides.size.field.max (assumed), overrides.size.icon.hero (assumed)
+- Answers taken on assumption or delegated: context.product (assumed), answers.Q-plat-01 (assumed), answers.Q-theme-01 (assumed), answers.Q-scope-07 (assumed), overrides.size.loader (assumed), overrides.size.logo.signin (assumed), overrides.size.spinner.button (assumed), overrides.size.preview.min (assumed), overrides.size.preview.max (delegated), overrides.size.qr (assumed), overrides.size.field.max (assumed), overrides.size.icon.hero (assumed)
 - Waivers: none.
 - Licence risks: none found.
 - Validation: 0 errors, 1 warnings.
@@ -834,5 +834,5 @@ Your own decisions first (the newest value per path), then your changes to stand
 | Motion | `ease-hover` | `var(--ds-motion-easing-hover)` |
 
 <!-- od:keep -->
-**How Vault Anything uses this system (read before the generic list below).** This is an Android app in Compose; the Tailwind and CSS tables are exports nobody consumes yet. In code: colours from `MaterialTheme.colorScheme` (not `DsColors`), type from `MaterialTheme.typography` (Literata headings, Inter body, both bundled), shapes from `MaterialTheme.shapes`, durations from `Motion` in `core/ui/.../theme/Motion.kt` (the same figures as the motion tokens), the box details from `Box.kt`. Spacing is still written as `.dp` in the screens: the Compose export `opendesigner/build/compose/DesignTokens.kt` is not wired into a module yet, so `engine.py review` lists those as raw values until that is done (List Anything did it with `androidComponents.onVariants` and `DsSpace`). A raw value kept on purpose carries `od-ignore: <why>` and Panos's yes. His standing rules for the whole family are in the AnyKind apps skill; what is List Anything's alone is not copied here.
+**How Vault Anything uses this system (read before the generic list below).** This is an Android app in Compose; the Tailwind and CSS tables are exports nobody consumes yet. In code: colours from `MaterialTheme.colorScheme` (not `DsColors`), type from `MaterialTheme.typography` (Literata headings, Inter body, both bundled), shapes from `MaterialTheme.shapes`, durations from `Motion` in `core/ui/.../theme/Motion.kt` (the same figures as the motion tokens), the box details from `Box.kt`. Spacing, sizes and corners come from `DsSpace` in the Compose export `opendesigner/build/compose/DesignTokens.kt`, which `core/ui/build.gradle.kts` adds as a static source directory (`androidComponents.onVariants`, as in List Anything); the sizes the box look needed are decisions D-0034 to D-0049. The lines `engine.py review` still lists are the palette's own hex values in Color.kt, the logo tile and the two font families, kept on purpose. A raw value kept on purpose carries `od-ignore: <why>` and Panos's yes. His standing rules for the whole family are in the AnyKind apps skill; what is List Anything's alone is not copied here.
 <!-- /od:keep -->

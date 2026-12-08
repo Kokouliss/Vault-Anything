@@ -297,7 +297,7 @@ object DsSpace {
     val sizeLoader = 88.dp
     val sizeLogoSignin = 104.dp
     val sizePageMax = 840.dp
-    val sizePreviewMax = 320.dp
+    val sizePreviewMax = 480.dp
     val sizePreviewMin = 160.dp
     val sizeQr = 200.dp
     val sizeRowLg = 56.dp

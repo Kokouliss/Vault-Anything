@@ -71,6 +71,8 @@
     <string name="feature_documents_favorite_label">Favorite</string>
     <string name="feature_documents_uploading">Saving</string>
     <string name="feature_documents_shrinking">The PDF is over 25 MB. Making it smaller so it fits…</string>
+    <string name="feature_documents_page_of">Page %1$d of %2$d</string>
+    <string name="feature_documents_page_count">%1$d / %2$d</string>
     <string name="feature_documents_too_large">The file is bigger than 25 MB. Choose a smaller one.</string>
     <string name="feature_documents_unreadable">The file could not be read. Choose it again.</string>
     <string name="feature_documents_failed">Could not save. Check your connection and try again.</string>

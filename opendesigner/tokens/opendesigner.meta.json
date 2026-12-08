@@ -819,7 +819,7 @@
     },
     "size.preview.max": {
       "value": {
-        "value": 320,
+        "value": 480,
         "unit": "px"
       },
       "override": true
@@ -3825,7 +3825,7 @@
       "S-L15-038"
     ]
   },
-  "stateHash": "a92fbefa3bbb208a",
+  "stateHash": "393ffc62b21c9710",
   "fileHashes": {
     "motion.reduced.tokens.json": "d646a96de314ea27",
     "motion.standard.tokens.json": "74134143dccc82a3",
@@ -3836,7 +3836,7 @@
     "semantic.density.comfortable.tokens.json": "d876ae4def88d7fc",
     "semantic.density.compact.tokens.json": "210f25b146267d53",
     "semantic.density.spacious.tokens.json": "20adc9cded68cd84",
-    "semantic.tokens.json": "c9a8c56beb8c94f2"
+    "semantic.tokens.json": "48435bf0de1b170f"
   },
   "profile": null
 }

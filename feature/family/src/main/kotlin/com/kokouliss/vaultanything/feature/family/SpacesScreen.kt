@@ -246,7 +246,7 @@ internal fun SpacesScreen(
                                 icon = AppIcons.Group,
                                 title = stringResource(R.string.feature_family_empty_title),
                                 body = stringResource(R.string.feature_family_empty_body),
-                                doodle = Doodle.Box,
+                                doodle = Doodle.Dossier,
                             ) {
                                 Button(onClick = { dialog = SpacesDialog.Create }) {
                                     Text(stringResource(R.string.feature_family_new_space))
@@ -434,6 +434,27 @@ private fun SpacesScreenPreview() {
                 invitations = listOf(family.copy(id = "2", name = "Flatmates")),
                 join = JoinState.Idle,
             ),
+            snackbarHostState = SnackbarHostState(),
+            onOpenSpace = {},
+            onCreateSpace = {},
+            onJoinWithCode = {},
+            onJoinShown = {},
+            onScanCode = {},
+            onAcceptInvitation = {},
+            onDeclineInvitation = {},
+            onOpenProfile = {},
+            onRetry = {},
+        )
+    }
+}
+
+/** A first start: no space yet, the dossier drawing and the three ways in. */
+@PreviewLightDark
+@Composable
+private fun SpacesEmptyPreview() {
+    VaultAnythingTheme {
+        SpacesScreen(
+            uiState = SpacesUiState.Ready(userName = "Panos", spaces = emptyList(), invitations = emptyList(), join = JoinState.Idle),
             snackbarHostState = SnackbarHostState(),
             onOpenSpace = {},
             onCreateSpace = {},

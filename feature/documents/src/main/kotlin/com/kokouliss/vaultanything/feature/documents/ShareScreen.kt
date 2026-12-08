@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.material3.Button
 import androidx.compose.material3.ElevatedCard
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.ListItemDefaults
@@ -76,8 +77,11 @@ internal fun ShareRoute(onPickSpace: (spaceId: String) -> Unit, onBack: () -> Un
                         icon = AppIcons.Group,
                         title = stringResource(R.string.feature_documents_share_none_title),
                         body = stringResource(R.string.feature_documents_share_none_body),
-                        doodle = Doodle.Box,
-                    )
+                        doodle = Doodle.Dossier,
+                    ) {
+                        // The spaces are one step back, where a new one is made.
+                        Button(onClick = onBack) { Text(stringResource(R.string.feature_documents_share_to_spaces)) }
+                    }
                 } else {
                     LazyColumn(contentPadding = PaddingValues(DsSpace.space16), verticalArrangement = Arrangement.spacedBy(DsSpace.space8)) {
                         items(list, key = { it.id }) { space ->

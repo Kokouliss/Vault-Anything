@@ -80,6 +80,7 @@
     <string name="feature_documents_share_title">Which family space?</string>
     <string name="feature_documents_share_none_title">No space yet</string>
     <string name="feature_documents_share_none_body">Create a family space first, then share the file again.</string>
+    <string name="feature_documents_share_to_spaces">Go to my spaces</string>
     <plurals name="feature_documents_member_count">
         <item quantity="one">%d member</item>
         <item quantity="other">%d members</item>

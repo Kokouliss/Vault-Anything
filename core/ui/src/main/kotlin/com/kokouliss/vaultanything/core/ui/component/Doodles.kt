@@ -27,14 +27,14 @@ import ds.tokens.DsSpace
 import kotlinx.coroutines.delay
 
 /**
- * A small pen drawing from the box's world, for a page with nothing on it yet. Drawn on a square of
- * 96: [ink] is the pen, [accent] the one stroke in the mauve of the app.
+ * A small pen drawing from the dossier's world, for a page with nothing on it yet. Drawn on a square
+ * of 96: [ink] is the pen, [accent] the strokes in the mauve of the app.
  */
 enum class Doodle(internal val ink: String, internal val accent: String) {
-    /** An archive box with its lid and label. */
-    Box(
-        "M16 36H80V80H16ZM12 24H84V36H12ZM30 50H66V64H30Z",
-        "M30 50H66M68 24L60 36L72 48",
+    /** A closed dossier: its cover, its spine, a label window, and the elastic bands over its corners. */
+    Dossier(
+        "M20 16H78V82H20ZM30 16V82M40 32H68V48H40Z",
+        "M62 16L78 32M62 82L78 66",
     ),
     /** A tabbed folder with a sheet inside. */
     Folder(

@@ -36,6 +36,8 @@ roborazzi = "1.81.0"
 composablePreviewScanner = "0.9.3"
 playServicesDocumentScanner = "16.0.0-beta1"
 mlkitTextRecognition = "16.0.1"
+# Puts a password on the PDF of a locked document before it leaves the phone.
+pdfboxAndroid = "2.0.27.0"
 targetSdk = "37"
 truth = "1.4.5"
 turbine = "1.2.1"
@@ -78,6 +80,7 @@ google-googleid = { group = "com.google.android.libraries.identity.googleid", na
 google-play-services-code-scanner = { group = "com.google.android.gms", name = "play-services-code-scanner", version.ref = "playServicesCodeScanner" }
 google-play-services-document-scanner = { group = "com.google.android.gms", name = "play-services-mlkit-document-scanner", version.ref = "playServicesDocumentScanner" }
 mlkit-text-recognition = { group = "com.google.mlkit", name = "text-recognition", version.ref = "mlkitTextRecognition" }
+pdfbox-android = { group = "com.tom-roush", name = "pdfbox-android", version.ref = "pdfboxAndroid" }
 google-truth = { group = "com.google.truth", name = "truth", version.ref = "truth" }
 hilt-android = { group = "com.google.dagger", name = "hilt-android", version.ref = "hilt" }
 hilt-android-testing = { group = "com.google.dagger", name = "hilt-android-testing", version.ref = "hilt" }

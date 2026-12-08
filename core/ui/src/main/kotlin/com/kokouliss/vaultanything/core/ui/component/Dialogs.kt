@@ -38,8 +38,8 @@ import com.kokouliss.vaultanything.core.ui.R
 import ds.tokens.DsSpace
 
 /**
- * A dialog that asks for one line of text. Confirm stays disabled while the field is blank or
- * [isBusy]; [errorText] shows under the field and keeps the dialog open for another try.
+ * A dialog that asks for one line of text. Confirm stays disabled while the field is blank, shorter
+ * than [minLength] or [isBusy]; [errorText] shows under the field and keeps the dialog open for another try.
  */
 @Composable
 fun TextInputDialog(
@@ -50,6 +50,7 @@ fun TextInputDialog(
     onDismiss: () -> Unit,
     initialValue: String = "",
     maxLength: Int = 60,
+    minLength: Int = 1,
     keyboardType: KeyboardType = KeyboardType.Text,
     capitalization: KeyboardCapitalization = KeyboardCapitalization.Sentences,
     supportingText: String? = null,
@@ -60,7 +61,8 @@ fun TextInputDialog(
 ) {
     var value by rememberSaveable { mutableStateOf(initialValue) }
     val focusRequester = remember { FocusRequester() }
-    val submit = { if (value.isNotBlank()) onConfirm(if (isPassword) value else value.trim()) }
+    val canSubmit = value.isNotBlank() && value.length >= minLength
+    val submit = { if (canSubmit) onConfirm(if (isPassword) value else value.trim()) }
 
     AlertDialog(
         onDismissRequest = onDismiss,
@@ -94,7 +96,7 @@ fun TextInputDialog(
             )
         },
         confirmButton = {
-            TextButton(onClick = submit, enabled = value.isNotBlank() && !isBusy) {
+            TextButton(onClick = submit, enabled = canSubmit && !isBusy) {
                 if (isBusy) {
                     CircularProgressIndicator(Modifier.size(DsSpace.sizeSpinnerButton), strokeWidth = DsSpace.borderWidth2)
                     Spacer(Modifier.width(DsSpace.space8))

@@ -92,6 +92,7 @@ import com.kokouliss.vaultanything.core.ui.component.Doodle
 import com.kokouliss.vaultanything.core.ui.component.EmptyState
 import com.kokouliss.vaultanything.core.ui.component.LoadingCrossfade
 import com.kokouliss.vaultanything.core.ui.component.PinDialog
+import com.kokouliss.vaultanything.core.ui.component.TextInputDialog
 import com.kokouliss.vaultanything.core.ui.component.canUseDeviceLock
 import com.kokouliss.vaultanything.core.ui.component.confirmWithDeviceLock
 import com.kokouliss.vaultanything.core.ui.component.destructiveMenuItemColors
@@ -111,7 +112,9 @@ import java.time.LocalDate
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import ds.tokens.DsSpace
 
 /** What is done with the file once it is on the phone. */
@@ -135,6 +138,9 @@ internal fun DocumentDetailRoute(
     var askPin by rememberSaveable { mutableStateOf(false) }
     var pinResult by remember { mutableStateOf<PinResult?>(null) }
     var checkingPin by remember { mutableStateOf(false) }
+    // A locked PDF on its way out: the document and its file on this phone, waiting for a password.
+    var passwordFor by remember { mutableStateOf<Pair<Document, File>?>(null) }
+    var protecting by remember { mutableStateOf(false) }
     val activity = LocalActivity.current
     val unlockPrompt = stringResource(R.string.feature_documents_unlock_prompt)
 
@@ -154,6 +160,9 @@ internal fun DocumentDetailRoute(
                 fetching = false
                 if (path == null) {
                     toast(R.string.feature_documents_could_not_fetch)
+                } else if (action == FileAction.Share && document.isLocked && document.mimeType == "application/pdf") {
+                    // What is locked here stays locked out there: the copy leaves with a password on it.
+                    passwordFor = document to File(path)
                 } else {
                     val uri = FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", File(path))
                     context.act(action, uri, document.mimeType ?: "application/octet-stream", document.title, toast, File(path))
@@ -224,6 +233,41 @@ internal fun DocumentDetailRoute(
                 }
             },
             onDismiss = { askLink = false },
+        )
+    }
+
+    passwordFor?.let { (document, file) ->
+        TextInputDialog(
+            title = stringResource(R.string.feature_documents_pdf_password_title),
+            label = stringResource(R.string.feature_documents_pdf_password_label),
+            confirmLabel = stringResource(R.string.feature_documents_share),
+            supportingText = stringResource(R.string.feature_documents_pdf_password_hint),
+            minLength = MIN_PDF_PASSWORD_LENGTH,
+            isPassword = true,
+            isBusy = protecting,
+            onConfirm = { password ->
+                scope.launch {
+                    protecting = true
+                    val protected = withContext(Dispatchers.IO) {
+                        val copy = File(context.cacheDir, "documents/${document.id}/protected/${file.name}")
+                        try {
+                            protectPdf(file, copy, password)
+                            copy
+                        } catch (e: IOException) {
+                            null
+                        }
+                    }
+                    protecting = false
+                    passwordFor = null
+                    if (protected == null) {
+                        toast(R.string.feature_documents_could_not_protect)
+                    } else {
+                        val uri = FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", protected)
+                        context.act(FileAction.Share, uri, "application/pdf", document.title, toast, protected)
+                    }
+                }
+            },
+            onDismiss = { if (!protecting) passwordFor = null },
         )
     }
 

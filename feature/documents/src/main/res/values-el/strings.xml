@@ -29,6 +29,10 @@
     <string name="feature_documents_one_day">1 ημέρα</string>
     <string name="feature_documents_one_week">1 εβδομάδα</string>
     <string name="feature_documents_could_not_share">Δεν δημιουργήθηκε ο σύνδεσμος. Έλεγξε τη σύνδεσή σου και δοκίμασε ξανά.</string>
+    <string name="feature_documents_pdf_password_title">Κωδικός για το PDF</string>
+    <string name="feature_documents_pdf_password_label">Κωδικός</string>
+    <string name="feature_documents_pdf_password_hint">Το έγγραφο είναι κλειδωμένο, γι\' αυτό το αντίγραφο που στέλνεις ανοίγει μόνο με αυτόν τον κωδικό. Πες τον στο άλλο πρόσωπο με άλλον τρόπο, όχι στο ίδιο μήνυμα.</string>
+    <string name="feature_documents_could_not_protect">Δεν ήταν δυνατό να μπει ο κωδικός στο PDF.</string>
     <string name="feature_documents_links">Σύνδεσμοι</string>
     <string name="feature_documents_link_until">Ισχύει μέχρι %1$s</string>
     <string name="feature_documents_stop_link">Σταμάτημα αυτού του συνδέσμου</string>

@@ -1,0 +1,145 @@
+package com.kokouliss.vaultanything.feature.documents
+
+import android.graphics.Bitmap
+import android.graphics.Color
+import android.graphics.ImageDecoder
+import android.graphics.pdf.PdfRenderer
+import android.os.ParcelFileDescriptor
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.rememberPagerState
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.produceState
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextAlign
+import androidx.core.graphics.createBitmap
+import com.kokouliss.vaultanything.core.ui.theme.tabular
+import ds.tokens.DsSpace
+import java.io.File
+import java.io.IOException
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+
+/** The widest a page is drawn, in pixels, however wide the screen: enough to read, little enough to keep in memory. */
+private const val MAX_PAGE_WIDTH = 1600
+
+/**
+ * The pages of a PDF on this phone. PdfRenderer draws one page at a time, so every use goes
+ * through one lock, closing too: a page being drawn is finished before the file is let go.
+ */
+private class Pdf(file: File) {
+    private val descriptor = ParcelFileDescriptor.open(file, ParcelFileDescriptor.MODE_READ_ONLY)
+    private val renderer = PdfRenderer(descriptor)
+    private var closed = false
+    val count: Int = renderer.pageCount
+
+    /** Blocking. Page [index] drawn [width] pixels wide on white paper, or null once closed. */
+    fun draw(index: Int, width: Int): Bitmap? = synchronized(this) {
+        if (closed) return null
+        renderer.openPage(index).use { page ->
+            val height = (width.toLong() * page.height / page.width).toInt().coerceAtLeast(1)
+            createBitmap(width, height).also {
+                it.eraseColor(Color.WHITE)
+                page.render(it, null, null, PdfRenderer.Page.RENDER_MODE_FOR_DISPLAY)
+            }
+        }
+    }
+
+    fun close() = synchronized(this) {
+        closed = true
+        renderer.close()
+        descriptor.close()
+    }
+}
+
+/** A document's file on this phone as pages: a PDF's own, or the one page of a picture. */
+internal class FilePages private constructor(private val path: String, private val pdf: Pdf?) {
+    val count: Int = pdf?.count ?: 1
+
+    /** Blocking. Page [index] at most [width] pixels wide, or null when it cannot be drawn. */
+    fun draw(index: Int, width: Int): Bitmap? = try {
+        if (pdf != null) pdf.draw(index, width) else decodePicture(path, width)
+    } catch (e: IOException) {
+        null
+    }
+
+    fun close() {
+        pdf?.close()
+    }
+
+    companion object {
+        /** Null for a PDF that cannot be opened, or one that needs a password of its own. */
+        fun open(path: String, isPdf: Boolean): FilePages? = try {
+            FilePages(path, if (isPdf) Pdf(File(path)) else null).takeIf { it.count > 0 }
+        } catch (e: IOException) {
+            null
+        } catch (e: SecurityException) {
+            null
+        }
+    }
+}
+
+/** The pages of the file at [path], let go when the screen is. Null when they cannot be shown. */
+@Composable
+internal fun rememberFilePages(path: String, isPdf: Boolean): FilePages? {
+    val pages = remember(path, isPdf) { FilePages.open(path, isPdf) }
+    DisposableEffect(pages) { onDispose { pages?.close() } }
+    return pages
+}
+
+/** [pages] side by side to swipe through, each drawn at the width of the screen, with "2 / 5" under them. */
+@Composable
+internal fun PageSwiper(pages: FilePages, modifier: Modifier = Modifier) {
+    val count = pages.count
+    val pager = rememberPagerState { count }
+    Column(modifier, verticalArrangement = Arrangement.spacedBy(DsSpace.space8)) {
+        BoxWithConstraints(Modifier.fillMaxWidth().weight(1f)) {
+            val width = with(LocalDensity.current) { maxWidth.roundToPx() }.coerceAtMost(MAX_PAGE_WIDTH)
+            HorizontalPager(pager, Modifier.fillMaxSize(), pageSpacing = DsSpace.space8) { index ->
+                val picture by produceState<ImageBitmap?>(null, pages, index, width) {
+                    value = withContext(Dispatchers.IO) { pages.draw(index, width)?.asImageBitmap() }
+                }
+                picture?.let {
+                    Image(
+                        it,
+                        contentDescription = if (count > 1) stringResource(R.string.feature_documents_page_of, index + 1, count) else null,
+                        modifier = Modifier.fillMaxSize(),
+                        contentScale = ContentScale.Fit,
+                        alignment = Alignment.Center,
+                    )
+                }
+            }
+        }
+        if (count > 1) {
+            Text(
+                stringResource(R.string.feature_documents_page_count, pager.currentPage + 1, count),
+                Modifier.fillMaxWidth(),
+                style = MaterialTheme.typography.labelLarge.tabular(),
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                textAlign = TextAlign.Center,
+            )
+        }
+    }
+}
+
+/** Blocking. The picture at [path], at most [width] pixels wide, turned the way the camera held it. */
+private fun decodePicture(path: String, width: Int): Bitmap =
+    ImageDecoder.decodeBitmap(ImageDecoder.createSource(File(path))) { decoder, info, _ ->
+        if (info.size.width > width) decoder.setTargetSize(width, (info.size.height.toLong() * width / info.size.width).toInt().coerceAtLeast(1))
+    }

@@ -587,3 +587,8 @@ Append-only, ADR-style (spec 7.9): one entry per decision, newest last. A later 
 - reason: how far the strap comes down the side of a box or its lid
 - quote: "Build it as drawn"
 - new dimension token in semantic.tokens.json
+
+## D-0050 · overrides.size.preview.max = {"value": 480, "unit": "px"}
+- set_by: delegated · locked: no · date: 2026-12-08 · supersedes: D-0045 · source_ref: none
+- reason: Panos asked for bigger document previews (batch 2, D4); 480 holds a whole A4 page at a phone's width (328 dp wide is 464 dp tall)
+- previous value: {"value": 320, "unit": "px"}

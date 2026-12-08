@@ -45,6 +45,7 @@ object AppIcons {
     val Document = R.drawable.core_ui_ic_description
     val Print = R.drawable.core_ui_ic_print
     val AttachFile = R.drawable.core_ui_ic_attach_file
+    val Badge = R.drawable.core_ui_ic_badge
     val Folder = R.drawable.core_ui_ic_folder
     val Person = R.drawable.core_ui_ic_person
     val Lock = R.drawable.core_ui_ic_lock

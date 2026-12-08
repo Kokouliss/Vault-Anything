@@ -308,6 +308,8 @@ internal fun SpaceDetailScreen(
 ) {
     var dialog by rememberSaveable { mutableStateOf(SpaceDialog.None) }
     var showMembers by rememberSaveable { mutableStateOf(false) }
+    // The same documents as a line by date instead of in folders.
+    var showTimeline by rememberSaveable { mutableStateOf(false) }
     var memberToRemove by rememberSaveable { mutableStateOf<String?>(null) }
     val ready = uiState as? SpaceDetailUiState.Ready
     val closeDialog = { dialog = SpaceDialog.None }
@@ -323,6 +325,13 @@ internal fun SpaceDetailScreen(
                 navigationIcon = { BackButton(onBack) },
                 actions = {
                     if (ready != null) {
+                        IconButton(onClick = { showTimeline = !showTimeline }) {
+                            if (showTimeline) {
+                                AppIcon(AppIcons.Folder, stringResource(R.string.feature_family_show_folders))
+                            } else {
+                                AppIcon(AppIcons.Event, stringResource(R.string.feature_family_show_timeline))
+                            }
+                        }
                         IconButton(onClick = { showMembers = true }) {
                             AppIcon(AppIcons.Group, stringResource(R.string.feature_family_members))
                         }
@@ -365,6 +374,8 @@ internal fun SpaceDetailScreen(
                             Text(stringResource(R.string.feature_family_add_document))
                         }
                     }
+                } else if (showTimeline) {
+                    Timeline(ready, onOpenDocument, onShowMember, onUnlock)
                 } else {
                     Documents(ready, onOpenDocument, onShowMember, onShowCategory, onShowFavorites, onSearch, onUnlock)
                 }

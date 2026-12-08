@@ -38,6 +38,9 @@
     <string name="feature_family_search_hint">Αναζήτηση εγγράφων</string>
     <string name="feature_family_search_clear">Καθαρισμός αναζήτησης</string>
     <string name="feature_family_everyone">Όλοι</string>
+    <string name="feature_family_show_timeline">Εμφάνιση χρονολογίου</string>
+    <string name="feature_family_show_folders">Εμφάνιση φακέλων</string>
+    <string name="feature_family_timeline_added">ημέρα προσθήκης</string>
     <string name="feature_family_all">Όλα</string>
     <string name="feature_family_favorites">Αγαπημένα</string>
     <string name="feature_family_favorite">Αγαπημένο</string>

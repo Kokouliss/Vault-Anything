@@ -61,6 +61,8 @@ internal data class EditDocumentUiState(
     val ownerId: String = "",
     val owners: List<Member> = emptyList(),
     val isSaving: Boolean = false,
+    /** A PDF over the limit is being redrawn smaller before it is saved. */
+    val isShrinking: Boolean = false,
     val error: SaveError? = null,
     /** Set once the document is saved; the screen then leaves. */
     val savedId: String? = null,
@@ -186,7 +188,8 @@ internal class EditDocumentViewModel @AssistedInject constructor(
 
     fun setOwner(ownerId: String) = state.update { it.copy(ownerId = ownerId) }
 
-    fun save() {
+    /** [shrink] makes a smaller copy of a file that is too large, when it can: its uri, or null. */
+    fun save(shrink: (suspend (uri: String, name: String) -> String?)? = null) {
         val form = state.value
         if (!form.canSave) return
         state.update { it.copy(isSaving = true, error = null) }
@@ -212,7 +215,13 @@ internal class EditDocumentViewModel @AssistedInject constructor(
                     state.update { it.copy(isSaving = false, savedId = id) }
                 }
                 attachment is Attachment.File -> {
-                    val result = documentRepository.addFile(key.spaceId, form.ownerId, title, attachment.uri, details)
+                    var result = documentRepository.addFile(key.spaceId, form.ownerId, title, attachment.uri, details)
+                    if (result == AddResult.TooLarge && shrink != null) {
+                        state.update { it.copy(isShrinking = true) }
+                        val smaller = shrink(attachment.uri, attachment.name)
+                        state.update { it.copy(isShrinking = false) }
+                        if (smaller != null) result = documentRepository.addFile(key.spaceId, form.ownerId, title, smaller, details)
+                    }
                     state.update {
                         when (result) {
                             is AddResult.Added -> it.copy(isSaving = false, savedId = result.documentId)

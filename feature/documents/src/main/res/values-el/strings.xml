@@ -70,6 +70,7 @@
     <string name="feature_documents_note_label">Σημείωση</string>
     <string name="feature_documents_favorite_label">Αγαπημένο</string>
     <string name="feature_documents_uploading">Αποθήκευση</string>
+    <string name="feature_documents_shrinking">Το PDF ξεπερνά τα 25 MB. Το μικραίνω για να χωρέσει…</string>
     <string name="feature_documents_too_large">Το αρχείο είναι μεγαλύτερο από 25 MB. Διάλεξε ένα μικρότερο.</string>
     <string name="feature_documents_unreadable">Το αρχείο δεν μπόρεσε να διαβαστεί. Διάλεξέ το ξανά.</string>
     <string name="feature_documents_failed">Δεν ήταν δυνατή η αποθήκευση. Έλεγξε τη σύνδεσή σου και δοκίμασε ξανά.</string>

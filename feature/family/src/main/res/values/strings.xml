@@ -38,6 +38,9 @@
     <string name="feature_family_search_hint">Search documents</string>
     <string name="feature_family_search_clear">Clear search</string>
     <string name="feature_family_everyone">Everyone</string>
+    <string name="feature_family_show_timeline">Show the timeline</string>
+    <string name="feature_family_show_folders">Show the folders</string>
+    <string name="feature_family_timeline_added">day added</string>
     <string name="feature_family_all">All</string>
     <string name="feature_family_favorites">Favorites</string>
     <string name="feature_family_favorite">Favorite</string>

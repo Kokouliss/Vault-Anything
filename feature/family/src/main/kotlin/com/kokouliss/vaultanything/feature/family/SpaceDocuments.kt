@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
@@ -69,8 +70,6 @@ internal fun Documents(
 ) {
     val members = state.visibleMembers
     val names = members.associate { it.id to it.name }
-    val me = state.currentUserId
-    val lookingAt = state.filter.memberId
     Column(Modifier.fillMaxSize().padding(horizontal = DsSpace.space16)) {
         // The open box: the search strip lies on its lid, the folders' tabs stand up under it, and
         // everything else sits on the white inside.
@@ -82,36 +81,11 @@ internal fun Documents(
             contentPadding = PaddingValues(start = DsSpace.space12, end = DsSpace.space12, top = DsSpace.space12, bottom = DsSpace.space96),
             verticalArrangement = Arrangement.spacedBy(DsSpace.space8),
         ) {
-            // Whose documents: only for an adult, who sees more than their own.
-            if (members.size > 1) {
-                item("members") {
-                    LazyRow(horizontalArrangement = Arrangement.spacedBy(DsSpace.space8)) {
-                        item {
-                            MemberChip(stringResource(R.string.feature_family_everyone), state.filter.memberId == null) { onShowMember(null) }
-                        }
-                        itemsIndexed(members, key = { _, member -> member.id }) { index, member ->
-                            MemberChip(member.name, state.filter.memberId == member.id, stamp = { PersonStamp(member.name, index, "") }) {
-                                onShowMember(member.id)
-                            }
-                        }
-                    }
-                }
-            }
+            memberChips(state, onShowMember)
             if (state.expiring.isNotEmpty()) {
                 item("expiring") { ExpiringCard(state.expiring, state.today, names, onOpenDocument) }
             }
-            // Locked documents wait behind a PIN: one's own behind one's own, another member's behind theirs.
-            if ((lookingAt == null || lookingAt == me) && state.ownLockedHidden) {
-                item("locked") {
-                    LockedRow(pluralStringResource(R.plurals.feature_family_locked_own, state.lockedOwnCount, state.lockedOwnCount)) { onUnlock(me) }
-                }
-            } else if (lookingAt != null && lookingAt != me && lookingAt !in state.unlockedOwners) {
-                // shortcut: shows for every other member, even one with nothing locked (nobody may count another's
-                // locked documents), until a count is kept on the space.
-                item("locked") {
-                    LockedRow(stringResource(R.string.feature_family_locked_of, names[lookingAt].orEmpty())) { onUnlock(lookingAt) }
-                }
-            }
+            lockedRow(state, names, onUnlock)
             if (state.documents.isEmpty()) {
                 item("nothing") {
                     Text(
@@ -135,6 +109,41 @@ internal fun Documents(
                     modifier = Modifier.animateItem(),
                 )
             }
+        }
+    }
+}
+
+/** Whose documents: a chip per member, only for an adult, who sees more than their own. */
+internal fun LazyListScope.memberChips(state: SpaceDetailUiState.Ready, onShowMember: (String?) -> Unit) {
+    val members = state.visibleMembers
+    if (members.size < 2) return
+    item("members") {
+        LazyRow(horizontalArrangement = Arrangement.spacedBy(DsSpace.space8)) {
+            item {
+                MemberChip(stringResource(R.string.feature_family_everyone), state.filter.memberId == null) { onShowMember(null) }
+            }
+            itemsIndexed(members, key = { _, member -> member.id }) { index, member ->
+                MemberChip(member.name, state.filter.memberId == member.id, stamp = { PersonStamp(member.name, index, "") }) {
+                    onShowMember(member.id)
+                }
+            }
+        }
+    }
+}
+
+/** Locked documents wait behind a PIN: one's own behind one's own, another member's behind theirs. */
+internal fun LazyListScope.lockedRow(state: SpaceDetailUiState.Ready, names: Map<String, String>, onUnlock: (ownerId: String) -> Unit) {
+    val me = state.currentUserId
+    val lookingAt = state.filter.memberId
+    if ((lookingAt == null || lookingAt == me) && state.ownLockedHidden) {
+        item("locked") {
+            LockedRow(pluralStringResource(R.plurals.feature_family_locked_own, state.lockedOwnCount, state.lockedOwnCount)) { onUnlock(me) }
+        }
+    } else if (lookingAt != null && lookingAt != me && lookingAt !in state.unlockedOwners) {
+        // shortcut: shows for every other member, even one with nothing locked (nobody may count another's
+        // locked documents), until a count is kept on the space.
+        item("locked") {
+            LockedRow(stringResource(R.string.feature_family_locked_of, names[lookingAt].orEmpty())) { onUnlock(lookingAt) }
         }
     }
 }

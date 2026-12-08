@@ -61,7 +61,11 @@ fun rememberReducedMotion(): Boolean = remember { !ValueAnimator.areAnimatorsEna
 @Composable
 fun rememberEndlessMillis(moving: Boolean): LongState {
     val millis = remember { mutableLongStateOf(0L) }
-    // The frame time is the same in every part of the screen, so two loaders are never out of step.
-    if (moving) LaunchedEffect(Unit) { while (true) withInfiniteAnimationFrameMillis { millis.longValue = it } }
+    // Counted from its own first frame, so a loader always starts at the start of its loop: on a fresh
+    // start the one second shows the six pieces arriving, not a slice from the middle (Panos, 8 December).
+    if (moving) LaunchedEffect(Unit) {
+        val start = withInfiniteAnimationFrameMillis { it }
+        while (true) withInfiniteAnimationFrameMillis { millis.longValue = it - start }
+    }
     return millis
 }

@@ -4,6 +4,8 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.kokouliss.vaultanything.core.domain.model.DocumentDetails
 import com.kokouliss.vaultanything.core.domain.model.DocumentKind
+import com.kokouliss.vaultanything.core.domain.model.MAX_CATEGORIES
+import com.kokouliss.vaultanything.core.domain.model.MAX_CATEGORY_LENGTH
 import com.kokouliss.vaultanything.core.domain.model.MAX_NOTE_LENGTH
 import com.kokouliss.vaultanything.core.domain.model.MAX_TITLE_LENGTH
 import com.kokouliss.vaultanything.core.domain.model.Member
@@ -47,6 +49,8 @@ internal data class EditDocumentUiState(
     val category: String = "",
     /** The space's list to pick from. */
     val categories: List<String> = emptyList(),
+    /** Adults may add to the space's list from here. */
+    val canAddCategory: Boolean = false,
     val tags: String = "",
     val expiresDay: Long? = null,
     /** The day the document is about, when it has one. */
@@ -77,7 +81,7 @@ internal data class EditDocumentUiState(
 internal class EditDocumentViewModel @AssistedInject constructor(
     @Assisted private val key: EditDocumentKey,
     private val documentRepository: DocumentRepository,
-    spaceRepository: SpaceRepository,
+    private val spaceRepository: SpaceRepository,
     authRepository: AuthRepository,
 ) : ViewModel() {
 
@@ -100,6 +104,7 @@ internal class EditDocumentViewModel @AssistedInject constructor(
                         owners = owners,
                         ownerId = owner,
                         categories = space.categories,
+                        canAddCategory = space.isAdult(user.id),
                         attachment = when {
                             key.sharedUri != null -> Attachment.File(key.sharedUri, "")
                             sharedLink != null -> Attachment.Link(sharedLink)
@@ -119,6 +124,7 @@ internal class EditDocumentViewModel @AssistedInject constructor(
                         attachment = if (document.kind == DocumentKind.LINK) Attachment.Link(document.link.orEmpty()) else null,
                         existingFileName = document.fileName,
                         categories = space.categories,
+                        canAddCategory = space.isAdult(user.id),
                         category = document.details.category,
                         tags = document.details.tags.joinToString(", "),
                         expiresDay = document.details.expiresDay,
@@ -153,6 +159,20 @@ internal class EditDocumentViewModel @AssistedInject constructor(
     fun clearAttachment() = state.update { it.copy(attachment = null) }
 
     fun setCategory(category: String) = state.update { it.copy(category = category) }
+
+    /** Adds [name] to the family's list, as the space's Categories dialog does, and picks it. */
+    fun addCategory(name: String) {
+        val category = name.trim().take(MAX_CATEGORY_LENGTH)
+        if (category.isEmpty()) return
+        val categories = state.value.categories
+        // shortcut: a duplicate is the same spelling only, as in the space's Categories dialog, until labels are compared.
+        if (category !in categories) {
+            if (categories.size >= MAX_CATEGORIES) return
+            state.update { it.copy(categories = categories + category) }
+            viewModelScope.launch { spaceRepository.setCategories(key.spaceId, categories + category) }
+        }
+        setCategory(category)
+    }
 
     fun setTags(tags: String) = state.update { it.copy(tags = tags) }
 

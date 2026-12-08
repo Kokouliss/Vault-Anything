@@ -53,6 +53,8 @@
     <string name="feature_documents_title_label">Τίτλος</string>
     <string name="feature_documents_owner_label">Ποιανού είναι το έγγραφο;</string>
     <string name="feature_documents_category_label">Κατηγορία</string>
+    <string name="feature_documents_new_category">Νέα κατηγορία</string>
+    <string name="feature_documents_add_category">Προσθήκη</string>
     <string name="feature_documents_tags_label">Ετικέτες</string>
     <string name="feature_documents_tags_hint">Χώρισέ τες με κόμματα, για παράδειγμα διαβατήριο, ταξίδι</string>
     <string name="feature_documents_expiry_none">Χωρίς ημερομηνία λήξης</string>

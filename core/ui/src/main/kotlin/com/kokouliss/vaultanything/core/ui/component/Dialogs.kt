@@ -58,6 +58,7 @@ fun TextInputDialog(
     errorText: String? = null,
     isPassword: Boolean = false,
     dismissLabel: String = stringResource(R.string.core_ui_cancel),
+    icon: (@Composable () -> Unit)? = null,
 ) {
     var value by rememberSaveable { mutableStateOf(initialValue) }
     val focusRequester = remember { FocusRequester() }
@@ -66,6 +67,7 @@ fun TextInputDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
+        icon = icon,
         title = { Text(title) },
         text = {
             OutlinedTextField(

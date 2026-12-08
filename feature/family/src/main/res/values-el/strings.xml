@@ -117,4 +117,21 @@
     <string name="feature_family_activity_shared">%1$s έφτιαξε σύνδεσμο για: %2$s</string>
     <string name="feature_family_activity_grew_up">%1$s έγινε 18 και είναι πλέον ενήλικας</string>
     <string name="feature_family_activity_emergency">%1$s άνοιξε τα έγγραφα του μέλους %2$s με πρόσβαση έκτακτης ανάγκης</string>
+
+    <string name="feature_family_export">Λήψη όλων</string>
+    <string name="feature_family_export_confirm_title">Λήψη όλων;</string>
+    <plurals name="feature_family_export_confirm_text">
+        <item quantity="one">Αποθηκεύει το έγγραφο που βλέπεις εδώ σε ένα αρχείο zip: το αρχείο του και μια λίστα με τα στοιχεία του. Τα κλειδωμένα έγγραφα που δεν είναι ανοιχτά τώρα μένουν έξω.</item>
+        <item quantity="other">Αποθηκεύει τα %d έγγραφα που βλέπεις εδώ σε ένα αρχείο zip: τα αρχεία τους και μια λίστα με τα στοιχεία τους. Τα κλειδωμένα έγγραφα που δεν είναι ανοιχτά τώρα μένουν έξω.</item>
+    </plurals>
+    <string name="feature_family_exporting">Αποθήκευση %1$d από %2$d</string>
+    <plurals name="feature_family_export_done">
+        <item quantity="one">Αποθηκεύτηκε %d έγγραφο.</item>
+        <item quantity="other">Αποθηκεύτηκαν %d έγγραφα.</item>
+    </plurals>
+    <plurals name="feature_family_export_missing">
+        <item quantity="one">%d αρχείο δεν ήταν δυνατό να ληφθεί· η λίστα το αναφέρει.</item>
+        <item quantity="other">%d αρχεία δεν ήταν δυνατό να ληφθούν· η λίστα τα αναφέρει.</item>
+    </plurals>
+    <string name="feature_family_export_failed">Δεν ήταν δυνατή η αποθήκευση του αρχείου zip. Έλεγξε τη σύνδεσή σου και δοκίμασε ξανά.</string>
 </resources>

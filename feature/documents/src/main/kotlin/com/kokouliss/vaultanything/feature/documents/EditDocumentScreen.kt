@@ -71,6 +71,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.selection.toggleable
 import androidx.core.content.FileProvider
+import androidx.core.net.toUri
 import com.google.mlkit.vision.documentscanner.GmsDocumentScannerOptions
 import com.google.mlkit.vision.documentscanner.GmsDocumentScanning
 import com.google.mlkit.vision.documentscanner.GmsDocumentScanningResult
@@ -78,6 +79,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.kokouliss.vaultanything.core.domain.model.DEFAULT_CATEGORIES
 import com.kokouliss.vaultanything.core.domain.model.MAX_CATEGORIES
 import com.kokouliss.vaultanything.core.domain.model.MAX_CATEGORY_LENGTH
+import com.kokouliss.vaultanything.core.domain.model.MAX_FILE_BYTES
 import com.kokouliss.vaultanything.core.domain.model.MAX_TITLE_LENGTH
 import com.kokouliss.vaultanything.core.domain.model.Member
 import com.kokouliss.vaultanything.core.ui.R as CoreR
@@ -172,8 +174,15 @@ internal fun EditDocumentRoute(viewModel: EditDocumentViewModel, onBack: () -> U
         onNoteChange = viewModel::setNote,
         onFavoriteChange = viewModel::setFavorite,
         onOwnerChange = viewModel::setOwner,
-        onSave = viewModel::save,
+        onSave = { viewModel.save(shrink = { uri, name -> context.applicationContext.smallerPdf(uri, name) }) },
     )
+}
+
+/** A copy of the PDF at [uri] that fits the 25 MB limit, as a uri, or null when it is no PDF or will not fit. */
+private suspend fun Context.smallerPdf(uri: String, name: String): String? = withContext(Dispatchers.IO) {
+    // The copy keeps the picked file's name, which the saved document shows.
+    val target = File(cacheDir, "shrunk/" + name.substringBeforeLast('.').replace('/', '_').ifBlank { "document" } + ".pdf")
+    if (shrinkPdf(uri.toUri(), target, MAX_FILE_BYTES)) Uri.fromFile(target).toString() else null
 }
 
 /** Opens Google's scanner, which finds the edges of up to [pageLimit] pages and hands them back as [format]: one PDF of them all, or a picture each. */
@@ -262,8 +271,11 @@ internal fun EditDocumentScreen(
                     Modifier.verticalScroll(rememberScrollState()).imePadding().padding(DsSpace.space16),
                     verticalArrangement = Arrangement.spacedBy(DsSpace.space16),
                 ) {
+                    if (uiState.isShrinking) {
+                        Text(stringResource(R.string.feature_documents_shrinking), style = MaterialTheme.typography.bodyMedium)
+                    }
                     if (uiState.isSaving) {
-                        val label = stringResource(R.string.feature_documents_uploading)
+                        val label = stringResource(if (uiState.isShrinking) R.string.feature_documents_shrinking else R.string.feature_documents_uploading)
                         LinearProgressIndicator(
                             Modifier.fillMaxWidth().semantics {
                                 contentDescription = label

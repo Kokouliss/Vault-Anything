@@ -112,6 +112,36 @@ class EditDocumentViewModelTest {
     }
 
     @Test
+    fun `a file over the limit is saved as the smaller copy when one can be made`() = runTest {
+        documents.addFileResult = AddResult.TooLarge
+        val viewModel = viewModel(EditDocumentKey("s1"))
+        viewModel.setFile("content://files/big", "Report.pdf")
+        var asked: Pair<String, String>? = null
+        viewModel.save(shrink = { uri, name ->
+            asked = uri to name
+            documents.addFileResult = AddResult.Added("new")
+            "file:///cache/shrunk/Report.pdf"
+        })
+
+        assertThat(asked).isEqualTo("content://files/big" to "Report.pdf")
+        assertThat(documents.added.single().fileName).isEqualTo("file:///cache/shrunk/Report.pdf")
+        assertThat(viewModel.uiState.value.savedId).isEqualTo("new")
+        assertThat(viewModel.uiState.value.isShrinking).isFalse()
+    }
+
+    @Test
+    fun `a file that cannot be made smaller is still reported as too large`() = runTest {
+        documents.addFileResult = AddResult.TooLarge
+        val viewModel = viewModel(EditDocumentKey("s1"))
+        viewModel.setFile("content://files/big", "video.mp4")
+        viewModel.save(shrink = { _, _ -> null })
+
+        assertThat(viewModel.uiState.value.error).isEqualTo(SaveError.TooLarge)
+        assertThat(viewModel.uiState.value.isShrinking).isFalse()
+        assertThat(documents.added).isEmpty()
+    }
+
+    @Test
     fun `shared text becomes a link when it looks like one and a title otherwise`() = runTest {
         val link = viewModel(EditDocumentKey("s1", sharedText = "https://example.com/bill"))
         assertThat(link.uiState.value.attachment).isEqualTo(Attachment.Link("https://example.com/bill"))

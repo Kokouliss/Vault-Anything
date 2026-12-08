@@ -245,9 +245,9 @@ internal fun SpaceDetailRoute(
                     pinBusy = true
                     pinResult = viewModel.unlock(ownerId, pin)
                     pinBusy = false
-                    if (pinResult == PinResult.Ok) pinFor = null
                 }
             },
+            onUnlocked = { pinFor = null },
             onDismiss = { pinFor = null },
         )
     }

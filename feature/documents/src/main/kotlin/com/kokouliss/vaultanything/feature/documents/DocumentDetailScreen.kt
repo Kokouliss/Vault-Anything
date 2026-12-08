@@ -281,9 +281,9 @@ internal fun DocumentDetailRoute(
                     checkingPin = true
                     pinResult = viewModel.unlock(pin)
                     checkingPin = false
-                    if (pinResult == PinResult.Ok) askPin = false
                 }
             },
+            onUnlocked = { askPin = false },
             onDismiss = { askPin = false },
         )
     }

@@ -18,6 +18,8 @@ import com.kokouliss.vaultanything.core.ui.R
 /**
  * Asks for a PIN: digits, hidden as they are typed. [onConfirm] gets a valid one; a short one
  * is pointed out here. [result] from the last try shows under the field, [PinResult.Ok] and null show nothing.
+ * With [onUnlocked], the dialog opens locked documents: a padlock on top opens on [PinResult.Ok],
+ * and [onUnlocked] is called once it is open, for the caller to close the dialog.
  */
 @Composable
 fun PinDialog(
@@ -28,11 +30,17 @@ fun PinDialog(
     result: PinResult? = null,
     isBusy: Boolean = false,
     supportingText: String = stringResource(R.string.core_ui_pin_hint),
+    onUnlocked: (() -> Unit)? = null,
 ) {
     var tooShort by rememberSaveable { mutableStateOf(false) }
     // A refused PIN is felt as well as read.
     val haptics = LocalHapticFeedback.current
-    LaunchedEffect(result) { if (result != null && result != PinResult.Ok) haptics.performHapticFeedback(HapticFeedbackType.Reject) }
+    LaunchedEffect(result) {
+        when {
+            result == PinResult.Ok -> if (onUnlocked != null) haptics.performHapticFeedback(HapticFeedbackType.Confirm)
+            result != null -> haptics.performHapticFeedback(HapticFeedbackType.Reject)
+        }
+    }
     TextInputDialog(
         title = title,
         label = stringResource(R.string.core_ui_pin),
@@ -47,6 +55,7 @@ fun PinDialog(
         supportingText = supportingText,
         isBusy = isBusy,
         isPassword = true,
+        icon = onUnlocked?.let { { UnlockingPadlock(open = result == PinResult.Ok, onOpened = it) } },
         errorText = when {
             tooShort -> stringResource(R.string.core_ui_pin_hint)
             else -> result?.label()?.let { stringResource(it) }

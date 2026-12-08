@@ -44,6 +44,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -89,15 +90,22 @@ import com.kokouliss.vaultanything.core.ui.component.categoryLabel
 import com.kokouliss.vaultanything.core.ui.component.pageWidth
 import com.kokouliss.vaultanything.core.ui.theme.VaultAnythingTheme
 import java.io.File
+import java.io.IOException
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import ds.tokens.DsSpace
 
 private const val MILLIS_PER_DAY = 86_400_000L
 
 /** Pages in one scan. A thicker contract is better kept as the PDF its sender mailed. */
 private const val MAX_SCAN_PAGES = 20
+
+/** A card has a front and a back. */
+private const val ID_SIDES = 2
 
 /** The two days a document has: the one it is about, and the one it stops being valid. */
 private enum class DateField { About, Expiry }
@@ -121,6 +129,24 @@ internal fun EditDocumentRoute(viewModel: EditDocumentViewModel, onBack: () -> U
     val scanner = rememberLauncherForActivityResult(ActivityResultContracts.StartIntentSenderForResult()) { result ->
         GmsDocumentScanningResult.fromActivityResultIntent(result.data)?.pdf?.uri?.let { viewModel.setFile(it.toString(), "scan.pdf", readTitle = true) }
     }
+    // The two sides come back as pictures and go on one page, as a photocopy of a card would.
+    val scope = rememberCoroutineScope()
+    val idScanner = rememberLauncherForActivityResult(ActivityResultContracts.StartIntentSenderForResult()) { result ->
+        val sides = GmsDocumentScanningResult.fromActivityResultIntent(result.data)?.pages?.map { it.imageUri }.orEmpty()
+        if (sides.isEmpty()) return@rememberLauncherForActivityResult
+        scope.launch {
+            val page = File(context.cacheDir, "scans/id-card.pdf")
+            val written = withContext(Dispatchers.IO) {
+                try {
+                    context.writeIdCardPage(sides, page)
+                    true
+                } catch (e: IOException) {
+                    false
+                }
+            }
+            if (written) viewModel.setFile(Uri.fromFile(page).toString(), page.name, readTitle = true) else Toast.makeText(context, R.string.feature_documents_unreadable, Toast.LENGTH_SHORT).show()
+        }
+    }
     // A shared file comes without its name; the picker's name is looked up the same way.
     LaunchedEffect(uiState.attachment) {
         val file = uiState.attachment as? Attachment.File
@@ -130,7 +156,8 @@ internal fun EditDocumentRoute(viewModel: EditDocumentViewModel, onBack: () -> U
     EditDocumentScreen(
         uiState = uiState,
         onBack = onBack,
-        onScan = { activity?.let { startScan(it, scanner::launch) } },
+        onScan = { activity?.let { startScan(it, MAX_SCAN_PAGES, GmsDocumentScannerOptions.RESULT_FORMAT_PDF, scanner::launch) } },
+        onScanId = { activity?.let { startScan(it, ID_SIDES, GmsDocumentScannerOptions.RESULT_FORMAT_JPEG, idScanner::launch) } },
         onTakePhoto = { camera.launch(captureUri) },
         onChooseFile = { picker.launch(arrayOf("*/*")) },
         onPasteLink = { viewModel.setLink("") },
@@ -149,12 +176,12 @@ internal fun EditDocumentRoute(viewModel: EditDocumentViewModel, onBack: () -> U
     )
 }
 
-/** Opens Google's scanner, which finds the edges of each page and hands back one PDF of them all. */
-private fun startScan(activity: Activity, onReady: (IntentSenderRequest) -> Unit) {
+/** Opens Google's scanner, which finds the edges of up to [pageLimit] pages and hands them back as [format]: one PDF of them all, or a picture each. */
+private fun startScan(activity: Activity, pageLimit: Int, format: Int, onReady: (IntentSenderRequest) -> Unit) {
     val options = GmsDocumentScannerOptions.Builder()
         .setGalleryImportAllowed(true)
-        .setPageLimit(MAX_SCAN_PAGES)
-        .setResultFormats(GmsDocumentScannerOptions.RESULT_FORMAT_PDF)
+        .setPageLimit(pageLimit)
+        .setResultFormats(format)
         // The full mode also wipes shadows and a finger off the page, and gets Google's later improvements.
         .setScannerMode(GmsDocumentScannerOptions.SCANNER_MODE_FULL)
         .build()
@@ -188,6 +215,8 @@ internal fun EditDocumentScreen(
     uiState: EditDocumentUiState,
     onBack: () -> Unit,
     onScan: () -> Unit,
+    /** Both sides of a card, scanned one after the other, onto one page. */
+    onScanId: () -> Unit,
     onTakePhoto: () -> Unit,
     onChooseFile: () -> Unit,
     onPasteLink: () -> Unit,
@@ -243,7 +272,7 @@ internal fun EditDocumentScreen(
                         )
                     }
                     if (uiState.isNew) {
-                        AttachmentPicker(uiState, onScan, onTakePhoto, onChooseFile, onPasteLink, onClearAttachment, onLinkChange)
+                        AttachmentPicker(uiState, onScan, onScanId, onTakePhoto, onChooseFile, onPasteLink, onClearAttachment, onLinkChange)
                     } else {
                         // What the document is stays as it was; only the words around it change.
                         val existing = uiState.existingFileName ?: (uiState.attachment as? Attachment.Link)?.text
@@ -420,12 +449,13 @@ private fun DateRow(
     }
 }
 
-/** A photo, a file or a link: the three ways a new document comes in. */
+/** A scan, a photo, a file or a link: the ways a new document comes in. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun AttachmentPicker(
     uiState: EditDocumentUiState,
     onScan: () -> Unit,
+    onScanId: () -> Unit,
     onTakePhoto: () -> Unit,
     onChooseFile: () -> Unit,
     onPasteLink: () -> Unit,
@@ -439,6 +469,10 @@ private fun AttachmentPicker(
                 Button(onClick = onScan) {
                     AppIcon(AppIcons.Document, null, Modifier.padding(end = DsSpace.space8))
                     Text(stringResource(R.string.feature_documents_scan_paper))
+                }
+                OutlinedButton(onClick = onScanId) {
+                    AppIcon(AppIcons.Badge, null, Modifier.padding(end = DsSpace.space8))
+                    Text(stringResource(R.string.feature_documents_scan_id))
                 }
                 OutlinedButton(onClick = onTakePhoto) {
                     AppIcon(AppIcons.Camera, null, Modifier.padding(end = DsSpace.space8))
@@ -515,6 +549,7 @@ private fun EditDocumentScreenPreview() {
             ),
             onBack = {},
             onScan = {},
+            onScanId = {},
             onTakePhoto = {},
             onChooseFile = {},
             onPasteLink = {},

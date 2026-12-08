@@ -20,8 +20,10 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AssistChip
 import androidx.compose.material3.Button
 import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDialog
@@ -73,6 +75,8 @@ import com.google.mlkit.vision.documentscanner.GmsDocumentScanning
 import com.google.mlkit.vision.documentscanner.GmsDocumentScanningResult
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.kokouliss.vaultanything.core.domain.model.DEFAULT_CATEGORIES
+import com.kokouliss.vaultanything.core.domain.model.MAX_CATEGORIES
+import com.kokouliss.vaultanything.core.domain.model.MAX_CATEGORY_LENGTH
 import com.kokouliss.vaultanything.core.domain.model.MAX_TITLE_LENGTH
 import com.kokouliss.vaultanything.core.domain.model.Member
 import com.kokouliss.vaultanything.core.ui.R as CoreR
@@ -80,6 +84,7 @@ import com.kokouliss.vaultanything.core.ui.component.AppIcon
 import com.kokouliss.vaultanything.core.ui.component.AppIcons
 import com.kokouliss.vaultanything.core.ui.component.BackButton
 import com.kokouliss.vaultanything.core.ui.component.LoadingCrossfade
+import com.kokouliss.vaultanything.core.ui.component.TextInputDialog
 import com.kokouliss.vaultanything.core.ui.component.categoryLabel
 import com.kokouliss.vaultanything.core.ui.component.pageWidth
 import com.kokouliss.vaultanything.core.ui.theme.VaultAnythingTheme
@@ -133,6 +138,7 @@ internal fun EditDocumentRoute(viewModel: EditDocumentViewModel, onBack: () -> U
         onTitleChange = viewModel::setTitle,
         onLinkChange = viewModel::setLink,
         onCategoryChange = viewModel::setCategory,
+        onAddCategory = viewModel::addCategory,
         onTagsChange = viewModel::setTags,
         onDateDayChange = viewModel::setDateDay,
         onExpiresDayChange = viewModel::setExpiresDay,
@@ -189,6 +195,7 @@ internal fun EditDocumentScreen(
     onTitleChange: (String) -> Unit,
     onLinkChange: (String) -> Unit,
     onCategoryChange: (String) -> Unit,
+    onAddCategory: (String) -> Unit,
     onTagsChange: (String) -> Unit,
     onDateDayChange: (Long?) -> Unit,
     onExpiresDayChange: (Long?) -> Unit,
@@ -199,6 +206,7 @@ internal fun EditDocumentScreen(
 ) {
     val title = stringResource(if (uiState.isNew) R.string.feature_documents_add_title else R.string.feature_documents_edit_title)
     var picking by rememberSaveable { mutableStateOf<DateField?>(null) }
+    var namingCategory by rememberSaveable { mutableStateOf(false) }
 
     Scaffold(
         modifier = Modifier.semantics { paneTitle = title },
@@ -295,6 +303,14 @@ internal fun EditDocumentScreen(
                                 label = { Text(categoryLabel(category)) },
                             )
                         }
+                        // The family's list is the adults' to grow; the built-in ones are only its start.
+                        if (uiState.canAddCategory && uiState.categories.size < MAX_CATEGORIES) {
+                            AssistChip(
+                                onClick = { namingCategory = true },
+                                label = { Text(stringResource(R.string.feature_documents_new_category)) },
+                                leadingIcon = { AppIcon(AppIcons.Add, null, Modifier.size(DsSpace.sizeIconSm)) },
+                            )
+                        }
                     }
 
                     OutlinedTextField(
@@ -343,6 +359,20 @@ internal fun EditDocumentScreen(
                 }
             }
         }
+    }
+
+    if (namingCategory) {
+        TextInputDialog(
+            title = stringResource(R.string.feature_documents_new_category),
+            label = stringResource(R.string.feature_documents_category_label),
+            confirmLabel = stringResource(R.string.feature_documents_add_category),
+            maxLength = MAX_CATEGORY_LENGTH,
+            onConfirm = {
+                onAddCategory(it)
+                namingCategory = false
+            },
+            onDismiss = { namingCategory = false },
+        )
     }
 
     picking?.let { field ->
@@ -478,6 +508,7 @@ private fun EditDocumentScreenPreview() {
                 attachment = Attachment.File("content://x", "passport.pdf"),
                 category = "identity",
                 categories = DEFAULT_CATEGORIES,
+                canAddCategory = true,
                 dateDay = 20_000,
                 ownerId = "u1",
                 owners = listOf(Member("u1", "Panos"), Member("u3", "Nikos")),
@@ -491,6 +522,7 @@ private fun EditDocumentScreenPreview() {
             onTitleChange = {},
             onLinkChange = {},
             onCategoryChange = {},
+            onAddCategory = {},
             onTagsChange = {},
             onDateDayChange = {},
             onExpiresDayChange = {},

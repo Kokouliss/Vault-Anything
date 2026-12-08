@@ -1,7 +1,12 @@
 package com.kokouliss.vaultanything.feature.family
 
 import android.content.Intent
+import android.provider.DocumentsContract
+import android.widget.Toast
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.compose.LocalActivity
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -20,6 +25,7 @@ import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
@@ -40,8 +46,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalResources
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.paneTitle
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
@@ -79,10 +89,12 @@ import com.kokouliss.vaultanything.core.ui.component.confirmWithDeviceLock
 import com.kokouliss.vaultanything.core.ui.component.destructiveMenuItemColors
 import com.kokouliss.vaultanything.core.ui.component.pageWidth
 import com.kokouliss.vaultanything.core.ui.theme.VaultAnythingTheme
+import java.io.IOException
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import ds.tokens.DsSpace
 
-private enum class SpaceDialog { None, Rename, Categories, Leave, Delete, ResetCode }
+private enum class SpaceDialog { None, Rename, Categories, Export, Leave, Delete, ResetCode }
 
 @Composable
 internal fun SpaceDetailRoute(
@@ -108,6 +120,35 @@ internal fun SpaceDetailRoute(
     var pinBusy by remember { mutableStateOf(false) }
     val activity = LocalActivity.current
     val unlockPrompt = stringResource(R.string.feature_family_unlock_prompt)
+    // The export under way: documents done so far, and the job to cancel it.
+    var exported by remember { mutableStateOf<Int?>(null) }
+    var exportJob by remember { mutableStateOf<Job?>(null) }
+    val exportTo = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/zip")) { uri ->
+        if (uri == null) return@rememberLauncherForActivityResult
+        exported = 0
+        exportJob = scope.launch {
+            val result = try {
+                context.contentResolver.openOutputStream(uri)?.use { out -> viewModel.export(out) { exported = it } }
+            } catch (e: IOException) {
+                null
+            } finally {
+                exported = null
+            }
+            if (result == null) {
+                // Half a zip is worse than none.
+                try {
+                    DocumentsContract.deleteDocument(context.contentResolver, uri)
+                } catch (e: Exception) {
+                    // The picked place does not take deletes: the file stays, and the message says it is no good.
+                }
+                Toast.makeText(context, R.string.feature_family_export_failed, Toast.LENGTH_LONG).show()
+            } else {
+                val done = resources.getQuantityString(R.plurals.feature_family_export_done, result.documents, result.documents)
+                val missing = resources.getQuantityString(R.plurals.feature_family_export_missing, result.missingFiles, result.missingFiles).takeIf { result.missingFiles > 0 }
+                Toast.makeText(context, listOfNotNull(done, missing).joinToString(" "), Toast.LENGTH_LONG).show()
+            }
+        }
+    }
 
     if (uiState is SpaceDetailUiState.Gone) {
         LaunchedEffect(Unit) { onGone(resources.getString(R.string.feature_family_space_gone)) }
@@ -167,7 +208,28 @@ internal fun SpaceDetailRoute(
             resetFor = it
         },
         onOpenActivity = onOpenActivity,
+        onExport = { ready?.let { exportTo.launch("${it.space.name}.zip") } },
     )
+
+    exported?.let { done ->
+        val total = ready?.allDocuments?.size ?: 0
+        val label = stringResource(R.string.feature_family_exporting, done, total)
+        AlertDialog(
+            onDismissRequest = {},
+            title = { Text(stringResource(R.string.feature_family_export)) },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(DsSpace.space8)) {
+                    LinearProgressIndicator(
+                        progress = { if (total == 0) 0f else done.toFloat() / total },
+                        modifier = Modifier.fillMaxWidth().semantics { contentDescription = label },
+                    )
+                    Text(label, Modifier.semantics { liveRegion = LiveRegionMode.Polite }, style = MaterialTheme.typography.bodyMedium)
+                }
+            },
+            confirmButton = {},
+            dismissButton = { TextButton(onClick = { exportJob?.cancel() }) { Text(stringResource(CoreR.string.core_ui_cancel)) } },
+        )
+    }
 
     pinFor?.let { ownerId ->
         PinDialog(
@@ -241,6 +303,8 @@ internal fun SpaceDetailScreen(
     onSetAllLocked: (Boolean) -> Unit,
     onResetPin: (memberId: String) -> Unit,
     onOpenActivity: () -> Unit,
+    /** Saves every document on show as one zip, once the person has said where. */
+    onExport: () -> Unit,
 ) {
     var dialog by rememberSaveable { mutableStateOf(SpaceDialog.None) }
     var showMembers by rememberSaveable { mutableStateOf(false) }
@@ -345,6 +409,21 @@ internal fun SpaceDetailScreen(
             },
             onDismiss = closeDialog,
         )
+        SpaceDialog.Export -> {
+            val count = ready?.allDocuments?.size ?: 0
+            AlertDialog(
+                onDismissRequest = closeDialog,
+                title = { Text(stringResource(R.string.feature_family_export_confirm_title)) },
+                text = { Text(pluralStringResource(R.plurals.feature_family_export_confirm_text, count, count), Modifier.verticalScroll(rememberScrollState())) },
+                confirmButton = {
+                    TextButton(onClick = {
+                        closeDialog()
+                        onExport()
+                    }) { Text(stringResource(CoreR.string.core_ui_save)) }
+                },
+                dismissButton = { TextButton(onClick = closeDialog) { Text(stringResource(CoreR.string.core_ui_cancel)) } },
+            )
+        }
         SpaceDialog.Leave -> ConfirmDialog(
             title = stringResource(R.string.feature_family_leave_space),
             text = stringResource(R.string.feature_family_leave_confirm_text),
@@ -475,6 +554,14 @@ private fun SpaceMenu(state: SpaceDetailUiState.Ready, onSelect: (SpaceDialog) -
                     onClick = { select(SpaceDialog.Categories) },
                 )
             }
+            // Everyone takes their own view home: the documents on show, as files and a list.
+            if (state.allDocuments.isNotEmpty()) {
+                DropdownMenuItem(
+                    text = { Text(stringResource(R.string.feature_family_export)) },
+                    leadingIcon = { AppIcon(AppIcons.Download, null) },
+                    onClick = { select(SpaceDialog.Export) },
+                )
+            }
             // Locking takes a PIN. Unlocking everything takes the locked ones being open already, or no PIN left to ask for.
             if (state.hasPin && state.ownDocuments.any { !it.isLocked }) {
                 DropdownMenuItem(
@@ -576,6 +663,7 @@ private fun SpaceDetailScreenPreview() {
             onSetAllLocked = {},
             onResetPin = {},
             onOpenActivity = {},
+            onExport = {},
         )
     }
 }

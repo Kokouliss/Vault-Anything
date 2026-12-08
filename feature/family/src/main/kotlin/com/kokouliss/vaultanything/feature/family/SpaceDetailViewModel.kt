@@ -19,7 +19,9 @@ import dagger.assisted.Assisted
 import dagger.assisted.AssistedFactory
 import dagger.assisted.AssistedInject
 import dagger.hilt.android.lifecycle.HiltViewModel
+import java.io.OutputStream
 import java.time.LocalDate
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -31,6 +33,7 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 /** Which documents the list shows. Nothing set means every document this member may see. */
 internal data class DocumentFilter(
@@ -181,6 +184,15 @@ internal class SpaceDetailViewModel @AssistedInject constructor(
     fun setAllLocked(locked: Boolean) {
         val own = (uiState.value as? SpaceDetailUiState.Ready)?.ownDocuments ?: return
         viewModelScope.launch { own.filter { it.isLocked != locked }.forEach { documentRepository.setLocked(it, locked) } }
+    }
+
+    /**
+     * Writes the documents this member sees right now, locked ones only when they are open, as one
+     * zip to [out]. [onProgress] counts them off. Null when the space is not here yet.
+     */
+    suspend fun export(out: OutputStream, onProgress: (done: Int) -> Unit): ExportResult? {
+        val state = uiState.value as? SpaceDetailUiState.Ready ?: return null
+        return withContext(Dispatchers.IO) { exportDocuments(state.space, state.allDocuments, documentRepository::fetchFile, out, onProgress) }
     }
 
     /** Checks [ownerId]'s PIN with the server. Ok shows their locked documents here for a while. */

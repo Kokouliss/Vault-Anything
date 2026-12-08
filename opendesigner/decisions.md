@@ -631,3 +631,13 @@ Append-only, ADR-style (spec 7.9): one entry per decision, newest last. A later 
 - reason: i dont like the look of a space. I want it more like a dosie or a box; then picked "A Dossier (ντοσιέ)"
 - instead: a pressboard dossier per family: wine cover, spine, white label window, elastic bands; open, the search on the cover, a divider per person in their colour, a ringed page, and documents as sheets with their owner's colour down the edge
 - review pattern: kraftColors|BoxLid|FolderTab|FolderCard|Modifier\.kraft|\.kraft\(
+
+## D-0058 · overrides.dark:color.bg.pressboard = {"colorSpace": "srgb", "components": [0.4157, 0.2039, 0.2745], "hex": "#6a3446"}
+- set_by: delegated · locked: no · date: 2026-12-08 · supersedes: D-0052 · source_ref: none
+- reason: Dark-mode pass (batch 2, D5, Panos: do all 5): at night the cover was the same #4A2A35 as the notes (an invitation, documents running out); #6A3446 tells them apart (1.31:1) and stands off the table more (1.82:1, was 1.39)
+- previous value: {"colorSpace": "srgb", "components": [0.2902, 0.1647, 0.2078], "hex": "#4a2a35"}
+
+## D-0059 · overrides.dark:color.bg.spine = {"colorSpace": "srgb", "components": [0.2824, 0.1333, 0.1843], "hex": "#48222f"}
+- set_by: delegated · locked: no · date: 2026-12-08 · supersedes: D-0054 · source_ref: none
+- reason: Dark-mode pass (D5): the spine stays a step darker than the lighter night cover
+- previous value: {"colorSpace": "srgb", "components": [0.1804, 0.102, 0.1333], "hex": "#2e1a22"}

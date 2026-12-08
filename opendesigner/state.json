@@ -469,11 +469,11 @@
     "dark:color.bg.pressboard": {
       "colorSpace": "srgb",
       "components": [
-        0.2902,
-        0.1647,
-        0.2078
+        0.4157,
+        0.2039,
+        0.2745
       ],
-      "hex": "#4a2a35"
+      "hex": "#6a3446"
     },
     "color.bg.spine": {
       "colorSpace": "srgb",
@@ -487,11 +487,11 @@
     "dark:color.bg.spine": {
       "colorSpace": "srgb",
       "components": [
-        0.1804,
-        0.102,
-        0.1333
+        0.2824,
+        0.1333,
+        0.1843
       ],
-      "hex": "#2e1a22"
+      "hex": "#48222f"
     },
     "color.border.elastic": {
       "colorSpace": "srgb",
@@ -710,7 +710,7 @@
   "taste": {},
   "research": {},
   "hashes": {
-    "DESIGN.md": "09b6fb8b470637cb",
+    "DESIGN.md": "f6d7feee59e62e6c",
     "PRODUCT.md": "8aa51627be990584"
   },
   "exports": {

@@ -30,6 +30,10 @@
     <string name="feature_documents_one_day">1 day</string>
     <string name="feature_documents_one_week">1 week</string>
     <string name="feature_documents_could_not_share">Could not make the link. Check your connection and try again.</string>
+    <string name="feature_documents_pdf_password_title">Password for the PDF</string>
+    <string name="feature_documents_pdf_password_label">Password</string>
+    <string name="feature_documents_pdf_password_hint">The document is locked, so the copy you send opens only with this password. Tell it to the person another way, not in the same message.</string>
+    <string name="feature_documents_could_not_protect">Could not put the password on the PDF.</string>
     <string name="feature_documents_links">Links</string>
     <string name="feature_documents_link_until">Works until %1$s</string>
     <string name="feature_documents_stop_link">Stop this link</string>

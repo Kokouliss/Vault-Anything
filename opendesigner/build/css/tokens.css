@@ -595,8 +595,8 @@
   --ds-color-bg-info-bold-pressed: var(--ds-color-info-dark-solid-pressed);
   --ds-color-bg-folder: #2c3039;
   --ds-color-bg-kraft: #5c4b33;
-  --ds-color-bg-pressboard: #4a2a35;
-  --ds-color-bg-spine: #2e1a22;
+  --ds-color-bg-pressboard: #6a3446;
+  --ds-color-bg-spine: #48222f;
   --ds-color-border-subtle: var(--ds-color-neutral-dark-6);
   --ds-color-border-default: var(--ds-color-neutral-dark-7);
   --ds-color-border-strong: var(--ds-color-neutral-dark-8);
@@ -680,8 +680,8 @@
     --ds-color-bg-info-bold-pressed: var(--ds-color-info-dark-solid-pressed);
     --ds-color-bg-folder: #2c3039;
     --ds-color-bg-kraft: #5c4b33;
-    --ds-color-bg-pressboard: #4a2a35;
-    --ds-color-bg-spine: #2e1a22;
+    --ds-color-bg-pressboard: #6a3446;
+    --ds-color-bg-spine: #48222f;
     --ds-color-border-subtle: var(--ds-color-neutral-dark-6);
     --ds-color-border-default: var(--ds-color-neutral-dark-7);
     --ds-color-border-strong: var(--ds-color-neutral-dark-8);

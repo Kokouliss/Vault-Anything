@@ -181,8 +181,8 @@ Designers: primary or brand accent · Code: `color.bg.accent`
 | `color.bg.neutral.subtle` | `#ebebec` | `#363637` | Secondary buttons, chips, hovered rows. |
 | `color.bg.neutral.subtle-hover` | `#e3e3e4` | `#3f3f41` | Hover: +1 step (DC-L01-17). |
 | `color.bg.neutral.subtle-pressed` | `#dadadc` | `#48484a` | Pressed or selected: +2 steps (DC-L01-17). |
-| `color.bg.pressboard` | `#7a3347` | `#4a2a35` | Added by a person (engine.py set). |
-| `color.bg.spine` | `#5a2535` | `#2e1a22` | Added by a person (engine.py set). |
+| `color.bg.pressboard` | `#7a3347` | `#6a3446` | Added by a person (engine.py set). |
+| `color.bg.spine` | `#5a2535` | `#48222f` | Added by a person (engine.py set). |
 | `color.bg.success.bold` | `#00883d` | `#409357` | Success solid fill. |
 | `color.bg.success.bold-hover` | `#007b36` | `#4ea063` | Hover: one step, at least 1.15:1 from the solid (DC-L01-17). |
 | `color.bg.success.bold-pressed` | `#007132` | `#58aa6c` | Pressed: at least 1.3:1 from the solid. |
@@ -246,7 +246,7 @@ Decisions: D-0004 (answers.Q-theme-01), D-0010 (answers.Q-color-01), D-0012 (raw
 </details>
 
 <!-- od:keep -->
-**In the app, colours come from `MaterialTheme.colorScheme`,** tuned by hand in `core/ui/.../theme/Color.kt` and held at 4.5:1 by `ColorContrastTest` (D-0010). The `DsColors` export is not used in Compose. By day: paper `#F7F7FA` (surface), ink `#171A21` (onSurface), mauve `#A8556B` (primary, every action, the star and the strap), its tint `#F2DCE2` with `#5A2535` on it (primaryContainer, the notes: an invitation, documents running out), folder `#F3E9D2` (surfaceVariant and secondaryContainer), quiet text `#4A4650` (onSurfaceVariant), outline `#6B6670`, white cards and the sheets (surfaceContainerLowest), the page of the dossier and its open divider (surfaceContainerLow), red `#B4472E` (tertiary, a stamp). At night: ink `#171A21` as the table, text `#F2EFF3`, mauve `#E39DB2` with ink on it, tint `#4A2A35` with `#F6D6DF`, folder `#2C3039`, quiet `#C3BEC8`, outline `#9B95A2`. The pressboard (`color.bg.pressboard` `#7A3347`, night `#4A2A35`; its spine `color.bg.spine` `#5A2535`, night `#2E1A22`; the bands `color.border.elastic` `#171A21`, night `#0B0C10`; `pressboardColors()` in Color.kt) carries no text: its label is a white window. Text on a divider is the stamp's own pair, held at 4.5:1 by the test. Mauve text never sits on a folder or on the pressboard (under 4.5:1); mauve icons may sit on a folder (3:1 floor). The person stamps take the six AnyKind piece colours, darkened until the letter on them reads. No `Color.Black` or `Color.White` in a screen.
+**In the app, colours come from `MaterialTheme.colorScheme`,** tuned by hand in `core/ui/.../theme/Color.kt` and held at 4.5:1 by `ColorContrastTest` (D-0010). The `DsColors` export is not used in Compose. By day: paper `#F7F7FA` (surface), ink `#171A21` (onSurface), mauve `#A8556B` (primary, every action, the star and the strap), its tint `#F2DCE2` with `#5A2535` on it (primaryContainer, the notes: an invitation, documents running out), folder `#F3E9D2` (surfaceVariant and secondaryContainer), quiet text `#4A4650` (onSurfaceVariant), outline `#6B6670`, white cards and the sheets (surfaceContainerLowest), the page of the dossier and its open divider (surfaceContainerLow), red `#B4472E` (tertiary, a stamp). At night: ink `#171A21` as the table, text `#F2EFF3`, mauve `#E39DB2` with ink on it, tint `#4A2A35` with `#F6D6DF`, folder `#2C3039`, quiet `#C3BEC8`, outline `#9B95A2`. The pressboard (`color.bg.pressboard` `#7A3347`, night `#6A3446`, lighter than the night notes' `#4A2A35` so a dossier never looks like a note; its spine `color.bg.spine` `#5A2535`, night `#48222F`; the bands `color.border.elastic` `#171A21`, night `#0B0C10`; `pressboardColors()` in Color.kt) carries no text: its label is a white window. Text on a divider is the stamp's own pair, held at 4.5:1 by the test. Mauve text never sits on a folder or on the pressboard (under 4.5:1); mauve icons may sit on a folder (3:1 floor). The person stamps take the six AnyKind piece colours, darkened until the letter on them reads. No `Color.Black` or `Color.White` in a screen.
 <!-- /od:keep -->
 
 ## Typography
@@ -740,7 +740,7 @@ Decisions: D-0003 (answers.Q-plat-01).
 
 ## Decisions
 
-**57 decisions so far.** Each one says who set it and why.
+**59 decisions so far.** Each one says who set it and why.
 Designers: decision history with reasons · Code: `opendesigner/decisions.md`
 
 <details><summary>More</summary>
@@ -800,7 +800,7 @@ Your own decisions first (the newest value per path), then your changes to stand
 
 - Still defaults (zoom 0, sketch): Colors, Typography, Layout, Elevation & Depth, Components, Motion, Modes and Themes, Iconography and Imagery, Content and Voice, Accessibility, Platforms and Devices
 - Assets not final: Logo, wordmark, symbol, lockups (H-logo): pending; App icon (H-appicon): pending; Favicon set (H-favicon): pending; Custom icons, pictograms, spot icons (H-icons): pending; Illustration, characters, empty-state art (H-illus): pending; Photography and art direction (H-photo): pending; Brand typeface files (H-type): pending; Fixed brand colors (H-color): pending; Motion signature and rich media (H-motion): pending; Graphic devices, patterns, textures, brand gradients, signature shape (H-motif): pending; UI sounds and sonic logo (H-sound): pending; Custom haptic patterns (H-haptic): pending; Voice and tone guide (H-voice): pending; Brand guidelines PDF (H-brandbook): pending
-- Answers taken on assumption or delegated: context.product (assumed), answers.Q-plat-01 (assumed), answers.Q-theme-01 (assumed), answers.Q-scope-07 (assumed), overrides.size.loader (assumed), overrides.size.logo.signin (assumed), overrides.size.spinner.button (assumed), overrides.size.preview.min (assumed), overrides.size.preview.max (delegated), overrides.size.qr (assumed), overrides.size.field.max (assumed), overrides.size.icon.hero (assumed)
+- Answers taken on assumption or delegated: context.product (assumed), answers.Q-plat-01 (assumed), answers.Q-theme-01 (assumed), answers.Q-scope-07 (assumed), overrides.size.loader (assumed), overrides.size.logo.signin (assumed), overrides.size.spinner.button (assumed), overrides.size.preview.min (assumed), overrides.size.preview.max (delegated), overrides.size.qr (assumed), overrides.size.field.max (assumed), overrides.size.icon.hero (assumed), overrides.dark:color.bg.pressboard (delegated), overrides.dark:color.bg.spine (delegated)
 - Waivers: none.
 - Licence risks: none found.
 - Validation: 0 errors, 1 warnings.

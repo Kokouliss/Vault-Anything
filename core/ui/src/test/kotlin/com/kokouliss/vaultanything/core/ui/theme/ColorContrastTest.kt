@@ -70,6 +70,17 @@ class ColorContrastTest {
     }
 
     @Test
+    fun theDossierStandsApartFromTheTableAndTheNotes() {
+        // Claude's floors, from the night pass: a closed dossier must not melt into the table, nor look like a note.
+        for ((colors, board) in listOf(LightColors to DayPressboard, DarkColors to NightPressboard)) {
+            assertTrue(contrast(board.cover, colors.background) >= 1.8f, "cover on the table is ${contrast(board.cover, colors.background)}")
+            assertTrue(contrast(board.cover, colors.primaryContainer) >= 1.3f, "cover against a note is ${contrast(board.cover, colors.primaryContainer)}")
+            // The label window's words, and the page's, read on their own paper.
+            assertTrue(contrast(colors.onSurface, colors.surfaceContainerLowest) >= 4.5f)
+        }
+    }
+
+    @Test
     fun bubbleTextKeepsAtLeast4_5to1() {
         (LightBubbles + DarkBubbles).forEach { (fill, text) ->
             assertTrue(contrast(text, fill) >= 4.5f, "$text on $fill is ${contrast(text, fill)}")

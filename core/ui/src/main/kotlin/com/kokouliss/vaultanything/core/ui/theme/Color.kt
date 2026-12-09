@@ -132,7 +132,7 @@ internal val DarkBubbles = listOf(0xFF6FC4D6, 0xFFF08F78, 0xFFE6B559, 0xFFCC99A7
 // The pressboard of a dossier, its spine, and the black elastic bands that hold it shut. Nothing is
 // written on the pressboard: the label is a white window. Darker at night, so it still sits on the table.
 internal val DayPressboard = Pressboard(cover = Color(0xFF7A3347), spine = Color(0xFF5A2535), elastic = Color(0xFF171A21))
-internal val NightPressboard = Pressboard(cover = Color(0xFF4A2A35), spine = Color(0xFF2E1A22), elastic = Color(0xFF0B0C10))
+internal val NightPressboard = Pressboard(cover = Color(0xFF6A3446), spine = Color(0xFF48222F), elastic = Color(0xFF0B0C10))
 
 /** The colours of a dossier's pressboard cover. */
 data class Pressboard(val cover: Color, val spine: Color, val elastic: Color)

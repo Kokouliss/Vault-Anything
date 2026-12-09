@@ -80,6 +80,7 @@
     <string name="feature_documents_share_title">Σε ποιον οικογενειακό χώρο;</string>
     <string name="feature_documents_share_none_title">Δεν υπάρχει χώρος ακόμα</string>
     <string name="feature_documents_share_none_body">Φτιάξε πρώτα έναν οικογενειακό χώρο και μετά κοινοποίησε το αρχείο ξανά.</string>
+    <string name="feature_documents_share_to_spaces">Στους χώρους μου</string>
     <plurals name="feature_documents_member_count">
         <item quantity="one">%d μέλος</item>
         <item quantity="other">%d μέλη</item>

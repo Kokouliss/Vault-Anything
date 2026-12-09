@@ -129,10 +129,13 @@ private val NightInk = Color(0xFF171A21)
 internal val DarkBubbles = listOf(0xFF6FC4D6, 0xFFF08F78, 0xFFE6B559, 0xFFCC99A7, 0xFFB39DC8, 0xFFB9D293)
     .map { Color(it) to NightInk }
 
-// The cardboard of a box and the shadow under the edge of its lid. Nothing is written on it: the
-// label is a white strip. Darker at night, so the box still sits on the table.
-internal val DayKraft = Color(0xFFC8A77A) to Color(0xFFA98756)
-internal val NightKraft = Color(0xFF5C4B33) to Color(0xFF3F3324)
+// The pressboard of a dossier, its spine, and the black elastic bands that hold it shut. Nothing is
+// written on the pressboard: the label is a white window. Darker at night, so it still sits on the table.
+internal val DayPressboard = Pressboard(cover = Color(0xFF7A3347), spine = Color(0xFF5A2535), elastic = Color(0xFF171A21))
+internal val NightPressboard = Pressboard(cover = Color(0xFF4A2A35), spine = Color(0xFF2E1A22), elastic = Color(0xFF0B0C10))
+
+/** The colours of a dossier's pressboard cover. */
+data class Pressboard(val cover: Color, val spine: Color, val elastic: Color)
 
 @Composable
 private fun isNight() = MaterialTheme.colorScheme.background.luminance() < 0.5f
@@ -144,6 +147,6 @@ fun bubbleColors(seed: Int): Pair<Color, Color> {
     return bubbles[seed.mod(bubbles.size)]
 }
 
-/** The cardboard of a box and the shadow of its edge, by day or at night. */
+/** The pressboard of a dossier, by day or at night. */
 @Composable
-fun kraftColors(): Pair<Color, Color> = if (isNight()) NightKraft else DayKraft
+fun pressboardColors(): Pressboard = if (isNight()) NightPressboard else DayPressboard

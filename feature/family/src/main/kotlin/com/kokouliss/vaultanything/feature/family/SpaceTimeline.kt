@@ -3,12 +3,10 @@ package com.kokouliss.vaultanything.feature.family
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.ListItemDefaults
@@ -16,11 +14,9 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -35,7 +31,7 @@ import com.kokouliss.vaultanything.core.domain.model.Role as MemberRole
 import com.kokouliss.vaultanything.core.domain.model.Space
 import com.kokouliss.vaultanything.core.ui.component.AppIcon
 import com.kokouliss.vaultanything.core.ui.component.AppIcons
-import com.kokouliss.vaultanything.core.ui.component.FolderCard
+import com.kokouliss.vaultanything.core.ui.component.SheetCard
 import com.kokouliss.vaultanything.core.ui.component.categoryLabel
 import com.kokouliss.vaultanything.core.ui.theme.VaultAnythingTheme
 import com.kokouliss.vaultanything.core.ui.theme.tabular
@@ -66,49 +62,29 @@ internal fun timeline(documents: List<Document>, zone: ZoneId, today: LocalDate)
         .groupBy { YearMonth.from(it.day) }
         .toList()
 
-/** Everyone's documents the member may see, in one line by date, newest first. The member chips still pick whose. */
-@Composable
-internal fun Timeline(
-    state: SpaceDetailUiState.Ready,
+/**
+ * [documents] in one line by date, newest first, under the name of each month. [names] says whose
+ * each is, when there is more than one person to tell apart.
+ */
+internal fun LazyListScope.timeline(
+    documents: List<Document>,
+    today: Long,
+    names: Map<String, String>,
+    locale: Locale,
+    ownerColor: @Composable (Document) -> Color?,
     onOpenDocument: (String) -> Unit,
-    onShowMember: (String?) -> Unit,
-    onUnlock: (ownerId: String) -> Unit,
 ) {
-    val members = state.visibleMembers
-    val names = members.associate { it.id to it.name }
-    val shown = state.allDocuments.filter { state.filter.memberId == null || it.ownerId == state.filter.memberId }
-    val months = remember(shown, state.today) { timeline(shown, ZoneId.systemDefault(), LocalDate.ofEpochDay(state.today)) }
-    val locale = LocalConfiguration.current.locales[0]
-    LazyColumn(
-        Modifier.fillMaxSize(),
-        // Bottom room so the last row is not hidden behind the floating button.
-        contentPadding = PaddingValues(start = DsSpace.space16, end = DsSpace.space16, top = DsSpace.space8, bottom = DsSpace.space96),
-        verticalArrangement = Arrangement.spacedBy(DsSpace.space8),
-    ) {
-        memberChips(state, onShowMember)
-        lockedRow(state, names, onUnlock)
-        if (months.isEmpty()) {
-            item("nothing") {
-                Text(
-                    stringResource(R.string.feature_family_nothing_here),
-                    Modifier.padding(vertical = DsSpace.space24),
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    style = MaterialTheme.typography.bodyLarge,
-                )
-            }
-        }
-        months.forEach { (month, entries) ->
-            stickyHeader(key = month.toString()) { MonthHeader(month, locale) }
-            items(entries, key = { it.document.id }) { entry ->
-                TimelineRow(entry, names[entry.document.ownerId].takeIf { members.size > 1 }, locale, Modifier.animateItem()) {
-                    onOpenDocument(entry.document.id)
-                }
+    timeline(documents, ZoneId.systemDefault(), LocalDate.ofEpochDay(today)).forEach { (month, entries) ->
+        stickyHeader(key = month.toString()) { MonthHeader(month, locale) }
+        items(entries, key = { it.document.id }) { entry ->
+            TimelineRow(entry, names[entry.document.ownerId], ownerColor(entry.document), locale, Modifier.animateItem()) {
+                onOpenDocument(entry.document.id)
             }
         }
     }
 }
 
-/** The month over its documents. It stays at the top while they scroll under it. */
+/** The month over its documents, on the page's colour. It stays at the top while they scroll under it. */
 @Composable
 private fun MonthHeader(month: YearMonth, locale: Locale) {
     Text(
@@ -116,7 +92,7 @@ private fun MonthHeader(month: YearMonth, locale: Locale) {
         month.format(DateTimeFormatter.ofPattern("LLLL yyyy", locale)).replaceFirstChar { it.titlecase(locale) },
         Modifier
             .fillMaxWidth()
-            .background(MaterialTheme.colorScheme.background)
+            .background(MaterialTheme.colorScheme.surfaceContainerLow)
             .padding(vertical = DsSpace.space8)
             .semantics { heading() },
         style = MaterialTheme.typography.titleMedium,
@@ -124,9 +100,9 @@ private fun MonthHeader(month: YearMonth, locale: Locale) {
 }
 
 @Composable
-private fun TimelineRow(entry: TimelineEntry, ownerName: String?, locale: Locale, modifier: Modifier = Modifier, onClick: () -> Unit) {
+private fun TimelineRow(entry: TimelineEntry, ownerName: String?, owner: Color?, locale: Locale, modifier: Modifier = Modifier, onClick: () -> Unit) {
     val document = entry.document
-    FolderCard(modifier.fillMaxWidth(), strapped = document.isLocked, onClick = onClick) {
+    SheetCard(modifier.fillMaxWidth(), owner = owner, strapped = document.isLocked, onClick = onClick) {
         ListItem(
             colors = ListItemDefaults.colors(containerColor = Color.Transparent),
             // The day as a desk calendar shows it: the number, and the weekday under it.
@@ -168,7 +144,7 @@ private fun TimelinePreview() {
     val today = 20_430L // 9 December 2025
     VaultAnythingTheme {
         Surface(color = MaterialTheme.colorScheme.background) {
-            Timeline(
+            Documents(
                 state = SpaceDetailUiState.Ready(
                     space = Space(
                         id = "1",
@@ -191,6 +167,10 @@ private fun TimelinePreview() {
                 onOpenDocument = {},
                 onShowMember = {},
                 onUnlock = {},
+                onShowCategory = {},
+                onShowFavorites = {},
+                onSearch = {},
+                timeline = true,
             )
         }
     }

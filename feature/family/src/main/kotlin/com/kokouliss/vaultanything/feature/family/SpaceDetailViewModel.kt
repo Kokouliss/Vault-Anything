@@ -92,6 +92,10 @@ internal sealed interface SpaceDetailUiState {
                     document.matches(filter.query)
             }.sortedForDisplay()
 
+        /** The documents of the timeline: whose and the words searched for count, not the kind. */
+        val timelineDocuments: List<Document>
+            get() = allDocuments.filter { (filter.memberId == null || it.ownerId == filter.memberId) && it.matches(filter.query) }
+
         /** Documents that run out within three months, soonest first, whatever the filter says. */
         val expiring: List<Document> get() = allDocuments.expiringSoon(today)
 

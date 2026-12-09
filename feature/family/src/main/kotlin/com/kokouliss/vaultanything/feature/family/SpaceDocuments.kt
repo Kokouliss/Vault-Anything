@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.LazyRow
@@ -32,7 +33,9 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -45,19 +48,24 @@ import com.kokouliss.vaultanything.core.domain.model.Document
 import com.kokouliss.vaultanything.core.ui.R as CoreR
 import com.kokouliss.vaultanything.core.ui.component.AppIcon
 import com.kokouliss.vaultanything.core.ui.component.AppIcons
-import com.kokouliss.vaultanything.core.ui.component.BoxLid
+import com.kokouliss.vaultanything.core.ui.component.DividerTab
 import com.kokouliss.vaultanything.core.ui.component.DocumentThumbnail
-import com.kokouliss.vaultanything.core.ui.component.FolderCard
-import com.kokouliss.vaultanything.core.ui.component.FolderTab
 import com.kokouliss.vaultanything.core.ui.component.PersonStamp
+import com.kokouliss.vaultanything.core.ui.component.SheetCard
 import com.kokouliss.vaultanything.core.ui.component.categoryLabel
 import com.kokouliss.vaultanything.core.ui.component.expiryLabel
-import com.kokouliss.vaultanything.core.ui.theme.kraftColors
+import com.kokouliss.vaultanything.core.ui.component.rings
+import com.kokouliss.vaultanything.core.ui.theme.bubbleColors
+import com.kokouliss.vaultanything.core.ui.theme.pressboardColors
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
 import ds.tokens.DsSpace
 
+/**
+ * The open dossier: the search on the inside of its cover, a divider per person, and the ringed page
+ * with the documents on it, as sheets or, with [timeline], in one line by date.
+ */
 @Composable
 internal fun Documents(
     state: SpaceDetailUiState.Ready,
@@ -67,26 +75,46 @@ internal fun Documents(
     onShowFavorites: () -> Unit,
     onSearch: (String) -> Unit,
     onUnlock: (ownerId: String) -> Unit,
+    timeline: Boolean = false,
 ) {
     val members = state.visibleMembers
     val names = members.associate { it.id to it.name }
-    Column(Modifier.fillMaxSize().padding(horizontal = DsSpace.space16)) {
-        // The open box: the search strip lies on its lid, the folders' tabs stand up under it, and
-        // everything else sits on the white inside.
-        BoxLid(Modifier.padding(top = DsSpace.space8)) { SearchStrip(state.filter.query, onSearch) }
-        FolderTabs(state, onShowCategory, onShowFavorites)
+    // Each person's colour is the one of their stamp: their place in the family.
+    val seeds = members.withIndex().associate { (index, member) -> member.id to index }
+    val ownerColor: @Composable (Document) -> Color? = { document ->
+        seeds[document.ownerId]?.takeIf { members.size > 1 }?.let { bubbleColors(it).first }
+    }
+    val board = pressboardColors()
+    val locale = LocalConfiguration.current.locales[0]
+    Column(
+        Modifier
+            .fillMaxSize()
+            .padding(start = DsSpace.space12, end = DsSpace.space12, top = DsSpace.space8)
+            .clip(RoundedCornerShape(DsSpace.radiusContainer, DsSpace.radiusContainer, DsSpace.radius0, DsSpace.radius0))
+            .background(board.cover),
+    ) {
+        Column(Modifier.padding(DsSpace.space16)) { SearchStrip(state.filter.query, onSearch) }
+        if (members.size > 1) Dividers(state, onShowMember)
         LazyColumn(
-            Modifier.weight(1f).fillMaxWidth().background(MaterialTheme.colorScheme.surfaceContainerLowest),
-            // Bottom room so the last row is not hidden behind the floating button.
-            contentPadding = PaddingValues(start = DsSpace.space12, end = DsSpace.space12, top = DsSpace.space12, bottom = DsSpace.space96),
+            Modifier
+                .weight(1f)
+                .fillMaxWidth()
+                .padding(start = DsSpace.space8, end = DsSpace.space4)
+                .background(MaterialTheme.colorScheme.surfaceContainerLow)
+                .rings(MaterialTheme.colorScheme.outline, board.cover),
+            // Room for the rings on the left, and at the bottom so the last sheet is not hidden behind the floating button.
+            contentPadding = PaddingValues(start = DsSpace.space40, end = DsSpace.space12, top = DsSpace.space12, bottom = DsSpace.space96),
             verticalArrangement = Arrangement.spacedBy(DsSpace.space8),
         ) {
-            memberChips(state, onShowMember)
-            if (state.expiring.isNotEmpty()) {
-                item("expiring") { ExpiringCard(state.expiring, state.today, names, onOpenDocument) }
+            if (!timeline) {
+                item("categories") { Categories(state, onShowCategory, onShowFavorites) }
+                if (state.expiring.isNotEmpty()) {
+                    item("expiring") { ExpiringCard(state.expiring, state.today, names, onOpenDocument) }
+                }
             }
             lockedRow(state, names, onUnlock)
-            if (state.documents.isEmpty()) {
+            val shown = if (timeline) state.timelineDocuments else state.documents
+            if (shown.isEmpty()) {
                 item("nothing") {
                     Text(
                         if (state.filter.query.isBlank()) {
@@ -100,39 +128,48 @@ internal fun Documents(
                     )
                 }
             }
-            items(state.documents, key = { it.id }) { document ->
-                DocumentCard(
-                    document = document,
-                    ownerName = names[document.ownerId].takeIf { members.size > 1 },
-                    today = state.today,
-                    onClick = { onOpenDocument(document.id) },
-                    modifier = Modifier.animateItem(),
-                )
-            }
-        }
-    }
-}
-
-/** Whose documents: a chip per member, only for an adult, who sees more than their own. */
-internal fun LazyListScope.memberChips(state: SpaceDetailUiState.Ready, onShowMember: (String?) -> Unit) {
-    val members = state.visibleMembers
-    if (members.size < 2) return
-    item("members") {
-        LazyRow(horizontalArrangement = Arrangement.spacedBy(DsSpace.space8)) {
-            item {
-                MemberChip(stringResource(R.string.feature_family_everyone), state.filter.memberId == null) { onShowMember(null) }
-            }
-            itemsIndexed(members, key = { _, member -> member.id }) { index, member ->
-                MemberChip(member.name, state.filter.memberId == member.id, stamp = { PersonStamp(member.name, index, "") }) {
-                    onShowMember(member.id)
+            if (timeline) {
+                timeline(shown, state.today, names.takeIf { members.size > 1 }.orEmpty(), locale, ownerColor, onOpenDocument)
+            } else {
+                items(shown, key = { it.id }) { document ->
+                    DocumentSheet(
+                        document = document,
+                        ownerName = names[document.ownerId].takeIf { members.size > 1 },
+                        owner = ownerColor(document),
+                        today = state.today,
+                        onClick = { onOpenDocument(document.id) },
+                        modifier = Modifier.animateItem(),
+                    )
                 }
             }
         }
     }
 }
 
+/** Whose pages: everyone's, then a divider per person in their colour. Only for an adult, who sees more than their own. */
+@Composable
+private fun Dividers(state: SpaceDetailUiState.Ready, onShowMember: (String?) -> Unit) {
+    val colors = MaterialTheme.colorScheme
+    LazyRow(
+        Modifier.fillMaxWidth().selectableGroup(),
+        contentPadding = PaddingValues(start = DsSpace.space40, end = DsSpace.space8),
+        horizontalArrangement = Arrangement.spacedBy(DsSpace.space4),
+        verticalAlignment = Alignment.Bottom,
+    ) {
+        item {
+            DividerTab(stringResource(R.string.feature_family_everyone), colors.inverseSurface, colors.inverseOnSurface, state.filter.memberId == null, { onShowMember(null) })
+        }
+        itemsIndexed(state.visibleMembers, key = { _, member -> member.id }) { index, member ->
+            val (fill, ink) = bubbleColors(index)
+            DividerTab(member.name, fill, ink, state.filter.memberId == member.id, { onShowMember(member.id) }) {
+                PersonStamp(member.name, index, "")
+            }
+        }
+    }
+}
+
 /** Locked documents wait behind a PIN: one's own behind one's own, another member's behind theirs. */
-internal fun LazyListScope.lockedRow(state: SpaceDetailUiState.Ready, names: Map<String, String>, onUnlock: (ownerId: String) -> Unit) {
+private fun LazyListScope.lockedRow(state: SpaceDetailUiState.Ready, names: Map<String, String>, onUnlock: (ownerId: String) -> Unit) {
     val me = state.currentUserId
     val lookingAt = state.filter.memberId
     if ((lookingAt == null || lookingAt == me) && state.ownLockedHidden) {
@@ -148,7 +185,7 @@ internal fun LazyListScope.lockedRow(state: SpaceDetailUiState.Ready, names: Map
     }
 }
 
-/** The search field as a white strip on the lid. */
+/** The search field, a white strip on the inside of the cover. */
 @Composable
 private fun SearchStrip(query: String, onSearch: (String) -> Unit) {
     val white = MaterialTheme.colorScheme.surfaceContainerLowest
@@ -173,38 +210,31 @@ private fun SearchStrip(query: String, onSearch: (String) -> Unit) {
     )
 }
 
-/** One tab per folder in the box: everything, the favourites, then the space's categories. */
+/** What kind of document: everything, the favourites, then the space's categories, as chips at the top of the page. */
 @Composable
-private fun FolderTabs(state: SpaceDetailUiState.Ready, onShowCategory: (String?) -> Unit, onShowFavorites: () -> Unit) {
-    val (fill, _) = kraftColors()
-    LazyRow(
-        Modifier.fillMaxWidth().background(fill).padding(start = DsSpace.space8, end = DsSpace.space8, top = DsSpace.space8).selectableGroup(),
-        horizontalArrangement = Arrangement.spacedBy(DsSpace.space4),
-        verticalAlignment = Alignment.Bottom,
-    ) {
+private fun Categories(state: SpaceDetailUiState.Ready, onShowCategory: (String?) -> Unit, onShowFavorites: () -> Unit) {
+    LazyRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(DsSpace.space8)) {
+        item { Choice(stringResource(R.string.feature_family_all), state.filter.category == null && !state.filter.favoritesOnly) { onShowCategory(null) } }
         item {
-            FolderTab(stringResource(R.string.feature_family_all), state.filter.category == null && !state.filter.favoritesOnly, { onShowCategory(null) })
-        }
-        item {
-            FolderTab(stringResource(R.string.feature_family_favorites), state.filter.favoritesOnly, onShowFavorites) {
-                AppIcon(AppIcons.Star, null, Modifier.padding(end = DsSpace.space6).size(DsSpace.sizeIconSm), MaterialTheme.colorScheme.primary)
-            }
+            Choice(stringResource(R.string.feature_family_favorites), state.filter.favoritesOnly, leading = {
+                AppIcon(AppIcons.Star, null, Modifier.size(DsSpace.sizeIconSm), MaterialTheme.colorScheme.primary)
+            }, onClick = onShowFavorites)
         }
         items(state.space.categories, key = { it }) { category ->
-            FolderTab(categoryLabel(category), state.filter.category == category, { onShowCategory(category) })
+            Choice(categoryLabel(category), state.filter.category == category) { onShowCategory(category) }
         }
     }
 }
 
-/** A chip for one member, with their stamp. The chosen one is in ink, so it is not told by a tint alone. */
+/** A chip to choose with. The chosen one is in ink, so it is not told by a tint alone. */
 @Composable
-private fun MemberChip(label: String, selected: Boolean, stamp: (@Composable () -> Unit)? = null, onClick: () -> Unit) {
+private fun Choice(label: String, selected: Boolean, leading: (@Composable () -> Unit)? = null, onClick: () -> Unit) {
     val colors = MaterialTheme.colorScheme
     FilterChip(
         selected = selected,
         onClick = onClick,
         label = { Text(label, maxLines = 1, overflow = TextOverflow.Ellipsis) },
-        leadingIcon = stamp,
+        leadingIcon = leading,
         colors = FilterChipDefaults.filterChipColors(selectedContainerColor = colors.inverseSurface, selectedLabelColor = colors.inverseOnSurface),
         border = FilterChipDefaults.filterChipBorder(enabled = true, selected = selected, borderColor = colors.outline),
     )
@@ -212,7 +242,7 @@ private fun MemberChip(label: String, selected: Boolean, stamp: (@Composable () 
 
 @Composable
 private fun LockedRow(text: String, onUnlock: () -> Unit) {
-    FolderCard(Modifier.fillMaxWidth(), strapped = true) {
+    SheetCard(Modifier.fillMaxWidth(), strapped = true) {
         Row(Modifier.padding(start = DsSpace.space16, end = DsSpace.space8, top = DsSpace.space4, bottom = DsSpace.space4), verticalAlignment = Alignment.CenterVertically) {
             AppIcon(AppIcons.Lock, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
             Text(text, Modifier.weight(1f).padding(horizontal = DsSpace.space12), style = MaterialTheme.typography.bodyLarge)
@@ -221,17 +251,12 @@ private fun LockedRow(text: String, onUnlock: () -> Unit) {
     }
 }
 
-/** A document as a folder: its category on the tab, a strap over the corner while it is locked. */
+/** A document as a sheet in the dossier: its owner's colour down the edge, a band over the corner while it is locked. */
 @Composable
-private fun DocumentCard(document: Document, ownerName: String?, today: Long, onClick: () -> Unit, modifier: Modifier = Modifier) {
+private fun DocumentSheet(document: Document, ownerName: String?, owner: Color?, today: Long, onClick: () -> Unit, modifier: Modifier = Modifier) {
     val favoriteLabel = stringResource(R.string.feature_family_favorite)
     val lockedLabel = stringResource(R.string.feature_family_locked)
-    FolderCard(
-        modifier.fillMaxWidth(),
-        tab = document.details.category.takeIf { it.isNotEmpty() }?.let { categoryLabel(it) },
-        strapped = document.isLocked,
-        onClick = onClick,
-    ) {
+    SheetCard(modifier.fillMaxWidth(), owner = owner, strapped = document.isLocked, onClick = onClick) {
         ListItem(
             colors = ListItemDefaults.colors(containerColor = Color.Transparent),
             leadingContent = { DocumentThumbnail(document) },
@@ -241,6 +266,7 @@ private fun DocumentCard(document: Document, ownerName: String?, today: Long, on
             supportingContent = {
                 val parts = listOfNotNull(
                     ownerName,
+                    document.details.category.takeIf { it.isNotEmpty() }?.let { categoryLabel(it) },
                     document.details.dateDay?.let { LocalDate.ofEpochDay(it).format(DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM)) },
                     document.daysLeft(today)?.let { expiryLabel(it) },
                     if (document.isUploaded) null else stringResource(R.string.feature_family_uploading),
@@ -261,7 +287,7 @@ private fun DocumentCard(document: Document, ownerName: String?, today: Long, on
     }
 }
 
-/** The documents that run out soon, as a note in the app's tint on top of the folders. */
+/** The documents that run out soon, as a note in the app's tint at the top of the page. */
 @Composable
 private fun ExpiringCard(expiring: List<Document>, today: Long, names: Map<String, String>, onOpenDocument: (String) -> Unit) {
     Card(

@@ -592,3 +592,42 @@ Append-only, ADR-style (spec 7.9): one entry per decision, newest last. A later 
 - set_by: delegated · locked: no · date: 2026-12-08 · supersedes: D-0045 · source_ref: none
 - reason: Panos asked for bigger document previews (batch 2, D4); 480 holds a whole A4 page at a phone's width (328 dp wide is 464 dp tall)
 - previous value: {"value": 320, "unit": "px"}
+
+## D-0051 · overrides.color.bg.pressboard = {"colorSpace": "srgb", "components": [0.4784, 0.2, 0.2784], "hex": "#7a3347"}
+- set_by: chosen · locked: no · date: 2026-12-08 · supersedes: none · source_ref: none
+- reason: Panos picked the dossier drawing over the box for a space (card, 2026-12-08 13:43 UTC); the exact colour was Claude's call in that drawing: the wine pressboard cover, white label window on it
+- quote: "A Dossier (ντοσιέ)"
+- new color token in semantic.color.dark.tokens.json, semantic.color.light.tokens.json
+
+## D-0052 · overrides.dark:color.bg.pressboard = {"colorSpace": "srgb", "components": [0.2902, 0.1647, 0.2078], "hex": "#4a2a35"}
+- set_by: chosen · locked: no · date: 2026-12-08 · supersedes: none · source_ref: none
+- reason: Panos picked the dossier drawing over the box for a space (card, 2026-12-08 13:43 UTC); the exact colour was Claude's call in that drawing: the cover at night, darker so it still sits on the table
+- quote: "A Dossier (ντοσιέ)"
+
+## D-0053 · overrides.color.bg.spine = {"colorSpace": "srgb", "components": [0.3529, 0.1451, 0.2078], "hex": "#5a2535"}
+- set_by: chosen · locked: no · date: 2026-12-08 · supersedes: none · source_ref: none
+- reason: Panos picked the dossier drawing over the box for a space (card, 2026-12-08 13:43 UTC); the exact colour was Claude's call in that drawing: the dossier's spine, with the rivets of the rings
+- quote: "A Dossier (ντοσιέ)"
+- new color token in semantic.color.dark.tokens.json, semantic.color.light.tokens.json
+
+## D-0054 · overrides.dark:color.bg.spine = {"colorSpace": "srgb", "components": [0.1804, 0.102, 0.1333], "hex": "#2e1a22"}
+- set_by: chosen · locked: no · date: 2026-12-08 · supersedes: none · source_ref: none
+- reason: Panos picked the dossier drawing over the box for a space (card, 2026-12-08 13:43 UTC); the exact colour was Claude's call in that drawing: the spine at night
+- quote: "A Dossier (ντοσιέ)"
+
+## D-0055 · overrides.color.border.elastic = {"colorSpace": "srgb", "components": [0.0902, 0.102, 0.1294], "hex": "#171a21"}
+- set_by: chosen · locked: no · date: 2026-12-08 · supersedes: none · source_ref: none
+- reason: Panos picked the dossier drawing over the box for a space (card, 2026-12-08 13:43 UTC); the exact colour was Claude's call in that drawing: the black elastic bands over a closed dossier's corners, the ink
+- quote: "A Dossier (ντοσιέ)"
+- new color token in semantic.color.dark.tokens.json, semantic.color.light.tokens.json
+
+## D-0056 · overrides.dark:color.border.elastic = {"colorSpace": "srgb", "components": [0.0431, 0.0471, 0.0627], "hex": "#0b0c10"}
+- set_by: chosen · locked: no · date: 2026-12-08 · supersedes: none · source_ref: none
+- reason: Panos picked the dossier drawing over the box for a space (card, 2026-12-08 13:43 UTC); the exact colour was Claude's call in that drawing: the bands at night, darker than the table
+- quote: "A Dossier (ντοσιέ)"
+
+## D-0057 · removed.R-05 = "a space drawn as a kraft archive box: the closed box with seam, strap and label on the spaces list, and the open box with its lid and manila folder tabs (Modifier.kraft, BoxLid, FolderTab, FolderCard, kraftColors)"
+- set_by: chosen · locked: yes · date: 2026-12-08 · supersedes: none · source_ref: none
+- reason: i dont like the look of a space. I want it more like a dosie or a box; then picked "A Dossier (ντοσιέ)"
+- instead: a pressboard dossier per family: wine cover, spine, white label window, elastic bands; open, the search on the cover, a divider per person in their colour, a ringed page, and documents as sheets with their owner's colour down the edge
+- review pattern: kraftColors|BoxLid|FolderTab|FolderCard|Modifier\.kraft|\.kraft\(

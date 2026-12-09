@@ -32,6 +32,8 @@
   --ds-color-bg-info-subtle: #dbeefd;
   --ds-color-bg-inverse: #242425;
   --ds-color-bg-kraft: #c8a77a;
+  --ds-color-bg-pressboard: #7a3347;
+  --ds-color-bg-spine: #5a2535;
   --ds-color-bg-success-bold: #00883d;
   --ds-color-bg-success-bold-hover: #007b36;
   --ds-color-bg-success-bold-pressed: #007132;
@@ -43,6 +45,7 @@
   --ds-color-border-accent: #b47483;
   --ds-color-border-danger: #c46e64;
   --ds-color-border-default: #c9c9cb;
+  --ds-color-border-elastic: #171a21;
   --ds-color-border-focus: #a8556b;
   --ds-color-border-info: #298dc8;
   --ds-color-border-input: #868688;

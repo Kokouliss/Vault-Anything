@@ -41,6 +41,8 @@
   --color-neutral-subtle: var(--ds-color-bg-neutral-subtle);
   --color-neutral-subtle-hover: var(--ds-color-bg-neutral-subtle-hover);
   --color-neutral-subtle-pressed: var(--ds-color-bg-neutral-subtle-pressed);
+  --color-pressboard: var(--ds-color-bg-pressboard);
+  --color-spine: var(--ds-color-bg-spine);
   --color-success-bold: var(--ds-color-bg-success-bold);
   --color-success-bold-hover: var(--ds-color-bg-success-bold-hover);
   --color-success-bold-pressed: var(--ds-color-bg-success-bold-pressed);
@@ -52,6 +54,7 @@
   --color-line-accent: var(--ds-color-border-accent);
   --color-line-danger: var(--ds-color-border-danger);
   --color-line-default: var(--ds-color-border-default);
+  --color-line-elastic: var(--ds-color-border-elastic);
   --color-line-focus: var(--ds-color-border-focus);
   --color-line-info: var(--ds-color-border-info);
   --color-line-input: var(--ds-color-border-input);

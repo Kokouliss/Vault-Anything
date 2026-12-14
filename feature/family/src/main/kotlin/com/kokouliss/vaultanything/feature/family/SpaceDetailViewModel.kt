@@ -83,6 +83,9 @@ internal sealed interface SpaceDetailUiState {
         /** The members whose documents this member may look at: the family for an adult, themselves for a child. */
         val visibleMembers get() = space.visibleMembers(currentUserId)
 
+        /** The chips at the top: the categories that are on and hold at least one document this member sees. */
+        val chipCategories: List<String> get() = space.shownCategories.filter { category -> allDocuments.any { it.details.category == category } }
+
         /** The documents the filter leaves, favorites first. A switched-off category is only searched. */
         val documents: List<Document>
             get() = allDocuments.filter { document ->
@@ -160,17 +163,18 @@ internal class SpaceDetailViewModel @AssistedInject constructor(
             SpaceDetailUiState.Gone
         } else {
             val invited = space.invitedEmails.filter { it != cancelled?.removal }
-            // A member who left takes their filter with them, and so does a category taken off the list.
-            val kept = filter.copy(
-                memberId = filter.memberId?.takeIf { space.member(it) != null },
-                category = filter.category?.takeIf { it in space.shownCategories },
-            )
             // A locked document shows once its owner's PIN was given on this phone. One's own show without a PIN to ask for.
             val shown = content.documents.filter { !it.isLocked || it.ownerId in content.unlocked || (it.ownerId == user.id && !content.hasPin) }
+            val all = (shown + content.lockedOfOthers).distinctBy { it.id }
+            // A member who left takes their filter with them, and so does a category taken off the list, switched off or emptied.
+            val kept = filter.copy(
+                memberId = filter.memberId?.takeIf { space.member(it) != null },
+                category = filter.category?.takeIf { category -> category in space.shownCategories && all.any { it.details.category == category } },
+            )
             SpaceDetailUiState.Ready(
                 space = space.copy(invitedEmails = invited),
                 currentUserId = user.id,
-                allDocuments = (shown + content.lockedOfOthers).distinctBy { it.id },
+                allDocuments = all,
                 filter = kept,
                 ownDocuments = content.documents.filter { it.ownerId == user.id },
                 unlockedOwners = content.unlocked,

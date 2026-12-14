@@ -206,4 +206,11 @@
     </plurals>
     <string name="feature_family_restore_no_list">This zip has no list of documents. Only a zip saved from now on can be restored.</string>
     <string name="feature_family_restore_failed">Could not read the zip file.</string>
+    <string name="feature_family_refresh">Refresh the thumbnails</string>
+    <string name="feature_family_refreshing">Refreshing %1$d of %2$d</string>
+    <string name="feature_family_refresh_done">Thumbnails refreshed.</string>
+    <plurals name="feature_family_refresh_missed">
+        <item quantity="one">%d could not be read.</item>
+        <item quantity="other">%d could not be read.</item>
+    </plurals>
 </resources>

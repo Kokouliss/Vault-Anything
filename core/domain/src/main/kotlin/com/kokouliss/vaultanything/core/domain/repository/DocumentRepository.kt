@@ -104,4 +104,11 @@ interface DocumentRepository {
 
     /** Removes every file fetched, kept or made on this phone. The documents stay in the cloud and come back when opened. */
     suspend fun forgetFiles()
+
+    /**
+     * Reads the file of [document] on this phone again and writes its thumbnail and page count anew,
+     * for when they look wrong. Needs a connection. False when the file could not be had or the
+     * record not written.
+     */
+    suspend fun refreshThumbnail(document: Document): Boolean
 }

@@ -366,6 +366,25 @@ internal class FirestoreDocumentRepository @Inject constructor(
         }
     }
 
+    override suspend fun refreshThumbnail(document: Document): Boolean {
+        val uri = Uri.fromFile(File(fetchFile(document) ?: return false))
+        val thumbnail = withContext(ioDispatcher) { thumbnails.of(uri, document.mimeType) }
+        val pages = withContext(ioDispatcher) { thumbnails.pageCount(uri, document.mimeType) }
+        return try {
+            documents(document.spaceId).document(document.id).update(
+                mapOf(
+                    Fields.THUMBNAIL to (thumbnail?.let { Blob.fromBytes(it) } ?: FieldValue.delete()),
+                    Fields.PAGE_COUNT to (pages ?: FieldValue.delete()),
+                    Fields.UPDATED_AT to FieldValue.serverTimestamp(),
+                ),
+            ).await()
+            true
+        } catch (e: FirebaseFirestoreException) {
+            AppLog.add("Could not write a thumbnail anew: ${e.code}")
+            false
+        }
+    }
+
     override suspend fun setKept(document: Document, kept: Boolean): Boolean {
         val file = keptFile(document)
         if (!kept) {

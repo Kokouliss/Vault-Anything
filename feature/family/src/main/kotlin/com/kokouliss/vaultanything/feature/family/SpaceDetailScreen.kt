@@ -139,6 +139,8 @@ internal fun SpaceDetailRoute(
     var sharing by remember { mutableStateOf(false) }
     // The restore under way: documents added so far, and the total.
     var restored by remember { mutableStateOf<Pair<Int, Int>?>(null) }
+    // The thumbnail refresh under way: documents done so far, and the total.
+    var refreshed by remember { mutableStateOf<Pair<Int, Int>?>(null) }
     var job by remember { mutableStateOf<Job?>(null) }
     val exportTo = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/zip")) { uri ->
         if (uri == null) return@rememberLauncherForActivityResult
@@ -275,6 +277,21 @@ internal fun SpaceDetailRoute(
         onOpenActivity = onOpenActivity,
         onExport = { ready?.let { exportTo.launch("${it.space.name}.zip") } },
         onRestore = { restoreFrom.launch(arrayOf("application/zip")) },
+        onRefreshThumbnails = {
+            refreshed = 0 to 0
+            job = scope.launch {
+                val failed = try {
+                    viewModel.refreshThumbnails { done, total -> refreshed = done to total }
+                } finally {
+                    refreshed = null
+                }
+                val message = listOfNotNull(
+                    resources.getString(R.string.feature_family_refresh_done),
+                    failed?.takeIf { it > 0 }?.let { resources.getQuantityString(R.plurals.feature_family_refresh_missed, it, it) },
+                ).joinToString(" ")
+                Toast.makeText(context, message, Toast.LENGTH_LONG).show()
+            }
+        },
     )
 
     exported?.let { done ->
@@ -283,6 +300,9 @@ internal fun SpaceDetailRoute(
     }
     restored?.let { (done, total) ->
         WorkingDialog(stringResource(R.string.feature_family_restore), stringResource(R.string.feature_family_restoring, done, total), done, total) { job?.cancel() }
+    }
+    refreshed?.let { (done, total) ->
+        WorkingDialog(stringResource(R.string.feature_family_refresh), stringResource(R.string.feature_family_refreshing, done, total), done, total) { job?.cancel() }
     }
 
     pinFor?.let { ownerId ->
@@ -368,6 +388,8 @@ internal fun SpaceDetailScreen(
     onExport: () -> Unit,
     /** Asks for a zip from [onExport] and adds its documents to this space as the member's own. */
     onRestore: () -> Unit,
+    /** Writes the thumbnails of the file documents the member may manage anew, from their files. */
+    onRefreshThumbnails: () -> Unit = {},
     /** How the sheets read and lie; null reads what this phone chose. */
     initialSheets: SheetSettings? = null,
 ) {
@@ -428,7 +450,7 @@ internal fun SpaceDetailScreen(
                         IconButton(onClick = { showMembers = true }) {
                             AppIcon(AppIcons.Group, stringResource(R.string.feature_family_members))
                         }
-                        SpaceMenu(ready, onSelect = { dialog = it }, onSetAllLocked = onSetAllLocked, onOpenActivity = onOpenActivity, onOpenCategories = onOpenCategories)
+                        SpaceMenu(ready, onSelect = { dialog = it }, onSetAllLocked = onSetAllLocked, onOpenActivity = onOpenActivity, onOpenCategories = onOpenCategories, onRefreshThumbnails = onRefreshThumbnails)
                     }
                 },
                 )
@@ -639,6 +661,7 @@ private fun SpaceMenu(
     onSetAllLocked: (Boolean) -> Unit,
     onOpenActivity: () -> Unit,
     onOpenCategories: () -> Unit,
+    onRefreshThumbnails: () -> Unit,
 ) {
     var expanded by remember { mutableStateOf(false) }
     val select = { target: SpaceDialog ->
@@ -686,6 +709,17 @@ private fun SpaceMenu(
                 leadingIcon = { AppIcon(AppIcons.Upload, null) },
                 onClick = { select(SpaceDialog.Restore) },
             )
+            // For a thumbnail or page count that looks wrong: read again from the files.
+            if (state.allDocuments.any { it.kind.hasFile && it.isUploaded && state.canDelete(it.id) }) {
+                DropdownMenuItem(
+                    text = { Text(stringResource(R.string.feature_family_refresh)) },
+                    leadingIcon = { AppIcon(AppIcons.Refresh, null) },
+                    onClick = {
+                        expanded = false
+                        onRefreshThumbnails()
+                    },
+                )
+            }
             // Locking takes a PIN. Unlocking everything takes the locked ones being open already, or no PIN left to ask for.
             if (state.hasPin && state.ownDocuments.any { !it.isLocked }) {
                 DropdownMenuItem(

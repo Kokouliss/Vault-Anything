@@ -360,4 +360,5 @@ private class FakeDocumentRepository(all: List<Document>) : DocumentRepository {
     override suspend fun isKept(document: Document) = false
     override suspend fun setKept(document: Document, kept: Boolean) = true
     override suspend fun forgetFiles() = Unit
+    override suspend fun refreshThumbnail(document: Document) = true
 }

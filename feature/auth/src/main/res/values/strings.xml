@@ -144,6 +144,10 @@
     <!-- The page holds English first and Greek under the #el anchor, so the Greek file links there. -->
     <string name="feature_auth_privacy_url">https://anykind-apps.com/vault-anything-privacy/</string>
     <string name="feature_auth_no_app">No app on this phone can open that.</string>
+    <string name="feature_auth_log">Log</string>
+    <string name="feature_auth_log_hint">What the app did lately, for when something needs looking into.</string>
+    <string name="feature_auth_log_empty">Nothing yet.</string>
+    <string name="feature_auth_copy">Copy</string>
     <string name="feature_auth_whats_new">What\'s new</string>
     <string-array name="feature_auth_whats_new_items">
         <item>Several pages in one document, and a crop for pictures</item>

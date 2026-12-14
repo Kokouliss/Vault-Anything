@@ -1,6 +1,7 @@
 package com.kokouliss.vaultanything.feature.auth
 
 import android.content.ActivityNotFoundException
+import android.content.ClipData
 import android.content.Intent
 import android.net.Uri
 import android.widget.Toast
@@ -38,6 +39,8 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.ClipEntry
+import androidx.compose.ui.platform.LocalClipboard
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringArrayResource
@@ -56,8 +59,10 @@ import androidx.compose.ui.unit.dp
 import androidx.core.os.LocaleListCompat
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.kokouliss.vaultanything.core.domain.model.AppLog
 import com.kokouliss.vaultanything.core.domain.model.EMERGENCY_WAIT_DAYS
 import com.kokouliss.vaultanything.core.domain.model.Emergency
+import com.kokouliss.vaultanything.core.domain.model.LogLine
 import com.kokouliss.vaultanything.core.domain.model.Member
 import com.kokouliss.vaultanything.core.domain.model.Trust
 import com.kokouliss.vaultanything.core.domain.model.User
@@ -163,6 +168,7 @@ internal fun ProfileRoute(
     var grace by remember { mutableStateOf(lockGrace(context)) }
     val canLock = remember { canUseDeviceLock(context) }
     val version = remember { context.packageManager.getPackageInfo(context.packageName, 0).versionName.orEmpty() }
+    val log by AppLog.lines.collectAsStateWithLifecycle()
     ProfileScreen(
         user = user,
         // Not observed: choosing a language restarts the activity, which reads this again.
@@ -214,6 +220,7 @@ internal fun ProfileRoute(
         color = color,
         onColorChange = viewModel::setColor,
         version = version,
+        log = log,
         onSignOut = viewModel::signOut,
         onForgetFiles = {
             scope.launch {
@@ -283,6 +290,8 @@ internal fun ProfileScreen(
     onForgetFiles: () -> Unit = {},
     /** The app's version name, for the About dialog. */
     version: String = "",
+    /** What the app did lately, for the Log dialog. */
+    log: List<LogLine> = emptyList(),
     deleteState: DeleteState,
     onDeleteAccount: () -> Unit,
     onDeleteWithPassword: (String) -> Unit,
@@ -308,6 +317,7 @@ internal fun ProfileScreen(
     var confirmSignOut by rememberSaveable { mutableStateOf(false) }
     var confirmForget by rememberSaveable { mutableStateOf(false) }
     var showAbout by rememberSaveable { mutableStateOf(false) }
+    var showLog by rememberSaveable { mutableStateOf(false) }
     var confirmDelete by rememberSaveable { mutableStateOf(false) }
     var askPassword by rememberSaveable { mutableStateOf(false) }
     var pickingColor by rememberSaveable { mutableStateOf(false) }
@@ -448,6 +458,12 @@ internal fun ProfileScreen(
                 supportingContent = { Text(stringResource(R.string.feature_auth_version, version)) },
                 modifier = Modifier.clickable(role = Role.Button, onClick = { showAbout = true }),
             )
+            ListItem(
+                leadingContent = { AppIcon(AppIcons.Article, null) },
+                headlineContent = { Text(stringResource(R.string.feature_auth_log)) },
+                supportingContent = { Text(stringResource(R.string.feature_auth_log_hint)) },
+                modifier = Modifier.clickable(role = Role.Button, onClick = { showLog = true }),
+            )
             // The phone's copies go; the family's cloud keeps everything.
             ListItem(
                 leadingContent = { AppIcon(AppIcons.CloudOff, null) },
@@ -504,6 +520,7 @@ internal fun ProfileScreen(
     }
 
     if (showAbout) AboutDialog(version) { showAbout = false }
+    if (showLog) LogDialog(log) { showLog = false }
 
     if (confirmDelete) {
         ConfirmDialog(
@@ -903,6 +920,33 @@ private fun AboutDialog(version: String, onDismiss: () -> Unit) {
             }
         },
         confirmButton = { TextButton(onClick = onDismiss) { Text(stringResource(CoreR.string.core_ui_close)) } },
+    )
+}
+
+/** The app's latest lines, oldest first, with a Copy for whoever helps. */
+@Composable
+private fun LogDialog(log: List<LogLine>, onDismiss: () -> Unit) {
+    val clipboard = LocalClipboard.current
+    val scope = rememberCoroutineScope()
+    val zone = remember { ZoneId.systemDefault() }
+    val time = remember { DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT) }
+    val lines = log.map { "${Instant.ofEpochMilli(it.atMillis).atZone(zone).format(time)}  ${it.text}" }
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.feature_auth_log)) },
+        text = {
+            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(DsSpace.space4)) {
+                if (lines.isEmpty()) Text(stringResource(R.string.feature_auth_log_empty))
+                lines.forEach { Text(it, style = MaterialTheme.typography.bodySmall) }
+            }
+        },
+        confirmButton = { TextButton(onClick = onDismiss) { Text(stringResource(CoreR.string.core_ui_close)) } },
+        dismissButton = {
+            TextButton(
+                enabled = lines.isNotEmpty(),
+                onClick = { scope.launch { clipboard.setClipEntry(ClipEntry(ClipData.newPlainText("log", lines.joinToString("\n")))) } },
+            ) { Text(stringResource(R.string.feature_auth_copy)) }
+        },
     )
 }
 

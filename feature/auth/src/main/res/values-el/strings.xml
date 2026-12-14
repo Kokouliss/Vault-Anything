@@ -138,6 +138,10 @@
     <string name="feature_auth_privacy">Πολιτική απορρήτου</string>
     <string name="feature_auth_privacy_url">https://anykind-apps.com/vault-anything-privacy/#el</string>
     <string name="feature_auth_no_app">Καμία εφαρμογή σε αυτό το τηλέφωνο δεν μπορεί να το ανοίξει.</string>
+    <string name="feature_auth_log">Αρχείο καταγραφής</string>
+    <string name="feature_auth_log_hint">Τι έκανε η εφαρμογή τελευταία, για όταν κάτι χρειάζεται έλεγχο.</string>
+    <string name="feature_auth_log_empty">Τίποτα ακόμη.</string>
+    <string name="feature_auth_copy">Αντιγραφή</string>
     <string name="feature_auth_whats_new">Τι νέο υπάρχει</string>
     <string-array name="feature_auth_whats_new_items">
         <item>Πολλές σελίδες σε ένα έγγραφο, και περικοπή για τις φωτογραφίες</item>

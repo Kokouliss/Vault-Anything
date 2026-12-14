@@ -12,6 +12,9 @@ import com.google.firebase.auth.GoogleAuthProvider
 import com.google.firebase.auth.userProfileChangeRequest
 import com.google.firebase.firestore.FieldValue
 import com.google.firebase.firestore.FirebaseFirestore
+import com.google.firebase.firestore.FirebaseFirestoreException
+import com.google.firebase.firestore.SetOptions
+import com.google.firebase.firestore.snapshots
 import com.google.firebase.messaging.FirebaseMessaging
 import com.kokouliss.vaultanything.core.domain.model.User
 import com.kokouliss.vaultanything.core.domain.repository.AuthRepository
@@ -20,6 +23,9 @@ import javax.inject.Inject
 import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.tasks.await
 import kotlinx.coroutines.withTimeoutOrNull
@@ -78,6 +84,24 @@ internal class FirebaseAuthRepository @Inject constructor(
     } catch (e: FirebaseException) {
         Log.w("VaultAnythingAuth", "Could not change the name", e)
         false
+    }
+
+    override val ownColor: Flow<String?> = auth.userFlow().flatMapLatest { user ->
+        if (user == null) {
+            flowOf(null)
+        } else {
+            db.collection(Collections.USERS).document(user.uid).snapshots().map { it.getString(Fields.COLOR) }
+                .catch { e -> if (e is FirebaseFirestoreException) emit(null) else throw e }
+        }
+    }
+
+    // Offline-first, like the documents: the phone shows the colour at once and syncs when it can.
+    override fun setOwnColor(color: String?) {
+        val uid = auth.requireUser().uid
+        db.collection(Collections.USERS).document(uid)
+            .set(mapOf(Fields.COLOR to (color ?: FieldValue.delete())), SetOptions.merge())
+            .logFailure("save the colour")
+        spaces.recolorMe(color)
     }
 
     override fun keepName() {

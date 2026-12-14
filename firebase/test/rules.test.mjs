@@ -162,7 +162,7 @@ const guest = () => as('guest', 'guest@example.com');
 function joinWithCode(db, uid, code, role = 'child') {
   return updateDoc(doc(db, SPACE), {
     memberIds: arrayUnion(uid),
-    [`members.${uid}`]: { name: 'New', role, inviteCode: code },
+    [`members.${uid}`]: { name: 'New', role, inviteCode: code, color: '#1f6f82' },
   });
 }
 
@@ -299,12 +299,27 @@ test('a member can leave, the owner cannot, and nobody can remove someone else',
   await assertSucceeds(leave(kid(), 'kid'));
 });
 
-test('a member changes their own name only, and only the name', async () => {
+test('a member changes their own name and colour only, and nothing else', async () => {
   const rename = (db, uid, name) => updateDoc(doc(db, SPACE), { [`members.${uid}.name`]: name });
   await assertSucceeds(rename(kid(), 'kid', 'Nikos'));
   await assertFails(rename(kid(), 'owner', 'Nikos'));
   await assertFails(rename(kid(), 'kid', ''));
   await assertFails(updateDoc(doc(kid(), SPACE), { 'members.kid.role': 'adult' }));
+  // The colour the app writes: "#" and six lower-case hex digits, or taken away again.
+  const recolor = (db, uid, color) => updateDoc(doc(db, SPACE), { [`members.${uid}.color`]: color });
+  await assertSucceeds(recolor(kid(), 'kid', '#5e7a33'));
+  await assertSucceeds(recolor(kid(), 'kid', deleteField()));
+  await assertFails(recolor(kid(), 'owner', '#5e7a33'));
+  await assertFails(recolor(kid(), 'kid', '#5E7A33'));
+  await assertFails(recolor(kid(), 'kid', 'green'));
+});
+
+test('a person keeps their own colour on their account, written one way only', async () => {
+  const pick = (db, uid, color) => setDoc(doc(db, `users/${uid}`), { color }, { merge: true });
+  await assertSucceeds(pick(kid(), 'kid', '#5e7a33'));
+  await assertSucceeds(pick(kid(), 'kid', deleteField()));
+  await assertFails(pick(kid(), 'kid', 'green'));
+  await assertFails(pick(kid(), 'owner', '#5e7a33'));
 });
 
 test('an adult makes another member an adult or a child; children, the owner and oneself are off limits', async () => {

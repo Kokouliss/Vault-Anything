@@ -6,6 +6,7 @@ import com.kokouliss.vaultanything.core.domain.model.User
 import com.kokouliss.vaultanything.core.domain.repository.AuthRepository
 import com.kokouliss.vaultanything.core.domain.repository.EmailAuthResult
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
@@ -65,6 +66,9 @@ private class FakeAuthRepository : AuthRepository {
         if (saves) asksForName.value = false
         return saves
     }
+    override val ownColor: Flow<String?> = flowOf(null)
+    override fun setOwnColor(color: String?) = Unit
+
     override fun keepName() {
         asksForName.value = false
     }

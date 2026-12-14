@@ -51,7 +51,15 @@ data class Member(
     val role: Role = Role.CHILD,
     /** Days since 1 January 1970, set by an adult. A child becomes an adult on their [ADULT_AGE]th birthday. */
     val birthDay: Long? = null,
+    /**
+     * The colour this person picked for themselves, as `#rrggbb` in lower case ([HEX_COLOR]), or null
+     * for the app's own. Their phone takes it as its accent; the family sees it on their documents.
+     */
+    val color: String? = null,
 )
+
+/** The one way a colour is written: `#` and six lower-case hex digits. firebase/firestore.rules checks the same. */
+val HEX_COLOR = Regex("#[0-9a-f]{6}")
 
 /** Outcome of trying to join a space with an invite code. */
 enum class JoinResult { Joined, AlreadyMember, InvalidCode, Unavailable }

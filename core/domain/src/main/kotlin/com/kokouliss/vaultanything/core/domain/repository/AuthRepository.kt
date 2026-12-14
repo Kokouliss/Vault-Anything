@@ -69,6 +69,15 @@ interface AuthRepository {
 
     /** The person keeps the name they have; [asksForName] stops asking. */
     fun keepName()
+
+    /** The colour the signed-in person picked, as `#rrggbb`, or null for the app's own. Null while signed out. */
+    val ownColor: Flow<String?>
+
+    /**
+     * Gives the signed-in person [color] (`#rrggbb`, or null for the app's own) on their phone and
+     * next to their documents in every space they are in. Applied on the phone at once; synced later.
+     */
+    fun setOwnColor(color: String?)
 }
 
 enum class EmailAuthResult { Success, WrongCredentials, InvalidEmail, EmailInUse, WeakPassword, TooManyTries, NotEnabled, Failed }

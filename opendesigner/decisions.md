@@ -641,3 +641,8 @@ Append-only, ADR-style (spec 7.9): one entry per decision, newest last. A later 
 - set_by: delegated · locked: no · date: 2026-12-08 · supersedes: D-0054 · source_ref: none
 - reason: Dark-mode pass (D5): the spine stays a step darker than the lighter night cover
 - previous value: {"colorSpace": "srgb", "components": [0.1804, 0.102, 0.1333], "hex": "#2e1a22"}
+
+## D-0060 · answers.Q-theme-03 = "brand-themes"
+- set_by: chosen · locked: no · date: 2026-12-14 · supersedes: none · source_ref: none
+- reason: Panos (2026-12-14 00:31 UTC, card): each family member picks a colour of their own on a wheel in Settings; their phone takes it as its accent and the family sees it on their documents. The look is one system: only the accent roles (button, its writing, note, its writing) change per person, shaded from the pick so each pair keeps 4.5:1; the dossier, the paper and everything else stay.
+- quote: "Any colour, a wheel"

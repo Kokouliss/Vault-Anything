@@ -10,6 +10,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.core.content.IntentCompat
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.kokouliss.vaultanything.core.data.isBackendConfigured
 import com.kokouliss.vaultanything.core.domain.model.InviteCode
 import com.kokouliss.vaultanything.core.ui.theme.VaultAnythingTheme
@@ -62,12 +64,15 @@ class MainActivity : AppCompatActivity() {
         // Checked before any screen asks Hilt for Firebase, which would crash without a configuration.
         val isConfigured = isBackendConfigured(this)
         setContent {
-            VaultAnythingTheme {
-                if (isConfigured) {
-                    VaultAnythingApp(launch = launch, onLaunchHandled = { launch = Launch() }, opened = savedInstanceState == null)
-                } else {
-                    SetupNeededScreen()
+            if (isConfigured) {
+                // The accent follows the signed-in person's own colour; the app's mauve until one is known.
+                val viewModel: AppViewModel = hiltViewModel()
+                val color by viewModel.color.collectAsStateWithLifecycle()
+                VaultAnythingTheme(color = color) {
+                    VaultAnythingApp(launch = launch, onLaunchHandled = { launch = Launch() }, opened = savedInstanceState == null, viewModel = viewModel)
                 }
+            } else {
+                VaultAnythingTheme { SetupNeededScreen() }
             }
         }
     }

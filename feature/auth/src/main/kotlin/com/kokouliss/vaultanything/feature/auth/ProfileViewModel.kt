@@ -36,6 +36,11 @@ internal class ProfileViewModel @Inject constructor(
 
     val hasPin: StateFlow<Boolean> = lockRepository.hasPin.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), false)
 
+    /** The colour the person picked for themselves (`#rrggbb`), or null for the app's own. */
+    val color: StateFlow<String?> = authRepository.ownColor.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+
+    fun setColor(color: String?) = authRepository.setOwnColor(color)
+
     val emergency: StateFlow<Emergency?> = emergencyRepository.own.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
     /** Everyone in the person's spaces by id, for the names in the emergency section. */

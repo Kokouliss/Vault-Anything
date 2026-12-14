@@ -65,8 +65,41 @@ class ColorContrastTest {
         }
         // The binder's rings stand out from the page they go through.
         for (colors in listOf(LightColors, DarkColors)) assertTrue(contrast(colors.outline, colors.surfaceContainerLow) >= 3f)
-        LightBubbles.forEach { (fill, _) -> assertTrue(contrast(fill, LightColors.background) >= 3f, "$fill") }
-        DarkBubbles.forEach { (fill, _) -> assertTrue(contrast(fill, DarkColors.background) >= 3f, "$fill") }
+    }
+
+    // What a person may pick on the wheel (every hue at full strength, and paler), plus the corners the
+    // wheel cannot reach but a stored value could: black, white and greys.
+    private val picks = (0 until 360 step 15).flatMap { hue -> listOf(1f, 0.6f, 0.2f).map { Color.hsv(hue.toFloat(), it, 1f) } } +
+        listOf(Color.Black, Color.White, Color(0xFF808080), Color(0xFF202020), Color(0xFFE0E0E0), Color(0xFFA8556B))
+
+    @Test
+    fun anyPickedColourReadsAsTheAccentByDayAndAtNight() {
+        for ((colors, night) in listOf(LightColors to false, DarkColors to true)) {
+            for (pick in picks) {
+                val accent = accentFor(pick.toHex(), night)
+                val where = "${pick.toHex()} ${if (night) "at night" else "by day"}"
+                // The same pairs the fixed palette keeps, above: writing on a button and on a note, the
+                // accent as a link or an icon on every paper it sits on.
+                assertTrue(contrast(accent.onPrimary, accent.primary) >= 4.5f, "$where: writing on the button is ${contrast(accent.onPrimary, accent.primary)}")
+                assertTrue(contrast(accent.onContainer, accent.container) >= 4.5f, "$where: writing on a note is ${contrast(accent.onContainer, accent.container)}")
+                for (paper in listOf(colors.surface, colors.surfaceContainerLow, colors.surfaceBright, colors.surfaceContainerLowest)) {
+                    assertTrue(contrast(accent.primary, paper) >= 4.5f, "$where: the accent on $paper is ${contrast(accent.primary, paper)}")
+                }
+                assertTrue(contrast(accent.primary, colors.surfaceVariant) >= 3f, "$where: the accent on a folder is ${contrast(accent.primary, colors.surfaceVariant)}")
+                val board = if (night) NightPressboard else DayPressboard
+                assertTrue(contrast(board.cover, accent.container) >= 1.3f, "$where: a note against the cover is ${contrast(board.cover, accent.container)}")
+            }
+        }
+    }
+
+    @Test
+    fun noColourIsTheAppsOwnAccent() {
+        for ((colors, night) in listOf(LightColors to false, DarkColors to true)) {
+            val accent = accentFor(null, night)
+            assertTrue(accent == Accent(colors.primary, colors.onPrimary, colors.primaryContainer, colors.onPrimaryContainer), "$accent")
+        }
+        // A broken value, say from an older build, falls back the same way.
+        assertTrue(accentFor("green", false) == accentFor(null, false))
     }
 
     @Test
@@ -80,10 +113,4 @@ class ColorContrastTest {
         }
     }
 
-    @Test
-    fun bubbleTextKeepsAtLeast4_5to1() {
-        (LightBubbles + DarkBubbles).forEach { (fill, text) ->
-            assertTrue(contrast(text, fill) >= 4.5f, "$text on $fill is ${contrast(text, fill)}")
-        }
-    }
 }

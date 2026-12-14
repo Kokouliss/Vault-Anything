@@ -121,6 +121,34 @@ class SpaceDetailViewModelTest {
     }
 
     @Test
+    fun `a category's documents group by one of its fields, numbers in order, those without it last`() = runTest {
+        documents.documents.value = listOf(
+            Document("b1", "s1", "u1", "Electricity", DocumentKind.FILE, DocumentDetails("finance", fields = mapOf("amount" to "120"))),
+            Document("b2", "s1", "u1", "Water", DocumentKind.FILE, DocumentDetails("finance", fields = mapOf("amount" to "95"))),
+            Document("b3", "s1", "u1", "Internet", DocumentKind.FILE, DocumentDetails("finance")),
+        )
+        val viewModel = viewModel(User("u1", "Panos", null))
+        viewModel.uiState.test {
+            viewModel.showCategory("finance")
+            val plain = expectMostRecentItem() as SpaceDetailUiState.Ready
+            assertThat(plain.groupFields).containsExactly("amount", "number", "payee").inOrder()
+            assertThat(plain.groups).isNull()
+
+            viewModel.groupBy("amount")
+            val grouped = expectMostRecentItem() as SpaceDetailUiState.Ready
+            assertThat(grouped.groups!!.map { it.value }).containsExactly("95", "120", null).inOrder()
+            assertThat(grouped.groups!!.last().documents.map { it.id }).containsExactly("b3")
+
+            viewModel.setGroupDescending(true)
+            assertThat((expectMostRecentItem() as SpaceDetailUiState.Ready).groups!!.map { it.value }).containsExactly("120", "95", null).inOrder()
+
+            // Another category asks for other fields: the grouping goes.
+            viewModel.showCategory("identity")
+            assertThat((expectMostRecentItem() as SpaceDetailUiState.Ready).filter.groupBy).isNull()
+        }
+    }
+
+    @Test
     fun `only the categories in use are offered as chips, and an emptied one takes its filter with it`() = runTest {
         val viewModel = viewModel(User("u1", "Panos", null))
         viewModel.uiState.test {

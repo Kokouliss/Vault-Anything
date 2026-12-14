@@ -113,6 +113,11 @@
     <string name="feature_family_categories_hint">Every document in this space picks its category from this list. Taking a category off the list leaves the documents that have it as they are. A category switched off keeps its documents out of the way; search still finds them.</string>
     <string name="feature_family_show_category">Show %1$s</string>
     <string name="feature_family_tasks_done">%1$d/%2$d done</string>
+    <string name="feature_family_group_by">Group by</string>
+    <string name="feature_family_group_by_field">By %1$s</string>
+    <string name="feature_family_group_none">No grouping</string>
+    <string name="feature_family_descending">Descending</string>
+    <string name="feature_family_group_without">Without %1$s</string>
     <string name="feature_family_reorder_category">Reorder %1$s</string>
     <string name="feature_family_move_category_up">Move up</string>
     <string name="feature_family_move_category_down">Move down</string>

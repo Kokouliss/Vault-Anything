@@ -44,7 +44,23 @@ internal data class DocumentFilter(
     val favoritesOnly: Boolean = false,
     /** Words to look for in titles, tags, notes and the text read off scans. */
     val query: String = "",
+    /** A field of [category] to group the list by, and which way round the groups go. */
+    val groupBy: String? = null,
+    val groupDescending: Boolean = false,
 )
+
+/** The documents whose field grouped by says [value], or those without it when null. */
+internal data class DocumentGroup(val value: String?, val documents: List<Document>)
+
+/** Values sorted as numbers when they both are, else as words, case aside: 95 before 120, "March" before "May". */
+private val VALUE_ORDER = Comparator<String> { a, b ->
+    val x = a.toDoubleOrNull()
+    val y = b.toDoubleOrNull()
+    if (x != null && y != null) x.compareTo(y) else a.compareTo(b, ignoreCase = true)
+}
+
+/** Under categories that are all switched off: out of the list until searched for. */
+private fun Document.isPutAway(hidden: List<String>): Boolean = details.allCategories.let { it.isNotEmpty() && it.all { category -> category in hidden } }
 
 internal sealed interface SpaceDetailUiState {
     data object Loading : SpaceDetailUiState
@@ -96,6 +112,18 @@ internal sealed interface SpaceDetailUiState {
                     document.matches(filter.query)
             }.sortedForDisplay()
 
+        /** The fields the chosen category asks for, to group its documents by. None without a category. */
+        val groupFields: List<String> get() = filter.category?.let { space.fieldsOf(it) }.orEmpty()
+
+        /** The documents by what the field grouped by says, in order of that, those without it last. Null when not grouped. */
+        val groups: List<DocumentGroup>?
+            get() = filter.groupBy?.let { field ->
+                val (with, without) = documents.partition { it.details.fields[field].orEmpty().isNotBlank() }
+                val sorted = with.groupBy { it.details.fields.getValue(field).trim() }.entries.sortedWith(compareBy(VALUE_ORDER) { it.key })
+                (if (filter.groupDescending) sorted.reversed() else sorted).map { DocumentGroup(it.key, it.value) } +
+                    listOfNotNull(without.takeIf { it.isNotEmpty() }?.let { DocumentGroup(null, it) })
+            }
+
         /** The documents of the timeline: whose and the words searched for count, not the kind. */
         val timelineDocuments: List<Document>
             get() = allDocuments.filter {
@@ -111,9 +139,6 @@ internal sealed interface SpaceDetailUiState {
         val addFor: String get() = filter.memberId ?: currentUserId
     }
 }
-
-/** Under categories that are all switched off: out of the list until searched for. */
-private fun Document.isPutAway(hidden: List<String>): Boolean = details.allCategories.let { it.isNotEmpty() && it.all { category -> category in hidden } }
 
 @HiltViewModel(assistedFactory = SpaceDetailViewModel.Factory::class)
 internal class SpaceDetailViewModel @AssistedInject constructor(
@@ -170,9 +195,11 @@ internal class SpaceDetailViewModel @AssistedInject constructor(
             val shown = content.documents.filter { !it.isLocked || it.ownerId in content.unlocked || (it.ownerId == user.id && !content.hasPin) }
             val all = (shown + content.lockedOfOthers).distinctBy { it.id }
             // A member who left takes their filter with them, and so does a category taken off the list, switched off or emptied.
+            val category = filter.category?.takeIf { category -> category in space.shownCategories && all.any { it.details.has(category) } }
             val kept = filter.copy(
                 memberId = filter.memberId?.takeIf { space.member(it) != null },
-                category = filter.category?.takeIf { category -> category in space.shownCategories && all.any { it.details.has(category) } },
+                category = category,
+                groupBy = filter.groupBy?.takeIf { field -> category != null && field in space.fieldsOf(category) },
             )
             SpaceDetailUiState.Ready(
                 space = space.copy(invitedEmails = invited),
@@ -190,7 +217,13 @@ internal class SpaceDetailViewModel @AssistedInject constructor(
 
     fun showMember(memberId: String?) = filter.update { it.copy(memberId = memberId) }
 
-    fun showCategory(category: String?) = filter.update { it.copy(category = category, favoritesOnly = false) }
+    /** Another category asks for other fields, so the grouping goes with the old one. */
+    fun showCategory(category: String?) = filter.update { it.copy(category = category, favoritesOnly = false, groupBy = null) }
+
+    /** Groups the chosen category's documents by one of its fields, or by nothing. */
+    fun groupBy(field: String?) = filter.update { it.copy(groupBy = field) }
+
+    fun setGroupDescending(descending: Boolean) = filter.update { it.copy(groupDescending = descending) }
 
     fun showFavorites() = filter.update { it.copy(category = null, favoritesOnly = true) }
 

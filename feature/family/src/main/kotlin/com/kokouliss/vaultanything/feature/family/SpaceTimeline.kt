@@ -4,7 +4,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
@@ -18,8 +17,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.heading
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.tooling.preview.PreviewLightDark
@@ -88,16 +85,8 @@ internal fun LazyListScope.timeline(
 /** The month over its documents, on the page's colour. It stays at the top while they scroll under it. */
 @Composable
 private fun MonthHeader(month: YearMonth, locale: Locale) {
-    Text(
-        // The month on its own, as a calendar names it ("Δεκέμβριος", not "Δεκεμβρίου").
-        month.format(DateTimeFormatter.ofPattern("LLLL yyyy", locale)).replaceFirstChar { it.titlecase(locale) },
-        Modifier
-            .fillMaxWidth()
-            .background(MaterialTheme.colorScheme.surfaceContainerLow)
-            .padding(vertical = DsSpace.space8)
-            .semantics { heading() },
-        style = MaterialTheme.typography.titleMedium,
-    )
+    // The month on its own, as a calendar names it ("Δεκέμβριος", not "Δεκεμβρίου").
+    GroupHeader(month.format(DateTimeFormatter.ofPattern("LLLL yyyy", locale)).replaceFirstChar { it.titlecase(locale) })
 }
 
 @Composable

@@ -45,6 +45,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -69,6 +70,8 @@ import com.kokouliss.vaultanything.core.ui.component.fieldLabel
 import com.kokouliss.vaultanything.core.ui.component.expiryLabel
 import com.kokouliss.vaultanything.core.ui.component.rings
 import com.kokouliss.vaultanything.core.ui.component.markName
+import com.kokouliss.vaultanything.core.ui.settings.SheetSettings
+import com.kokouliss.vaultanything.core.ui.settings.sheetSettings
 import com.kokouliss.vaultanything.core.ui.theme.markColor
 import com.kokouliss.vaultanything.core.ui.theme.memberAccent
 import com.kokouliss.vaultanything.core.ui.theme.pressboardColors
@@ -106,6 +109,9 @@ internal fun Documents(
     }
     val board = pressboardColors()
     val locale = LocalConfiguration.current.locales[0]
+    // Read once per visit: Settings is another page, so coming back reads the new choice.
+    val context = LocalContext.current
+    val sheetSettings = remember { sheetSettings(context) }
     Column(
         Modifier
             .fillMaxSize()
@@ -166,6 +172,7 @@ internal fun Documents(
                         today = state.today,
                         onClick = { onOpenDocument(document.id) },
                         modifier = Modifier.animateItem(),
+                        settings = sheetSettings,
                     )
                 }
             }
@@ -431,7 +438,15 @@ private fun LockedRow(text: String, onUnlock: () -> Unit) {
 
 /** A document as a sheet in the dossier: its owner's colour down the edge, a band over the corner while it is locked. */
 @Composable
-private fun DocumentSheet(document: Document, ownerName: String?, owner: Color?, today: Long, onClick: () -> Unit, modifier: Modifier = Modifier) {
+private fun DocumentSheet(
+    document: Document,
+    ownerName: String?,
+    owner: Color?,
+    today: Long,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    settings: SheetSettings = SheetSettings(),
+) {
     val favoriteLabel = stringResource(R.string.feature_family_favorite)
     val lockedLabel = stringResource(R.string.feature_family_locked)
     SheetCard(modifier.fillMaxWidth(), owner = owner, strapped = document.isLocked, onClick = onClick) {
@@ -448,15 +463,15 @@ private fun DocumentSheet(document: Document, ownerName: String?, owner: Color?,
                     // Early in the line: two lines is all it gets, and the end is cut.
                     document.pageCount?.takeIf { it > 1 }?.let { pluralStringResource(R.plurals.feature_family_pages, it, it) },
                     document.details.tasks.takeIf { it.isNotEmpty() }?.let { stringResource(R.string.feature_family_tasks_done, it.count { task -> task.isDone }, it.size) },
-                    document.details.dateDay?.let { LocalDate.ofEpochDay(it).format(DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM)) },
+                    document.details.dateDay?.takeIf { settings.showDates }?.let { LocalDate.ofEpochDay(it).format(DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM)) },
                     document.daysLeft(today)?.let { expiryLabel(it) },
                     if (document.isUploaded) null else stringResource(R.string.feature_family_uploading),
                 )
                 // What the category asked for, on a line of its own: a number, a doctor, an amount.
                 val fields = document.details.fields.map { (field, value) -> "${fieldLabel(field)} $value" }
                 Column {
-                    Text(parts.joinToString(" · "), maxLines = 2, overflow = TextOverflow.Ellipsis)
-                    if (fields.isNotEmpty()) Text(fields.joinToString(" · "), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text(parts.joinToString(" · "), maxLines = if (settings.short) 1 else 2, overflow = TextOverflow.Ellipsis)
+                    if (fields.isNotEmpty() && !settings.short) Text(fields.joinToString(" · "), maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
             },
             trailingContent = if (document.isFavorite || document.isLocked || document.details.mark != null) {

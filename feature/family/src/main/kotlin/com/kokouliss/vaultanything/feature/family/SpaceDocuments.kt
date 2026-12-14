@@ -220,7 +220,7 @@ private fun Categories(state: SpaceDetailUiState.Ready, onShowCategory: (String?
                 AppIcon(AppIcons.Star, null, Modifier.size(DsSpace.sizeIconSm), MaterialTheme.colorScheme.primary)
             }, onClick = onShowFavorites)
         }
-        items(state.space.categories, key = { it }) { category ->
+        items(state.space.shownCategories, key = { it }) { category ->
             Choice(categoryLabel(category), state.filter.category == category) { onShowCategory(category) }
         }
     }

@@ -361,6 +361,10 @@ test("an adult edits the family's categories; a child does not, and the list has
   await assertSucceeds(updateDoc(doc(member(), SPACE), { categories: ['finance', 'Pets'], categoryFields: { Pets: ['vet'] } }));
   await assertFails(updateDoc(doc(kid(), SPACE), { categoryFields: { finance: ['amount'] } }));
   await assertFails(updateDoc(doc(member(), SPACE), { categoryFields: ['amount'] }));
+  // Switching a category off goes the same way.
+  await assertSucceeds(updateDoc(doc(member(), SPACE), { hiddenCategories: ['school'] }));
+  await assertFails(updateDoc(doc(kid(), SPACE), { hiddenCategories: ['health'] }));
+  await assertFails(updateDoc(doc(member(), SPACE), { hiddenCategories: 'school' }));
 });
 
 test('the owner hands the space to a member on the way out, who becomes an adult', async () => {

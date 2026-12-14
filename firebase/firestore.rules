@@ -46,7 +46,7 @@ service cloud.firestore {
     }
 
     function validSpace(space) {
-      return space.keys().hasOnly(['name', 'ownerId', 'memberIds', 'members', 'inviteCode', 'invitedEmails', 'categories', 'categoryFields', 'createdAt'])
+      return space.keys().hasOnly(['name', 'ownerId', 'memberIds', 'members', 'inviteCode', 'invitedEmails', 'categories', 'categoryFields', 'hiddenCategories', 'createdAt'])
         && space.name is string && space.name.size() > 0 && space.name.size() <= 60
         && space.ownerId is string
         && space.memberIds is list
@@ -59,6 +59,8 @@ service cloud.firestore {
         && (!('categories' in space) || (space.categories is list && space.categories.size() <= 20))
         // What each category asks for, by category; DEFAULT_CATEGORY_FIELDS in the app when absent.
         && (!('categoryFields' in space) || (space.categoryFields is map && space.categoryFields.size() <= 20))
+        // Categories switched off: no chip, their documents only searched for.
+        && (!('hiddenCategories' in space) || (space.hiddenCategories is list && space.hiddenCategories.size() <= 20))
         // The owner is always an adult.
         && roleOf(space, space.ownerId) == 'adult';
     }
@@ -281,9 +283,9 @@ service cloud.firestore {
           && membersDiff().removedKeys().size() == 0;
       }
 
-      // An adult changes what documents are kept under and what each category asks for, and nothing else (validSpace checks the shape).
+      // An adult changes what documents are kept under, what each category asks for and which are switched off, and nothing else (validSpace checks the shape).
       function editsCategories() {
-        return isAdult(resource.data) && changedFields().hasOnly(['categories', 'categoryFields']);
+        return isAdult(resource.data) && changedFields().hasOnly(['categories', 'categoryFields', 'hiddenCategories']);
       }
 
       // The documents of the family. Children see their own; adults see everyone's and manage the children's.

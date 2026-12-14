@@ -30,8 +30,16 @@ data class Space(
      * [MAX_FIELD_LENGTH] characters, built-in keys or the family's own words. The adults edit it.
      */
     val categoryFields: Map<String, List<String>> = DEFAULT_CATEGORY_FIELDS,
+    /**
+     * Categories switched off by the adults: no chip on the space page, and their documents stay
+     * out of the list until searched for. They are still [categories], so a document can keep one.
+     */
+    val hiddenCategories: List<String> = emptyList(),
 ) {
     fun member(id: String): Member? = members.firstOrNull { it.id == id }
+
+    /** The categories the space page offers as chips. */
+    val shownCategories: List<String> get() = categories.filter { it !in hiddenCategories }
 
     /** The fields a document of [category] asks for. */
     fun fieldsOf(category: String): List<String> = categoryFields[category].orEmpty()

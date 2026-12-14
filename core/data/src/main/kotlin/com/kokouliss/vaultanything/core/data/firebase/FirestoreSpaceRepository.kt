@@ -160,6 +160,10 @@ internal class FirestoreSpaceRepository @Inject constructor(
         spaces.document(spaceId).update(Fields.CATEGORY_FIELDS, fields).logFailure("set the category fields")
     }
 
+    override suspend fun setHiddenCategories(spaceId: String, hidden: List<String>) {
+        spaces.document(spaceId).update(Fields.HIDDEN_CATEGORIES, hidden).logFailure("set the hidden categories")
+    }
+
     override suspend fun setRole(spaceId: String, memberId: String, role: Role) {
         spaces.document(spaceId)
             .update(FieldPath.of(Fields.MEMBERS, memberId, Fields.ROLE), role.key)

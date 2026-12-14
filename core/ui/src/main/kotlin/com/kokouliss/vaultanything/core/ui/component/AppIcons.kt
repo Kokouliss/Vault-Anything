@@ -35,6 +35,7 @@ object AppIcons {
     val QrCodeScanner = R.drawable.core_ui_ic_qr_code_scanner
     val Refresh = R.drawable.core_ui_ic_refresh
     val Remove = R.drawable.core_ui_ic_remove
+    val DragHandle = R.drawable.core_ui_ic_drag_handle
     val Search = R.drawable.core_ui_ic_search
     val Send = R.drawable.core_ui_ic_send
     val Settings = R.drawable.core_ui_ic_settings

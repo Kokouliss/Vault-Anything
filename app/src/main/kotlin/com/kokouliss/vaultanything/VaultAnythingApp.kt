@@ -46,6 +46,7 @@ import com.kokouliss.vaultanything.feature.documents.EditDocumentKey
 import com.kokouliss.vaultanything.feature.documents.ShareKey
 import com.kokouliss.vaultanything.feature.documents.documentsEntries
 import com.kokouliss.vaultanything.feature.family.ActivityKey
+import com.kokouliss.vaultanything.feature.family.CategoriesKey
 import com.kokouliss.vaultanything.feature.family.SpaceDetailKey
 import com.kokouliss.vaultanything.feature.family.SpacesKey
 import com.kokouliss.vaultanything.feature.family.familyEntries
@@ -167,6 +168,7 @@ private fun SignedInNavigation(launch: Launch, onLaunchHandled: () -> Unit) {
                 onAddDocument = { spaceId, ownerId -> backStack.add(EditDocumentKey(spaceId, ownerId = ownerId)) },
                 onOpenProfile = { backStack.add(ProfileKey) },
                 onOpenActivity = { spaceId -> backStack.add(ActivityKey(spaceId)) },
+                onOpenCategories = { spaceId -> backStack.add(CategoriesKey(spaceId)) },
                 onBack = goBack,
                 onGone = onGone,
                 notice = notice,

@@ -11,3 +11,5 @@ The owner's notes on this project, from `engine.py feedback --kind note`. Read t
 |---|---|---|---|
 | N-01 | A family's shared place is called a space in both languages; only the look says box (Panos, 2026-12-06 11:49 UTC, card: Keep the word space) | 1 | 2026-12-06 |
 | N-02 | A space should look like a dossier (ντοσιέ) or a box; the current space look is disliked | 1 | 2026-12-08 |
+| N-03 | Categories get an icon and no colour of their own; a marked document shows a small colour flag on its sheet; the members' colours stay the main colour (card, 2026-12-14) | 1 | 2026-12-14 |
+| N-04 | The categories of a space live on a page of their own, not in a dialog: one block per category with a drag handle, an on/off switch, a remove cross and its fields line (card, 2026-12-14) | 1 | 2026-12-14 |

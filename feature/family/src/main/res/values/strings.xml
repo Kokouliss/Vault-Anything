@@ -112,6 +112,9 @@
     <string name="feature_family_categories">Categories</string>
     <string name="feature_family_categories_hint">Every document in this space picks its category from this list. Taking a category off the list leaves the documents that have it as they are. A category switched off keeps its documents out of the way; search still finds them.</string>
     <string name="feature_family_show_category">Show %1$s</string>
+    <string name="feature_family_reorder_category">Reorder %1$s</string>
+    <string name="feature_family_move_category_up">Move up</string>
+    <string name="feature_family_move_category_down">Move down</string>
     <string name="feature_family_new_category">New category</string>
     <string name="feature_family_add_category">Add</string>
     <string name="feature_family_remove_category">Remove %1$s</string>

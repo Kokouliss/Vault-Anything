@@ -17,6 +17,10 @@ data class SpaceDetailKey(val spaceId: String) : NavKey
 @Serializable
 data class ActivityKey(val spaceId: String) : NavKey
 
+/** The space's categories: their order, which are on, and what each asks for. For adults. */
+@Serializable
+data class CategoriesKey(val spaceId: String) : NavKey
+
 fun EntryProviderScope<NavKey>.familyEntries(
     onOpenSpace: (spaceId: String) -> Unit,
     onOpenDocument: (spaceId: String, documentId: String) -> Unit,
@@ -24,6 +28,7 @@ fun EntryProviderScope<NavKey>.familyEntries(
     onAddDocument: (spaceId: String, ownerId: String) -> Unit,
     onOpenProfile: () -> Unit,
     onOpenActivity: (spaceId: String) -> Unit,
+    onOpenCategories: (spaceId: String) -> Unit,
     onBack: () -> Unit,
     /** The space was deleted or access to it ended: the screen closes and [message] goes on the one below. */
     onGone: (message: String) -> Unit,
@@ -54,6 +59,13 @@ fun EntryProviderScope<NavKey>.familyEntries(
             notice = notice,
             onNoticeShown = onNoticeShown,
             onOpenActivity = { onOpenActivity(key.spaceId) },
+            onOpenCategories = { onOpenCategories(key.spaceId) },
+        )
+    }
+    entry<CategoriesKey> { key ->
+        CategoriesRoute(
+            viewModel = hiltViewModel<CategoriesViewModel, CategoriesViewModel.Factory> { it.create(key) },
+            onBack = onBack,
         )
     }
     entry<ActivityKey> { key ->

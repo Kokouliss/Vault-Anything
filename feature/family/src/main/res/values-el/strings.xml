@@ -112,6 +112,9 @@
     <string name="feature_family_categories">Κατηγορίες</string>
     <string name="feature_family_categories_hint">Κάθε έγγραφο σε αυτόν τον χώρο διαλέγει κατηγορία από αυτή τη λίστα. Όταν μια κατηγορία βγει από τη λίστα, τα έγγραφα που την έχουν μένουν όπως είναι. Μια κατηγορία που είναι κλειστή κρατά τα έγγραφά της παράμερα· η αναζήτηση τα βρίσκει ακόμα.</string>
     <string name="feature_family_show_category">Εμφάνιση: %1$s</string>
+    <string name="feature_family_reorder_category">Αναδιάταξη: %1$s</string>
+    <string name="feature_family_move_category_up">Μετακίνηση πάνω</string>
+    <string name="feature_family_move_category_down">Μετακίνηση κάτω</string>
     <string name="feature_family_new_category">Νέα κατηγορία</string>
     <string name="feature_family_add_category">Προσθήκη</string>
     <string name="feature_family_remove_category">Αφαίρεση: %1$s</string>

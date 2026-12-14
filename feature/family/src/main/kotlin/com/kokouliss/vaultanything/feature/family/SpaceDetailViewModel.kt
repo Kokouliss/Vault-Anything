@@ -83,18 +83,23 @@ internal sealed interface SpaceDetailUiState {
         /** The members whose documents this member may look at: the family for an adult, themselves for a child. */
         val visibleMembers get() = space.visibleMembers(currentUserId)
 
-        /** The documents the filter leaves, favorites first. */
+        /** The documents the filter leaves, favorites first. A switched-off category is only searched. */
         val documents: List<Document>
             get() = allDocuments.filter { document ->
                 (filter.memberId == null || document.ownerId == filter.memberId) &&
                     (filter.category == null || document.details.category == filter.category) &&
+                    (filter.query.isNotEmpty() || document.details.category !in space.hiddenCategories) &&
                     (!filter.favoritesOnly || document.isFavorite) &&
                     document.matches(filter.query)
             }.sortedForDisplay()
 
         /** The documents of the timeline: whose and the words searched for count, not the kind. */
         val timelineDocuments: List<Document>
-            get() = allDocuments.filter { (filter.memberId == null || it.ownerId == filter.memberId) && it.matches(filter.query) }
+            get() = allDocuments.filter {
+                (filter.memberId == null || it.ownerId == filter.memberId) &&
+                    (filter.query.isNotEmpty() || it.details.category !in space.hiddenCategories) &&
+                    it.matches(filter.query)
+            }
 
         /** Documents that run out within three months, soonest first, whatever the filter says. */
         val expiring: List<Document> get() = allDocuments.expiringSoon(today)
@@ -158,7 +163,7 @@ internal class SpaceDetailViewModel @AssistedInject constructor(
             // A member who left takes their filter with them, and so does a category taken off the list.
             val kept = filter.copy(
                 memberId = filter.memberId?.takeIf { space.member(it) != null },
-                category = filter.category?.takeIf { it in space.categories },
+                category = filter.category?.takeIf { it in space.shownCategories },
             )
             // A locked document shows once its owner's PIN was given on this phone. One's own show without a PIN to ask for.
             val shown = content.documents.filter { !it.isLocked || it.ownerId in content.unlocked || (it.ownerId == user.id && !content.hasPin) }
@@ -220,6 +225,11 @@ internal class SpaceDetailViewModel @AssistedInject constructor(
     /** An adult changes what each category asks for. */
     fun setCategoryFields(fields: Map<String, List<String>>) {
         viewModelScope.launch { spaceRepository.setCategoryFields(key.spaceId, fields) }
+    }
+
+    /** An adult switches categories off and on. */
+    fun setHiddenCategories(hidden: List<String>) {
+        viewModelScope.launch { spaceRepository.setHiddenCategories(key.spaceId, hidden) }
     }
 
     /** The screen only enables sending for a valid address; the new invite then shows up in the pending list. */

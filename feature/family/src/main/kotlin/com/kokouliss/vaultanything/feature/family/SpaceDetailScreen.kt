@@ -31,6 +31,7 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
@@ -182,6 +183,7 @@ internal fun SpaceDetailRoute(
         onRenameSpace = viewModel::renameSpace,
         onSetCategories = viewModel::setCategories,
         onSetCategoryFields = viewModel::setCategoryFields,
+        onSetHiddenCategories = viewModel::setHiddenCategories,
         onShareCode = { space ->
             val text = resources.getString(
                 R.string.feature_family_share_text,
@@ -296,6 +298,7 @@ internal fun SpaceDetailScreen(
     /** The whole list the space's documents pick their category from. */
     onSetCategories: (List<String>) -> Unit,
     onSetCategoryFields: (Map<String, List<String>>) -> Unit,
+    onSetHiddenCategories: (List<String>) -> Unit,
     onShareCode: (Space) -> Unit,
     onResetCode: () -> Unit,
     onInviteEmail: (String) -> Unit,
@@ -421,9 +424,11 @@ internal fun SpaceDetailScreen(
         SpaceDialog.Categories -> CategoriesDialog(
             initial = ready?.space?.categories.orEmpty(),
             initialFields = ready?.space?.categoryFields.orEmpty(),
-            onConfirm = { categories, fields ->
+            initialHidden = ready?.space?.hiddenCategories.orEmpty(),
+            onConfirm = { categories, fields, hidden ->
                 onSetCategories(categories)
                 onSetCategoryFields(fields)
+                onSetHiddenCategories(hidden)
                 closeDialog()
             },
             onDismiss = closeDialog,
@@ -491,17 +496,20 @@ internal fun SpaceDetailScreen(
 }
 
 /**
- * The space's categories: each can go, a new one is typed in, and under each what its documents ask
- * for, as one line of names. Save stores the whole list and the fields of every category.
+ * The space's categories: each can go or be switched off, a new one is typed in, and under each what
+ * its documents ask for, as one line of names. Save stores the whole list, the fields of every
+ * category and which ones are off.
  */
 @Composable
 private fun CategoriesDialog(
     initial: List<String>,
     initialFields: Map<String, List<String>>,
-    onConfirm: (categories: List<String>, fields: Map<String, List<String>>) -> Unit,
+    initialHidden: List<String>,
+    onConfirm: (categories: List<String>, fields: Map<String, List<String>>, hidden: List<String>) -> Unit,
     onDismiss: () -> Unit,
 ) {
     var items by rememberSaveable { mutableStateOf(initial) }
+    var hidden by rememberSaveable { mutableStateOf(initialHidden) }
     // The built-in fields are typed and shown in the phone's language, and stored as their keys.
     val labels = BUILT_IN_FIELDS.mapValues { stringResource(it.value) }
     var fieldLines by rememberSaveable { mutableStateOf(initial.associateWith { category -> initialFields[category].orEmpty().joinToString(", ") { labels[it] ?: it } }) }
@@ -525,6 +533,12 @@ private fun CategoriesDialog(
                     val label = categoryLabel(category)
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Text(label, Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        val shown = stringResource(R.string.feature_family_show_category, label)
+                        Switch(
+                            checked = category !in hidden,
+                            onCheckedChange = { on -> hidden = if (on) hidden - category else hidden + category },
+                            modifier = Modifier.semantics { contentDescription = shown },
+                        )
                         IconButton(onClick = { items = items - category }) {
                             AppIcon(AppIcons.Close, stringResource(R.string.feature_family_remove_category, label))
                         }
@@ -564,7 +578,7 @@ private fun CategoriesDialog(
             TextButton(onClick = {
                 val keyOf = labels.entries.associate { (key, label) -> label.folded() to key }
                 val fields = items.associateWith { category -> parseFields(fieldLines[category].orEmpty()).map { keyOf[it.folded()] ?: it } }
-                onConfirm(items, fields.filterValues { it.isNotEmpty() })
+                onConfirm(items, fields.filterValues { it.isNotEmpty() }, hidden.filter { it in items })
             }) { Text(stringResource(CoreR.string.core_ui_save)) }
         },
         dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(CoreR.string.core_ui_cancel)) } },
@@ -699,6 +713,7 @@ private fun SpaceDetailScreenPreview() {
             onRenameSpace = {},
             onSetCategories = {},
             onSetCategoryFields = {},
+            onSetHiddenCategories = {},
             onShareCode = {},
             onResetCode = {},
             onInviteEmail = {},

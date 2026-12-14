@@ -47,6 +47,9 @@ interface SpaceRepository {
     /** Adults only. What each category asks for, the whole map at once: at most [MAX_FIELDS] names of up to [MAX_FIELD_LENGTH] characters per category. */
     suspend fun setCategoryFields(spaceId: String, fields: Map<String, List<String>>)
 
+    /** Adults only. The categories switched off, the whole list at once. */
+    suspend fun setHiddenCategories(spaceId: String, hidden: List<String>)
+
     /** Owner only. Also resets the invite code so the removed person cannot rejoin with the old one. */
     suspend fun removeMember(space: Space, memberId: String)
 

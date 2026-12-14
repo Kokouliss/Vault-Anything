@@ -85,6 +85,23 @@ class SpaceDetailViewModelTest {
     }
 
     @Test
+    fun `a category switched off keeps its documents out of the list until searched for`() = runTest {
+        spaces.spaces.value = listOf(family.copy(hiddenCategories = listOf("school")))
+        val viewModel = viewModel(User("u1", "Panos", null))
+        viewModel.uiState.test {
+            val state = expectMostRecentItem() as SpaceDetailUiState.Ready
+            assertThat(state.documents).containsExactly(passport)
+            assertThat(state.space.shownCategories).doesNotContain("school")
+
+            viewModel.showCategory("school")
+            assertThat((viewModel.uiState.value as SpaceDetailUiState.Ready).filter.category).isNull()
+
+            viewModel.search("report")
+            assertThat((expectMostRecentItem() as SpaceDetailUiState.Ready).documents).containsExactly(report)
+        }
+    }
+
+    @Test
     fun `a category taken off the list takes its filter with it`() = runTest {
         val viewModel = viewModel(User("u1", "Panos", null))
         viewModel.uiState.test {

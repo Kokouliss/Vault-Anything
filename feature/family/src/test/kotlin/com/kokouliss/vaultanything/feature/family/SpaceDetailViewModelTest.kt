@@ -9,6 +9,7 @@ import com.kokouliss.vaultanything.core.domain.model.Member
 import com.kokouliss.vaultanything.core.domain.model.Role
 import com.kokouliss.vaultanything.core.domain.model.Share
 import com.kokouliss.vaultanything.core.domain.model.DEFAULT_CATEGORIES
+import com.kokouliss.vaultanything.core.domain.model.DocumentSort
 import com.kokouliss.vaultanything.core.domain.model.Space
 import com.kokouliss.vaultanything.core.domain.model.User
 import com.kokouliss.vaultanything.core.domain.repository.AddResult
@@ -174,6 +175,22 @@ class SpaceDetailViewModelTest {
             assertThat(dentist.chosenParent).isEqualTo("health")
             // A child without fields of its own asks for its parent's.
             assertThat(dentist.groupFields).containsExactly("doctor", "medication", "dose").inOrder()
+        }
+    }
+
+    @Test
+    fun `the list sorts by name or by age, favourites still first`() = runTest {
+        val insurance = Document("d3", "s1", "u1", "Car insurance", DocumentKind.FILE, DocumentDetails("car"), updatedAtMillis = 5)
+        documents.documents.value = listOf(passport, report, insurance)
+        val viewModel = viewModel(User("u1", "Panos", null))
+        viewModel.uiState.test {
+            assertThat((expectMostRecentItem() as SpaceDetailUiState.Ready).documents.map { it.id }).containsExactly("d2", "d3", "d1").inOrder()
+            viewModel.sortBy(DocumentSort.NAME)
+            assertThat((expectMostRecentItem() as SpaceDetailUiState.Ready).documents.map { it.id }).containsExactly("d2", "d3", "d1").inOrder()
+            viewModel.sortBy(DocumentSort.NAME_DESC)
+            assertThat((expectMostRecentItem() as SpaceDetailUiState.Ready).documents.map { it.id }).containsExactly("d2", "d1", "d3").inOrder()
+            viewModel.sortBy(DocumentSort.OLDEST)
+            assertThat((expectMostRecentItem() as SpaceDetailUiState.Ready).documents.map { it.id }).containsExactly("d2", "d1", "d3").inOrder()
         }
     }
 

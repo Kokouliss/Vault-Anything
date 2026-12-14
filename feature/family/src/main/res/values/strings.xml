@@ -117,6 +117,11 @@
     <string name="feature_family_icon">Icon</string>
     <string name="feature_family_under">Under %1$s</string>
     <string name="feature_family_top_level">Top level</string>
+    <string name="feature_family_sort">Sort</string>
+    <string name="feature_family_sort_newest">Newest first</string>
+    <string name="feature_family_sort_oldest">Oldest first</string>
+    <string name="feature_family_sort_name">Name A to Z</string>
+    <string name="feature_family_sort_name_desc">Name Z to A</string>
     <string name="feature_family_group_by">Group by</string>
     <string name="feature_family_group_by_field">By %1$s</string>
     <string name="feature_family_group_none">No grouping</string>

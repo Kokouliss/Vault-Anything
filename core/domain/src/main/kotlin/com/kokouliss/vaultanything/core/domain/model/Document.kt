@@ -186,9 +186,19 @@ data class Document(
 /** How soon "expiring soon" is: three months, like the warning on a passport renewal. */
 const val EXPIRY_WARNING_DAYS = 90L
 
-/** The documents as a list shows them: favorites first, then the newest change on top. */
-fun List<Document>.sortedForDisplay(): List<Document> =
-    sortedWith(compareByDescending<Document> { it.isFavorite }.thenByDescending { it.updatedAtMillis })
+/** The orders a list offers: the newest change on top, the oldest, or the title either way. */
+enum class DocumentSort { NEWEST, OLDEST, NAME, NAME_DESC }
+
+/** The documents as a list shows them: favorites first, then in the order picked, the newest change on top unless told otherwise. */
+fun List<Document>.sortedForDisplay(sort: DocumentSort = DocumentSort.NEWEST): List<Document> {
+    val order: Comparator<Document> = when (sort) {
+        DocumentSort.NEWEST -> compareByDescending { it.updatedAtMillis }
+        DocumentSort.OLDEST -> compareBy { it.updatedAtMillis }
+        DocumentSort.NAME -> compareBy { it.title.folded() }
+        DocumentSort.NAME_DESC -> compareByDescending { it.title.folded() }
+    }
+    return sortedWith(compareByDescending<Document> { it.isFavorite }.then(order))
+}
 
 /** The documents that expire within [EXPIRY_WARNING_DAYS] of [today], or already have, soonest first. */
 fun List<Document>.expiringSoon(today: Long): List<Document> =

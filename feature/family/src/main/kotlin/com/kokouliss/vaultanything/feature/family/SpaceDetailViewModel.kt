@@ -3,6 +3,7 @@ package com.kokouliss.vaultanything.feature.family
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.kokouliss.vaultanything.core.domain.model.Document
+import com.kokouliss.vaultanything.core.domain.model.DocumentSort
 import com.kokouliss.vaultanything.core.domain.model.Role
 import com.kokouliss.vaultanything.core.domain.model.Space
 import com.kokouliss.vaultanything.core.domain.model.expiringSoon
@@ -47,6 +48,8 @@ internal data class DocumentFilter(
     /** A field of [category] to group the list by, and which way round the groups go. */
     val groupBy: String? = null,
     val groupDescending: Boolean = false,
+    /** The order of the list; favourites always come first. */
+    val sort: DocumentSort = DocumentSort.NEWEST,
 )
 
 /** The documents whose field grouped by says [value], or those without it when null. */
@@ -121,7 +124,7 @@ internal sealed interface SpaceDetailUiState {
                     (filter.query.isNotEmpty() || !document.isPutAway(space.hiddenCategories)) &&
                     (!filter.favoritesOnly || document.isFavorite) &&
                     document.matches(filter.query)
-            }.sortedForDisplay()
+            }.sortedForDisplay(filter.sort)
 
         /** The fields the chosen category asks for, to group its documents by. None without a category. */
         val groupFields: List<String> get() = filter.category?.let { space.fieldsOf(it) }.orEmpty()
@@ -235,6 +238,8 @@ internal class SpaceDetailViewModel @AssistedInject constructor(
     fun groupBy(field: String?) = filter.update { it.copy(groupBy = field) }
 
     fun setGroupDescending(descending: Boolean) = filter.update { it.copy(groupDescending = descending) }
+
+    fun sortBy(sort: DocumentSort) = filter.update { it.copy(sort = sort) }
 
     fun showFavorites() = filter.update { it.copy(category = null, favoritesOnly = true) }
 

@@ -10,11 +10,15 @@ val DEFAULT_CATEGORIES = listOf("identity", "health", "home", "car", "school", "
 const val MAX_CATEGORIES = 20
 const val MAX_CATEGORY_LENGTH = 30
 
-/** What a document holds: a file of any kind, a picture, or a web link. */
+/** What a document holds: a file of any kind, a picture, a web link, or nothing but its details. */
 enum class DocumentKind(val key: String) {
     FILE("file"),
     IMAGE("image"),
-    LINK("link");
+    LINK("link"),
+    NOTE("note");
+
+    /** A file or a picture: something in Cloud Storage to download, open and send. */
+    val hasFile: Boolean get() = this == FILE || this == IMAGE
 
     companion object {
         fun fromKey(key: String?): DocumentKind = entries.firstOrNull { it.key == key } ?: FILE

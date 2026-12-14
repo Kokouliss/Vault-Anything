@@ -545,6 +545,12 @@ test('documents with a wrong shape are rejected', async () => {
   await assertFails(link('intent://scan/#Intent;scheme=zxing;end'));
   await assertFails(link(`https://example.com/${'x'.repeat(2000)}`));
   await assertSucceeds(link('http://example.com'));
+  // Nothing but the details: no link and no file.
+  const { fileName, mimeType, sizeBytes, uploaded, thumbnail, ...details } = newFile('owner', 'owner');
+  const note = (extra) => setDoc(doc(owner(), `${DOCUMENTS}/note`), { ...details, kind: 'note', ...extra });
+  await assertSucceeds(note({}));
+  await assertFails(note({ link: 'https://example.com' }));
+  await assertFails(note({ fileName: 'card.pdf' }));
 });
 
 test("a document's words change, its file and owner do not", async () => {

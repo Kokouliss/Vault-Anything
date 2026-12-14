@@ -101,6 +101,13 @@ internal class FirestoreDocumentRepository @Inject constructor(
         return document.id
     }
 
+    override suspend fun addNote(spaceId: String, ownerId: String, title: String, details: DocumentDetails): String {
+        val document = documents(spaceId).document()
+        document.set(newDocument(ownerId, title, DocumentKind.NOTE, details)).logFailure("add note")
+        activity.log(spaceId, ActivityAction.ADDED, Document(document.id, spaceId, ownerId, title, DocumentKind.NOTE, details))
+        return document.id
+    }
+
     override suspend fun addFile(spaceId: String, ownerId: String, title: String, sourceUri: String, details: DocumentDetails): AddResult {
         val uri = Uri.parse(sourceUri)
         val picked = withContext(ioDispatcher) { describe(uri) } ?: return AddResult.Unreadable
@@ -182,7 +189,7 @@ internal class FirestoreDocumentRepository @Inject constructor(
     }
 
     override suspend fun fetchFile(document: Document): String? {
-        if (document.kind == DocumentKind.LINK || !document.isUploaded) return null
+        if (!document.kind.hasFile || !document.isUploaded) return null
         val file = cacheFile(document)
         return withContext(ioDispatcher) {
             keptFile(document).takeIf { it.exists() }?.let { return@withContext it.absolutePath }

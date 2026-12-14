@@ -47,6 +47,7 @@ fun categoryLabel(category: String): String = BUILT_IN_CATEGORIES[category]?.let
 val Document.icon: Int
     @DrawableRes get() = when (kind) {
         DocumentKind.LINK -> AppIcons.Link
+        DocumentKind.NOTE -> AppIcons.StickyNote
         DocumentKind.IMAGE -> AppIcons.Image
         DocumentKind.FILE -> when (fileTypeOf(mimeType, fileName)) {
             FileType.PDF -> AppIcons.PictureAsPdf

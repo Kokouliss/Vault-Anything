@@ -33,6 +33,9 @@ internal sealed interface Attachment {
     data class Link(val text: String) : Attachment {
         val normalized: String? get() = normalizeLink(text)
     }
+
+    /** Nothing but the details. */
+    data object None : Attachment
 }
 
 internal enum class SaveError { TooLarge, Unreadable, Failed }
@@ -75,6 +78,7 @@ internal data class EditDocumentUiState(
             !isNew -> true
             attachment is Attachment.File -> true
             attachment is Attachment.Link -> attachment.normalized != null
+            attachment is Attachment.None -> true
             else -> false
         }
 }
@@ -158,6 +162,8 @@ internal class EditDocumentViewModel @AssistedInject constructor(
 
     fun setLink(text: String) = state.update { it.copy(attachment = Attachment.Link(text), error = null) }
 
+    fun setDetailsOnly() = state.update { it.copy(attachment = Attachment.None, error = null) }
+
     fun clearAttachment() = state.update { it.copy(attachment = null) }
 
     fun setCategory(category: String) = state.update { it.copy(category = category) }
@@ -212,6 +218,10 @@ internal class EditDocumentViewModel @AssistedInject constructor(
                 }
                 attachment is Attachment.Link -> {
                     val id = documentRepository.addLink(key.spaceId, form.ownerId, title, attachment.normalized!!, details)
+                    state.update { it.copy(isSaving = false, savedId = id) }
+                }
+                attachment is Attachment.None -> {
+                    val id = documentRepository.addNote(key.spaceId, form.ownerId, title, details)
                     state.update { it.copy(isSaving = false, savedId = id) }
                 }
                 attachment is Attachment.File -> {

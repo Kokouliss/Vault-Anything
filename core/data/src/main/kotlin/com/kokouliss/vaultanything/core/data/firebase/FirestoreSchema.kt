@@ -37,7 +37,7 @@ import kotlinx.coroutines.flow.distinctUntilChangedBy
 //                                          color ("#rrggbb") is the member's own pick, the same as users/{uid}.color; absent means the
 //                                          app's own colour.
 // invites/{inviteCode}                     spaceId
-// spaces/{spaceId}/documents/{documentId}  ownerId: whose document it is; title, kind (file|image|link), category (a name, or ""), tags[],
+// spaces/{spaceId}/documents/{documentId}  ownerId: whose document it is; title, kind (file|image|link|note), category (a name, or ""), tags[],
 //                                          favorite, expiresDay?, dateDay? (the day it is about), note?, link?, fileName?, mimeType?,
 //                                          sizeBytes?, uploaded?, thumbnail? (JPEG bytes),
 //                                          text?, locked, addedById, addedByName, createdAt, updatedAt

@@ -87,6 +87,11 @@ internal class FakeDocumentRepository : DocumentRepository {
         return "new"
     }
 
+    override suspend fun addNote(spaceId: String, ownerId: String, title: String, details: DocumentDetails): String {
+        added += Document("new", spaceId, ownerId, title, DocumentKind.NOTE, details)
+        return "new"
+    }
+
     override suspend fun addFile(spaceId: String, ownerId: String, title: String, sourceUri: String, details: DocumentDetails): AddResult {
         if (addFileResult is AddResult.Added) added += Document("new", spaceId, ownerId, title, DocumentKind.FILE, details, fileName = sourceUri)
         return addFileResult

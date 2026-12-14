@@ -91,7 +91,7 @@ service cloud.firestore {
           'link', 'fileName', 'mimeType', 'sizeBytes', 'uploaded', 'thumbnail', 'text', 'locked', 'addedById', 'addedByName', 'createdAt', 'updatedAt'])
         && document.ownerId is string
         && document.title is string && document.title.size() > 0 && document.title.size() <= 100
-        && document.kind in ['file', 'image', 'link']
+        && document.kind in ['file', 'image', 'link', 'note']
         // One of the space's categories by name, or "" for none. Not checked against the space's
         // list: a document keeps its category after the family removes it from the list.
         && document.category is string && document.category.size() <= 30
@@ -105,12 +105,15 @@ service cloud.firestore {
           // Web addresses only: other members open the link with a tap.
           ? (document.link is string && document.link.size() <= 2000 && document.link.matches('^https?://.+$')
             && !document.keys().hasAny(['fileName', 'mimeType', 'sizeBytes', 'uploaded']))
-          // Files live in Cloud Storage; MAX_FILE_BYTES in the app and storage.rules say 25 MB too.
-          : (document.fileName is string && document.fileName.size() <= 255
-            && document.mimeType is string && document.mimeType.size() <= 100
-            && document.sizeBytes is int && document.sizeBytes >= 0 && document.sizeBytes <= 26214400
-            && document.uploaded is bool
-            && !('link' in document)))
+          // Nothing but the details: a card's numbers, a policy's terms.
+          : (document.kind == 'note'
+            ? !document.keys().hasAny(['link', 'fileName', 'mimeType', 'sizeBytes', 'uploaded'])
+            // Files live in Cloud Storage; MAX_FILE_BYTES in the app and storage.rules say 25 MB too.
+            : (document.fileName is string && document.fileName.size() <= 255
+              && document.mimeType is string && document.mimeType.size() <= 100
+              && document.sizeBytes is int && document.sizeBytes >= 0 && document.sizeBytes <= 26214400
+              && document.uploaded is bool
+              && !('link' in document))))
         && (!('thumbnail' in document) || (document.thumbnail is bytes && document.thumbnail.size() <= 60000))
         // The words read off a scan, for search. MAX_TEXT_LENGTH in the app.
         && (!('text' in document) || (document.text is string && document.text.size() <= 10000))

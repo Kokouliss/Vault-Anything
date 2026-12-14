@@ -56,6 +56,7 @@ object AppIcons {
     val Table = R.drawable.core_ui_ic_table_chart
     val Slideshow = R.drawable.core_ui_ic_slideshow
     val TextSnippet = R.drawable.core_ui_ic_text_snippet
+    val StickyNote = R.drawable.core_ui_ic_sticky_note
 }
 
 /** Pass null as [contentDescription] only when the icon sits next to text that says the same. */

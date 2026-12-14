@@ -463,7 +463,8 @@ internal fun DocumentDetailScreen(
                         )
                     }
                     // Wraps, so all three fit at a large font.
-                    FlowRow(horizontalArrangement = Arrangement.spacedBy(DsSpace.space8), verticalArrangement = Arrangement.spacedBy(DsSpace.space8)) {
+                    // A document with nothing but details has nothing to open or send yet.
+                    if (document.kind != DocumentKind.NOTE) FlowRow(horizontalArrangement = Arrangement.spacedBy(DsSpace.space8), verticalArrangement = Arrangement.spacedBy(DsSpace.space8)) {
                         Button(onClick = { onOpen(document) }) {
                             AppIcon(AppIcons.OpenInNew, null, Modifier.padding(end = DsSpace.space8))
                             Text(stringResource(R.string.feature_documents_open))
@@ -534,7 +535,7 @@ private fun Preview(document: Document, file: String?) {
 }
 
 /** An uploaded file or picture: what a link can point at, and what can be kept on the phone. */
-private val Document.hasFile: Boolean get() = kind != DocumentKind.LINK && isUploaded
+private val Document.hasFile: Boolean get() = kind.hasFile && isUploaded
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable

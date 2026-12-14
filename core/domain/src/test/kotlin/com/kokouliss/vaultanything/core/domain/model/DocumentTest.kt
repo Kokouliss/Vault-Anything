@@ -49,6 +49,12 @@ class DocumentTest {
     }
 
     @Test
+    fun `only a file or a picture has something to download`() {
+        assertThat(DocumentKind.fromKey("note")).isEqualTo(DocumentKind.NOTE)
+        assertThat(DocumentKind.entries.filter { it.hasFile }).containsExactly(DocumentKind.FILE, DocumentKind.IMAGE)
+    }
+
+    @Test
     fun `a file's type comes from what the picker said, else from its name`() {
         assertThat(fileTypeOf("application/pdf", "x.bin")).isEqualTo(FileType.PDF)
         assertThat(fileTypeOf("application/vnd.openxmlformats-officedocument.wordprocessingml.document", null)).isEqualTo(FileType.WORD)

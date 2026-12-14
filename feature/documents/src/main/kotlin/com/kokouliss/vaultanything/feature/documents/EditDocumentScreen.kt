@@ -163,6 +163,7 @@ internal fun EditDocumentRoute(viewModel: EditDocumentViewModel, onBack: () -> U
         onTakePhoto = { camera.launch(captureUri) },
         onChooseFile = { picker.launch(arrayOf("*/*")) },
         onPasteLink = { viewModel.setLink("") },
+        onDetailsOnly = viewModel::setDetailsOnly,
         onClearAttachment = viewModel::clearAttachment,
         onTitleChange = viewModel::setTitle,
         onLinkChange = viewModel::setLink,
@@ -229,6 +230,8 @@ internal fun EditDocumentScreen(
     onTakePhoto: () -> Unit,
     onChooseFile: () -> Unit,
     onPasteLink: () -> Unit,
+    /** No file and no link: a card's numbers, a policy's terms, typed in. */
+    onDetailsOnly: () -> Unit,
     onClearAttachment: () -> Unit,
     onTitleChange: (String) -> Unit,
     onLinkChange: (String) -> Unit,
@@ -284,7 +287,7 @@ internal fun EditDocumentScreen(
                         )
                     }
                     if (uiState.isNew) {
-                        AttachmentPicker(uiState, onScan, onScanId, onTakePhoto, onChooseFile, onPasteLink, onClearAttachment, onLinkChange)
+                        AttachmentPicker(uiState, onScan, onScanId, onTakePhoto, onChooseFile, onPasteLink, onDetailsOnly, onClearAttachment, onLinkChange)
                     } else {
                         // What the document is stays as it was; only the words around it change.
                         val existing = uiState.existingFileName ?: (uiState.attachment as? Attachment.Link)?.text
@@ -461,7 +464,7 @@ private fun DateRow(
     }
 }
 
-/** A scan, a photo, a file or a link: the ways a new document comes in. */
+/** A scan, a photo, a file, a link or the details alone: the ways a new document comes in. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun AttachmentPicker(
@@ -471,6 +474,7 @@ private fun AttachmentPicker(
     onTakePhoto: () -> Unit,
     onChooseFile: () -> Unit,
     onPasteLink: () -> Unit,
+    onDetailsOnly: () -> Unit,
     onClearAttachment: () -> Unit,
     onLinkChange: (String) -> Unit,
 ) {
@@ -498,7 +502,16 @@ private fun AttachmentPicker(
                     AppIcon(AppIcons.Link, null, Modifier.padding(end = DsSpace.space8))
                     Text(stringResource(R.string.feature_documents_paste_link))
                 }
+                OutlinedButton(onClick = onDetailsOnly) {
+                    AppIcon(AppIcons.StickyNote, null, Modifier.padding(end = DsSpace.space8))
+                    Text(stringResource(R.string.feature_documents_details_only))
+                }
             }
+        }
+        Attachment.None -> Row(verticalAlignment = Alignment.CenterVertically) {
+            AppIcon(AppIcons.StickyNote, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(stringResource(R.string.feature_documents_no_file), Modifier.weight(1f).padding(horizontal = DsSpace.space12))
+            TextButton(onClick = onClearAttachment, enabled = !uiState.isSaving) { Text(stringResource(R.string.feature_documents_change)) }
         }
         is Attachment.File -> Row(verticalAlignment = Alignment.CenterVertically) {
             AppIcon(AppIcons.AttachFile, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -565,6 +578,7 @@ private fun EditDocumentScreenPreview() {
             onTakePhoto = {},
             onChooseFile = {},
             onPasteLink = {},
+            onDetailsOnly = {},
             onClearAttachment = {},
             onTitleChange = {},
             onLinkChange = {},

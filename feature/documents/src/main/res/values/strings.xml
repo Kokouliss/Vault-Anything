@@ -52,6 +52,8 @@
     <string name="feature_documents_take_photo">Take photo</string>
     <string name="feature_documents_choose_file">Choose file</string>
     <string name="feature_documents_paste_link">Paste link</string>
+    <string name="feature_documents_details_only">Only details</string>
+    <string name="feature_documents_no_file">No file: only the details below.</string>
     <string name="feature_documents_change">Change</string>
     <string name="feature_documents_link_label">Web address</string>
     <string name="feature_documents_link_invalid">Enter a full web address, for example https://gov.gr</string>

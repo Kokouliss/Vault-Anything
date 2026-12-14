@@ -52,6 +52,8 @@
     <string name="feature_documents_take_photo">Φωτογραφία</string>
     <string name="feature_documents_choose_file">Επιλογή αρχείου</string>
     <string name="feature_documents_paste_link">Επικόλληση συνδέσμου</string>
+    <string name="feature_documents_details_only">Μόνο στοιχεία</string>
+    <string name="feature_documents_no_file">Χωρίς αρχείο: μόνο τα στοιχεία από κάτω.</string>
     <string name="feature_documents_change">Αλλαγή</string>
     <string name="feature_documents_link_label">Διεύθυνση ιστού</string>
     <string name="feature_documents_link_invalid">Γράψε μια πλήρη διεύθυνση ιστού, για παράδειγμα https://gov.gr</string>

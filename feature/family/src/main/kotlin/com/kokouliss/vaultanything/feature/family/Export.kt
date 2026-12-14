@@ -42,7 +42,7 @@ internal suspend fun exportDocuments(
             coroutineContext.ensureActive()
             val owner = space.member(document.ownerId)?.name ?: document.ownerId
             var entry: String? = null
-            if (document.link == null) {
+            if (document.kind.hasFile) {
                 val path = fetch(document)
                 if (path == null) {
                     missing++

@@ -39,6 +39,9 @@ interface DocumentRepository {
     /** [link] must already be normalized with `normalizeLink`. Works offline. */
     suspend fun addLink(spaceId: String, ownerId: String, title: String, link: String, details: DocumentDetails): String
 
+    /** A document with nothing but its details: no file and no link. Works offline. */
+    suspend fun addNote(spaceId: String, ownerId: String, title: String, details: DocumentDetails): String
+
     /**
      * Uploads the file at [sourceUri], a content or file URI this app may read, as a document that
      * belongs to [ownerId]. Needs a connection. The document shows up at once and says it is still

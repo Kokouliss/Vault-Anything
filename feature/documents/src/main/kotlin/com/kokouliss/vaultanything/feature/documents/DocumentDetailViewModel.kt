@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.kokouliss.vaultanything.core.domain.model.Document
 import com.kokouliss.vaultanything.core.domain.model.Share
+import com.kokouliss.vaultanything.core.domain.model.Space
 import com.kokouliss.vaultanything.core.domain.repository.ActivityRepository
 import com.kokouliss.vaultanything.core.domain.repository.AuthRepository
 import com.kokouliss.vaultanything.core.domain.repository.AddResult
@@ -55,8 +56,8 @@ internal sealed interface DocumentDetailUiState {
 internal class DocumentDetailViewModel @AssistedInject constructor(
     @Assisted private val key: DocumentDetailKey,
     private val documentRepository: DocumentRepository,
-    spaceRepository: SpaceRepository,
-    authRepository: AuthRepository,
+    private val spaceRepository: SpaceRepository,
+    private val authRepository: AuthRepository,
     private val lockRepository: LockRepository,
     activityRepository: ActivityRepository,
 ) : ViewModel() {
@@ -90,6 +91,22 @@ internal class DocumentDetailViewModel @AssistedInject constructor(
     val shares: StateFlow<List<Share>> = ready.map { it.document }.distinctUntilChangedBy { it.id }
         .flatMapLatest { documentRepository.observeShares(it) }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+
+    /**
+     * The spaces this document can move to: the others this member is in where they may change the
+     * owner's documents. None for someone who may not edit it, or for another's locked document,
+     * which only its owner may add locked.
+     */
+    val targetSpaces: StateFlow<List<Space>> = combine(ready, spaceRepository.observeSpaces(), authRepository.currentUser) { state, spaces, user ->
+        if (user == null || !state.canEdit || (state.document.isLocked && !state.isOwner)) {
+            emptyList()
+        } else {
+            spaces.filter { it.id != key.spaceId && it.canManageDocumentsOf(user.id, state.document.ownerId) }
+        }
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+
+    /** Moves the document to [toSpaceId]. False when it could not be done; the document then stays as it was. */
+    suspend fun move(toSpaceId: String): Boolean = documentRepository.move(ready.first().document, toSpaceId)
 
     private val keptState = MutableStateFlow(false)
 

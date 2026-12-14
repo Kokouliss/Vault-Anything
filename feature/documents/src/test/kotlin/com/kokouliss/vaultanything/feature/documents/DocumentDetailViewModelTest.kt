@@ -94,6 +94,24 @@ class DocumentDetailViewModelTest {
     }
 
     @Test
+    fun `a document can move to the other spaces its owner is in, unless it is another's and locked`() = runTest {
+        val cousins = Space("s2", "Cousins", "u1", "EFGH2345", listOf(Member("u1", "Panos", Role.ADULT), Member("u3", "Nikos")), emptyList())
+        val work = Space("s3", "Work", "u1", "JKLM2345", listOf(Member("u1", "Panos", Role.ADULT)), emptyList())
+        spaces.otherSpaces = listOf(cousins, work)
+        val panos = User("u1", "Panos", null)
+        val viewModel = viewModel("d1", panos)
+        viewModel.targetSpaces.test {
+            // Nikos's report goes only where Nikos is.
+            assertThat(expectMostRecentItem()).containsExactly(cousins)
+        }
+        assertThat(viewModel.move("s2")).isTrue()
+        assertThat(documents.moved).containsExactly("d1" to "s2")
+
+        documents.documents.value = listOf(Document("d3", "s1", "u3", "Diary", DocumentKind.FILE, DocumentDetails(), isLocked = true))
+        viewModel("d3", panos).targetSpaces.test { assertThat(expectMostRecentItem()).isEmpty() }
+    }
+
+    @Test
     fun `a deleted document closes the screen`() = runTest {
         val viewModel = viewModel("d1", User("u3", "Nikos", null))
         viewModel.uiState.test {

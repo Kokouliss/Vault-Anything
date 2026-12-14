@@ -59,6 +59,16 @@ object AppIcons {
     val Slideshow = R.drawable.core_ui_ic_slideshow
     val TextSnippet = R.drawable.core_ui_ic_text_snippet
     val StickyNote = R.drawable.core_ui_ic_sticky_note
+    val Hospital = R.drawable.core_ui_ic_local_hospital
+    val Home = R.drawable.core_ui_ic_home
+    val Car = R.drawable.core_ui_ic_directions_car
+    val School = R.drawable.core_ui_ic_school
+    val Bank = R.drawable.core_ui_ic_account_balance
+    val Pets = R.drawable.core_ui_ic_pets
+    val Work = R.drawable.core_ui_ic_work
+    val Flight = R.drawable.core_ui_ic_flight
+    val Shield = R.drawable.core_ui_ic_verified_user
+    val Receipt = R.drawable.core_ui_ic_receipt
 }
 
 /** Pass null as [contentDescription] only when the icon sits next to text that says the same. */

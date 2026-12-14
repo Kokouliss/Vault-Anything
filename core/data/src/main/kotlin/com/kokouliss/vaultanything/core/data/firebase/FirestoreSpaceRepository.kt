@@ -168,6 +168,10 @@ internal class FirestoreSpaceRepository @Inject constructor(
         spaces.document(spaceId).update(Fields.CATEGORY_PARENTS, parents).logFailure("set the category parents")
     }
 
+    override suspend fun setCategoryIcons(spaceId: String, icons: Map<String, String>) {
+        spaces.document(spaceId).update(Fields.CATEGORY_ICONS, icons).logFailure("set the category icons")
+    }
+
     override suspend fun setRole(spaceId: String, memberId: String, role: Role) {
         spaces.document(spaceId)
             .update(FieldPath.of(Fields.MEMBERS, memberId, Fields.ROLE), role.key)

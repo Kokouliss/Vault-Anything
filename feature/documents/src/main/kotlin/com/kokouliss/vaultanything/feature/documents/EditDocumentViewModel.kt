@@ -62,6 +62,7 @@ internal data class EditDocumentUiState(
     /** The space's list to pick from, and which of them sit under which. */
     val categories: List<String> = emptyList(),
     val categoryParents: Map<String, String> = emptyMap(),
+    val categoryIcons: Map<String, String> = emptyMap(),
     /** Adults may add to the space's list from here. */
     val canAddCategory: Boolean = false,
     /** What each category asks for, from the space. */
@@ -136,6 +137,7 @@ internal class EditDocumentViewModel @AssistedInject constructor(
                         ownerId = owner,
                         categories = space.categories,
                         categoryParents = space.categoryParents,
+                        categoryIcons = space.categoryIcons,
                         categoryFields = space.categoryFields,
                         canAddCategory = space.isAdult(user.id),
                         attachment = when {
@@ -158,6 +160,7 @@ internal class EditDocumentViewModel @AssistedInject constructor(
                         existingFileName = document.fileName,
                         categories = space.categories,
                         categoryParents = space.categoryParents,
+                        categoryIcons = space.categoryIcons,
                         categoryFields = space.categoryFields,
                         canAddCategory = space.isAdult(user.id),
                         category = document.details.category,

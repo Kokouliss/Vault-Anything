@@ -40,6 +40,8 @@ data class Space(
      * A parent's chip covers its children's documents. The adults edit it.
      */
     val categoryParents: Map<String, String> = emptyMap(),
+    /** The icon of each category, by the keys of DEFAULT_CATEGORY_ICONS; absent means the built-in one. The adults edit it. */
+    val categoryIcons: Map<String, String> = emptyMap(),
 ) {
     fun member(id: String): Member? = members.firstOrNull { it.id == id }
 
@@ -47,6 +49,8 @@ data class Space(
     val shownCategories: List<String> get() = categories.filter { it !in hiddenCategories }
 
     fun parentOf(category: String): String? = categoryParents[category]
+
+    fun iconOf(category: String): String = iconKeyOf(category, categoryIcons)
 
     fun childrenOf(parent: String): List<String> = categories.filter { categoryParents[it] == parent }
 

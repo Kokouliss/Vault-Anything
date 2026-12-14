@@ -24,6 +24,23 @@ val DEFAULT_CATEGORY_FIELDS: Map<String, List<String>> = mapOf(
     "school" to listOf("school", "grade"),
     "finance" to listOf("amount", "number", "payee"),
 )
+/**
+ * The icon each built-in category shows, as a key the database stores; CATEGORY_ICONS in core/ui
+ * draws them. A family picks any category's icon from that set; a category without one shows a folder.
+ */
+val DEFAULT_CATEGORY_ICONS: Map<String, String> = mapOf(
+    "identity" to "badge",
+    "health" to "health",
+    "home" to "home",
+    "car" to "car",
+    "school" to "school",
+    "finance" to "finance",
+)
+const val DEFAULT_CATEGORY_ICON = "folder"
+
+/** The icon key of [category]: the family's pick, else the built-in one, else a folder. */
+fun iconKeyOf(category: String, icons: Map<String, String>): String = icons[category] ?: DEFAULT_CATEGORY_ICONS[category] ?: DEFAULT_CATEGORY_ICON
+
 const val MAX_FIELDS = 10
 const val MAX_FIELD_LENGTH = 30
 const val MAX_FIELD_VALUE_LENGTH = 100

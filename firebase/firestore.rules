@@ -46,7 +46,7 @@ service cloud.firestore {
     }
 
     function validSpace(space) {
-      return space.keys().hasOnly(['name', 'ownerId', 'memberIds', 'members', 'inviteCode', 'invitedEmails', 'categories', 'categoryFields', 'hiddenCategories', 'categoryParents', 'createdAt'])
+      return space.keys().hasOnly(['name', 'ownerId', 'memberIds', 'members', 'inviteCode', 'invitedEmails', 'categories', 'categoryFields', 'hiddenCategories', 'categoryParents', 'categoryIcons', 'createdAt'])
         && space.name is string && space.name.size() > 0 && space.name.size() <= 60
         && space.ownerId is string
         && space.memberIds is list
@@ -63,6 +63,8 @@ service cloud.firestore {
         && (!('hiddenCategories' in space) || (space.hiddenCategories is list && space.hiddenCategories.size() <= 20))
         // Which category sits under which, child to parent.
         && (!('categoryParents' in space) || (space.categoryParents is map && space.categoryParents.size() <= 20))
+        // The icon key of each category.
+        && (!('categoryIcons' in space) || (space.categoryIcons is map && space.categoryIcons.size() <= 20))
         // The owner is always an adult.
         && roleOf(space, space.ownerId) == 'adult';
     }
@@ -293,7 +295,7 @@ service cloud.firestore {
 
       // An adult changes what documents are kept under, what each category asks for and which are switched off, and nothing else (validSpace checks the shape).
       function editsCategories() {
-        return isAdult(resource.data) && changedFields().hasOnly(['categories', 'categoryFields', 'hiddenCategories', 'categoryParents']);
+        return isAdult(resource.data) && changedFields().hasOnly(['categories', 'categoryFields', 'hiddenCategories', 'categoryParents', 'categoryIcons']);
       }
 
       // The documents of the family. Children see their own; adults see everyone's and manage the children's.

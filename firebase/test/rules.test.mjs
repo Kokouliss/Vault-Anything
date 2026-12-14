@@ -369,6 +369,10 @@ test("an adult edits the family's categories; a child does not, and the list has
   await assertSucceeds(updateDoc(doc(member(), SPACE), { categoryParents: { Dentist: 'health' } }));
   await assertFails(updateDoc(doc(kid(), SPACE), { categoryParents: { Dentist: 'finance' } }));
   await assertFails(updateDoc(doc(member(), SPACE), { categoryParents: ['Dentist'] }));
+  // And the icons.
+  await assertSucceeds(updateDoc(doc(member(), SPACE), { categoryIcons: { health: 'pets' } }));
+  await assertFails(updateDoc(doc(kid(), SPACE), { categoryIcons: { health: 'work' } }));
+  await assertFails(updateDoc(doc(member(), SPACE), { categoryIcons: 'pets' }));
 });
 
 test('the owner hands the space to a member on the way out, who becomes an adult', async () => {

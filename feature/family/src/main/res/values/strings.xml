@@ -89,6 +89,10 @@
     <string name="feature_family_remove_member_confirm_text">%1$s loses access to this space and their documents in it are deleted. The invite code changes so the old one cannot be used to rejoin.</string>
     <string name="feature_family_remove">Remove</string>
 
+    <string name="feature_family_view">View</string>
+    <string name="feature_family_view_sheets">Sheets</string>
+    <string name="feature_family_view_compact">Compact</string>
+    <string name="feature_family_view_grid">Grid</string>
     <string name="feature_family_selected">Selected</string>
     <string name="feature_family_clear_selection">Clear selection</string>
     <string name="feature_family_delete_documents_text">They are removed for every member. This cannot be undone.</string>

@@ -13,6 +13,8 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
@@ -45,7 +47,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalConfiguration
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -71,8 +72,8 @@ import com.kokouliss.vaultanything.core.ui.component.fieldLabel
 import com.kokouliss.vaultanything.core.ui.component.expiryLabel
 import com.kokouliss.vaultanything.core.ui.component.rings
 import com.kokouliss.vaultanything.core.ui.component.markName
+import com.kokouliss.vaultanything.core.ui.settings.ListStyle
 import com.kokouliss.vaultanything.core.ui.settings.SheetSettings
-import com.kokouliss.vaultanything.core.ui.settings.sheetSettings
 import com.kokouliss.vaultanything.core.ui.theme.markColor
 import com.kokouliss.vaultanything.core.ui.theme.memberAccent
 import com.kokouliss.vaultanything.core.ui.theme.pressboardColors
@@ -103,6 +104,8 @@ internal fun Documents(
     /** The sheets picked out by holding one down; a tap then picks or unpicks instead of opening. */
     selected: Set<String> = emptySet(),
     onToggleSelect: (String) -> Unit = {},
+    /** How the sheets read and lie, as this phone chose. */
+    settings: SheetSettings = SheetSettings(),
 ) {
     val members = state.visibleMembers
     val names = members.associate { it.id to it.name }
@@ -113,9 +116,6 @@ internal fun Documents(
     }
     val board = pressboardColors()
     val locale = LocalConfiguration.current.locales[0]
-    // Read once per visit: Settings is another page, so coming back reads the new choice.
-    val context = LocalContext.current
-    val sheetSettings = remember { sheetSettings(context) }
     Column(
         Modifier
             .fillMaxSize()
@@ -167,19 +167,30 @@ internal fun Documents(
                     )
                 }
             }
+            val sheet: @Composable (Document, Modifier) -> Unit = { document, modifier ->
+                DocumentSheet(
+                    document = document,
+                    ownerName = names[document.ownerId].takeIf { members.size > 1 },
+                    owner = ownerColor(document),
+                    today = state.today,
+                    onClick = { if (selected.isEmpty()) onOpenDocument(document.id) else onToggleSelect(document.id) },
+                    modifier = modifier,
+                    settings = settings,
+                    isSelected = document.id in selected,
+                    onLongClick = { onToggleSelect(document.id) },
+                )
+            }
             val sheets: LazyListScope.(List<Document>) -> Unit = { documents ->
-                items(documents, key = { it.id }) { document ->
-                    DocumentSheet(
-                        document = document,
-                        ownerName = names[document.ownerId].takeIf { members.size > 1 },
-                        owner = ownerColor(document),
-                        today = state.today,
-                        onClick = { if (selected.isEmpty()) onOpenDocument(document.id) else onToggleSelect(document.id) },
-                        modifier = Modifier.animateItem(),
-                        settings = sheetSettings,
-                        isSelected = document.id in selected,
-                        onLongClick = { onToggleSelect(document.id) },
-                    )
+                if (settings.style == ListStyle.GRID) {
+                    // Two to a row; an odd last one keeps its half.
+                    items(documents.chunked(2), key = { it.first().id }) { pair ->
+                        Row(Modifier.animateItem(), horizontalArrangement = Arrangement.spacedBy(DsSpace.space8)) {
+                            pair.forEach { document -> sheet(document, Modifier.weight(1f)) }
+                            if (pair.size == 1) Spacer(Modifier.weight(1f))
+                        }
+                    }
+                } else {
+                    items(documents, key = { it.id }) { document -> sheet(document, Modifier.animateItem()) }
                 }
             }
             val groups = if (timeline) null else state.groups
@@ -457,22 +468,39 @@ private fun DocumentSheet(
 ) {
     val favoriteLabel = stringResource(R.string.feature_family_favorite)
     val lockedLabel = stringResource(R.string.feature_family_locked)
+    // A picked sheet wears a tick where its thumbnail was.
+    val tick: @Composable (Modifier) -> Unit = { size ->
+        Box(size.clip(MaterialTheme.shapes.small).background(MaterialTheme.colorScheme.primary), contentAlignment = Alignment.Center) {
+            AppIcon(AppIcons.Check, stringResource(R.string.feature_family_selected), tint = MaterialTheme.colorScheme.onPrimary)
+        }
+    }
+    val marks: @Composable () -> Unit = {
+        Row {
+            if (document.isLocked) AppIcon(AppIcons.Lock, lockedLabel, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+            if (document.isFavorite) AppIcon(AppIcons.Star, favoriteLabel, tint = MaterialTheme.colorScheme.primary)
+            document.details.mark?.let { AppIcon(AppIcons.Flag, markName(it), tint = markColor(it)) }
+        }
+    }
+    val hasMarks = document.isFavorite || document.isLocked || document.details.mark != null
     SheetCard(modifier.fillMaxWidth().semantics { selected = isSelected }, owner = owner, strapped = document.isLocked, onClick = onClick, onLongClick = onLongClick) {
-        ListItem(
+        when (settings.style) {
+            // The thumbnail on top, the title under it, the marks under that: a half-width column is too narrow to share a line.
+            ListStyle.GRID -> Column(Modifier.padding(DsSpace.space8), verticalArrangement = Arrangement.spacedBy(DsSpace.space8)) {
+                val top = Modifier.fillMaxWidth().aspectRatio(4f / 3f)
+                if (isSelected) tick(top) else DocumentThumbnail(document, top)
+                Text(document.title, style = MaterialTheme.typography.titleMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                if (hasMarks) marks()
+            }
+            // One line: the title, and the marks.
+            ListStyle.COMPACT -> ListItem(
+                colors = ListItemDefaults.colors(containerColor = Color.Transparent),
+                leadingContent = if (isSelected) ({ tick(Modifier.size(DsSpace.sizeIconMd)) }) else null,
+                headlineContent = { Text(document.title, style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                trailingContent = if (hasMarks) marks else null,
+            )
+            ListStyle.SHEETS -> ListItem(
             colors = ListItemDefaults.colors(containerColor = Color.Transparent),
-            // A picked sheet wears a tick where its thumbnail was.
-            leadingContent = {
-                if (isSelected) {
-                    Box(
-                        Modifier.size(DsSpace.sizeRowLg).clip(MaterialTheme.shapes.small).background(MaterialTheme.colorScheme.primary),
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        AppIcon(AppIcons.Check, stringResource(R.string.feature_family_selected), tint = MaterialTheme.colorScheme.onPrimary)
-                    }
-                } else {
-                    DocumentThumbnail(document)
-                }
-            },
+            leadingContent = { if (isSelected) tick(Modifier.size(DsSpace.sizeRowLg)) else DocumentThumbnail(document) },
             headlineContent = {
                 Text(document.title, style = MaterialTheme.typography.titleMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
             },
@@ -494,18 +522,9 @@ private fun DocumentSheet(
                     if (fields.isNotEmpty() && !settings.short) Text(fields.joinToString(" · "), maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
             },
-            trailingContent = if (document.isFavorite || document.isLocked || document.details.mark != null) {
-                {
-                    Row {
-                        if (document.isLocked) AppIcon(AppIcons.Lock, lockedLabel, tint = MaterialTheme.colorScheme.onSurfaceVariant)
-                        if (document.isFavorite) AppIcon(AppIcons.Star, favoriteLabel, tint = MaterialTheme.colorScheme.primary)
-                        document.details.mark?.let { AppIcon(AppIcons.Flag, markName(it), tint = markColor(it)) }
-                    }
-                }
-            } else {
-                null
-            },
-        )
+            trailingContent = if (hasMarks) marks else null,
+            )
+        }
     }
 }
 

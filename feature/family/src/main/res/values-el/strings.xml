@@ -89,6 +89,10 @@
     <string name="feature_family_remove_member_confirm_text">%1$s χάνει την πρόσβαση σε αυτόν τον χώρο και τα έγγραφά του μέσα σε αυτόν διαγράφονται. Ο κωδικός πρόσκλησης αλλάζει, ώστε ο παλιός να μην μπορεί να χρησιμοποιηθεί ξανά.</string>
     <string name="feature_family_remove">Αφαίρεση</string>
 
+    <string name="feature_family_view">Προβολή</string>
+    <string name="feature_family_view_sheets">Φύλλα</string>
+    <string name="feature_family_view_compact">Συμπτυγμένα</string>
+    <string name="feature_family_view_grid">Πλέγμα</string>
     <string name="feature_family_selected">Επιλεγμένο</string>
     <string name="feature_family_clear_selection">Καθαρισμός επιλογής</string>
     <string name="feature_family_delete_documents_text">Αφαιρούνται για όλα τα μέλη. Δεν μπορεί να αναιρεθεί.</string>

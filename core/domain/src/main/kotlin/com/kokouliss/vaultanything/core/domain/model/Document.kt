@@ -210,12 +210,18 @@ fun parseTags(input: String): List<String> = input.split(',', '\n')
     .distinctBy { it.folded() }
     .take(MAX_TAGS)
 
-/** True when [query] is found in the title, the tags, the note, the fields, the file name or the words read off it, accents and case aside. */
+/**
+ * True when [query] is found in the title, the tags, the note, the fields, the categories (by the name
+ * stored: a family's own as typed, a built-in one by its key), the file name or the words read off it,
+ * accents and case aside.
+ */
 fun Document.matches(query: String): Boolean {
     val needle = query.folded().trim()
     if (needle.isEmpty()) return true
-    return sequenceOf(title, details.note.orEmpty(), fileName.orEmpty(), details.tags.joinToString(" "), details.fields.values.joinToString(" "), text.orEmpty())
-        .any { needle in it.folded() }
+    return sequenceOf(
+        title, details.note.orEmpty(), fileName.orEmpty(), details.tags.joinToString(" "),
+        details.fields.values.joinToString(" "), details.allCategories.joinToString(" "), text.orEmpty(),
+    ).any { needle in it.folded() }
 }
 
 private val WEB_SCHEME = Regex("^[A-Za-z][A-Za-z0-9+.-]*://")

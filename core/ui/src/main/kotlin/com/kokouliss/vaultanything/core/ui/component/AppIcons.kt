@@ -69,6 +69,7 @@ object AppIcons {
     val Flight = R.drawable.core_ui_ic_flight
     val Shield = R.drawable.core_ui_ic_verified_user
     val Receipt = R.drawable.core_ui_ic_receipt
+    val Flag = R.drawable.core_ui_ic_flag
 }
 
 /** Pass null as [contentDescription] only when the icon sits next to text that says the same. */

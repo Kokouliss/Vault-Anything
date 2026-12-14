@@ -75,11 +75,13 @@ import com.kokouliss.vaultanything.core.ui.component.pageWidth
 import com.kokouliss.vaultanything.core.ui.settings.LockGrace
 import com.kokouliss.vaultanything.core.ui.settings.PictureSize
 import com.kokouliss.vaultanything.core.ui.settings.SheetSettings
+import com.kokouliss.vaultanything.core.ui.settings.animationsOff
 import com.kokouliss.vaultanything.core.ui.settings.appLock
 import com.kokouliss.vaultanything.core.ui.settings.autoCrop
 import com.kokouliss.vaultanything.core.ui.settings.lockGrace
 import com.kokouliss.vaultanything.core.ui.settings.pdfOutside
 import com.kokouliss.vaultanything.core.ui.settings.pictureSize
+import com.kokouliss.vaultanything.core.ui.settings.saveAnimationsOff
 import com.kokouliss.vaultanything.core.ui.settings.saveAppLock
 import com.kokouliss.vaultanything.core.ui.settings.saveAutoCrop
 import com.kokouliss.vaultanything.core.ui.settings.saveLockGrace
@@ -151,6 +153,7 @@ internal fun ProfileRoute(
     var pictures by remember { mutableStateOf(pictureSize(context)) }
     var sheets by remember { mutableStateOf(sheetSettings(context)) }
     var pdfsOutside by remember { mutableStateOf(pdfOutside(context)) }
+    var still by remember { mutableStateOf(animationsOff(context)) }
     var cropsByItself by remember { mutableStateOf(autoCrop(context)) }
     var locksApp by remember { mutableStateOf(appLock(context)) }
     var grace by remember { mutableStateOf(lockGrace(context)) }
@@ -166,6 +169,11 @@ internal fun ProfileRoute(
         onNightModeChange = { mode ->
             nightMode = mode
             saveNightMode(context, mode)
+        },
+        animationsOff = still,
+        onAnimationsOffChange = { off ->
+            still = off
+            saveAnimationsOff(context, off)
         },
         pictureSize = pictures,
         onPictureSizeChange = { size ->
@@ -246,6 +254,9 @@ internal fun ProfileScreen(
     nightMode: Int,
     onLanguageChange: (String) -> Unit,
     onNightModeChange: (Int) -> Unit,
+    /** The app's own "remove animations", on top of the phone's. */
+    animationsOff: Boolean = false,
+    onAnimationsOffChange: (Boolean) -> Unit = {},
     pictureSize: PictureSize,
     onPictureSizeChange: (PictureSize) -> Unit,
     sheets: SheetSettings,
@@ -338,6 +349,12 @@ internal fun ProfileScreen(
                 options = NightModes.map { (mode, label) -> mode to stringResource(label) },
                 selected = nightMode,
                 onSelect = onNightModeChange,
+            )
+            ChoiceRow(
+                title = stringResource(R.string.feature_auth_animations),
+                options = listOf(false to stringResource(R.string.feature_auth_animations_phone), true to stringResource(R.string.feature_auth_animations_off)),
+                selected = animationsOff,
+                onSelect = onAnimationsOffChange,
             )
             ChoiceRow(
                 title = stringResource(R.string.feature_auth_language),

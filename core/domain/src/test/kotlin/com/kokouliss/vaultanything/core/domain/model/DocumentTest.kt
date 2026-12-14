@@ -47,4 +47,18 @@ class DocumentTest {
         assertThat(normalizeLink("not a link")).isNull()
         assertThat(normalizeLink("mailto:a@b.com")).isNull()
     }
+
+    @Test
+    fun `a file's type comes from what the picker said, else from its name`() {
+        assertThat(fileTypeOf("application/pdf", "x.bin")).isEqualTo(FileType.PDF)
+        assertThat(fileTypeOf("application/vnd.openxmlformats-officedocument.wordprocessingml.document", null)).isEqualTo(FileType.WORD)
+        assertThat(fileTypeOf("application/vnd.oasis.opendocument.text", null)).isEqualTo(FileType.WORD)
+        assertThat(fileTypeOf("application/vnd.ms-excel", null)).isEqualTo(FileType.SHEET)
+        assertThat(fileTypeOf("application/vnd.openxmlformats-officedocument.presentationml.presentation", null)).isEqualTo(FileType.SLIDES)
+        assertThat(fileTypeOf("text/plain", null)).isEqualTo(FileType.TEXT)
+        assertThat(fileTypeOf("application/octet-stream", "Bill.XLSX")).isEqualTo(FileType.SHEET)
+        assertThat(fileTypeOf(null, "notes.txt")).isEqualTo(FileType.TEXT)
+        assertThat(fileTypeOf("application/octet-stream", "archive.zip")).isEqualTo(FileType.OTHER)
+        assertThat(fileTypeOf(null, null)).isEqualTo(FileType.OTHER)
+    }
 }

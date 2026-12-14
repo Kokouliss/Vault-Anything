@@ -22,6 +22,8 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.kokouliss.vaultanything.core.domain.model.Document
 import com.kokouliss.vaultanything.core.domain.model.DocumentKind
+import com.kokouliss.vaultanything.core.domain.model.FileType
+import com.kokouliss.vaultanything.core.domain.model.fileTypeOf
 import com.kokouliss.vaultanything.core.domain.model.ImageData
 import com.kokouliss.vaultanything.core.ui.R
 import ds.tokens.DsSpace
@@ -41,12 +43,20 @@ private val BUILT_IN_CATEGORIES = mapOf(
 @Composable
 fun categoryLabel(category: String): String = BUILT_IN_CATEGORIES[category]?.let { stringResource(it) } ?: category
 
-/** The icon of a document without a picture of its own. */
-val DocumentKind.icon: Int
-    @DrawableRes get() = when (this) {
-        DocumentKind.FILE -> AppIcons.Document
-        DocumentKind.IMAGE -> AppIcons.Image
+/** The icon of a document without a picture of its own: a link, or the kind of file it is. */
+val Document.icon: Int
+    @DrawableRes get() = when (kind) {
         DocumentKind.LINK -> AppIcons.Link
+        DocumentKind.IMAGE -> AppIcons.Image
+        DocumentKind.FILE -> when (fileTypeOf(mimeType, fileName)) {
+            FileType.PDF -> AppIcons.PictureAsPdf
+            FileType.PICTURE -> AppIcons.Image
+            FileType.WORD -> AppIcons.Article
+            FileType.SHEET -> AppIcons.Table
+            FileType.SLIDES -> AppIcons.Slideshow
+            FileType.TEXT -> AppIcons.TextSnippet
+            FileType.OTHER -> AppIcons.Document
+        }
     }
 
 /** Decoded once per picture. Thumbnails are a few kilobytes, so decoding them here is quicker than a round trip. */
@@ -65,7 +75,7 @@ fun DocumentThumbnail(document: Document, modifier: Modifier = Modifier, size: D
         if (bitmap != null) {
             Image(bitmap, contentDescription = null, modifier = Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
         } else {
-            AppIcon(document.kind.icon, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+            AppIcon(document.icon, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }
 }

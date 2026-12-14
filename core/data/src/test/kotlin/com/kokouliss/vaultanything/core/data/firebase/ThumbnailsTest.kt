@@ -1,6 +1,7 @@
 package com.kokouliss.vaultanything.core.data.firebase
 
 import com.google.common.truth.Truth.assertThat
+import com.kokouliss.vaultanything.core.domain.model.fitWithin
 import org.junit.Test
 
 class ThumbnailsTest {

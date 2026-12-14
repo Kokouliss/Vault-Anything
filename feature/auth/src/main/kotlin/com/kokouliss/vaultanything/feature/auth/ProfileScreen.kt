@@ -70,6 +70,9 @@ import com.kokouliss.vaultanything.core.ui.component.PersonStamp
 import com.kokouliss.vaultanything.core.ui.component.PinDialog
 import com.kokouliss.vaultanything.core.ui.component.TextInputDialog
 import com.kokouliss.vaultanything.core.ui.component.pageWidth
+import com.kokouliss.vaultanything.core.ui.settings.PictureSize
+import com.kokouliss.vaultanything.core.ui.settings.pictureSize
+import com.kokouliss.vaultanything.core.ui.settings.savePictureSize
 import com.kokouliss.vaultanything.core.ui.theme.VaultAnythingTheme
 import java.time.Instant
 import java.time.ZoneId
@@ -86,6 +89,14 @@ private val Languages = listOf("en" to "English", "el" to "Ελληνικά")
 
 /** The tag that means "follow the phone's language". */
 private const val SYSTEM_LANGUAGE = ""
+
+/** How big a photo is kept, from Settings; the label says the pixels. */
+private val PictureSizes = listOf(
+    PictureSize.SMALL to R.string.feature_auth_picture_small,
+    PictureSize.MEDIUM to R.string.feature_auth_picture_medium,
+    PictureSize.LARGE to R.string.feature_auth_picture_large,
+    PictureSize.ORIGINAL to R.string.feature_auth_picture_original,
+)
 
 /** The choices under Appearance: an AppCompatDelegate night mode and its label. */
 private val NightModes = listOf(
@@ -116,6 +127,7 @@ internal fun ProfileRoute(
     // Kept here as well: a choice that looks the same as before, such as Light on a light phone,
     // does not restart the activity.
     var nightMode by remember { mutableIntStateOf(AppCompatDelegate.getDefaultNightMode()) }
+    var pictures by remember { mutableStateOf(pictureSize(context)) }
     ProfileScreen(
         user = user,
         // Not observed: choosing a language restarts the activity, which reads this again.
@@ -127,6 +139,11 @@ internal fun ProfileRoute(
         onNightModeChange = { mode ->
             nightMode = mode
             saveNightMode(context, mode)
+        },
+        pictureSize = pictures,
+        onPictureSizeChange = { size ->
+            pictures = size
+            savePictureSize(context, size)
         },
         color = color,
         onColorChange = viewModel::setColor,
@@ -170,6 +187,8 @@ internal fun ProfileScreen(
     nightMode: Int,
     onLanguageChange: (String) -> Unit,
     onNightModeChange: (Int) -> Unit,
+    pictureSize: PictureSize,
+    onPictureSizeChange: (PictureSize) -> Unit,
     color: String?,
     onColorChange: (String?) -> Unit,
     onSignOut: () -> Unit,
@@ -259,6 +278,13 @@ internal fun ProfileScreen(
                 supportingContent = { Text(stringResource(R.string.feature_auth_color_hint)) },
                 trailingContent = { PersonStamp(name, color, "", size = DsSpace.sizeControlMd) },
                 modifier = Modifier.clickable(role = Role.Button, onClick = { pickingColor = true }),
+            )
+            ChoiceRow(
+                title = stringResource(R.string.feature_auth_picture_size),
+                options = PictureSizes.map { (size, label) -> size to stringResource(label) },
+                selected = pictureSize,
+                onSelect = onPictureSizeChange,
+                hint = stringResource(R.string.feature_auth_picture_size_hint),
             )
             HorizontalDivider(Modifier.padding(top = DsSpace.space8))
 
@@ -713,6 +739,8 @@ private fun ProfileScreenPreview() {
             nightMode = AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM,
             onLanguageChange = {},
             onNightModeChange = {},
+            pictureSize = PictureSize.DEFAULT,
+            onPictureSizeChange = {},
             color = null,
             onColorChange = {},
             onSignOut = {},

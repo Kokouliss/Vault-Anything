@@ -39,6 +39,12 @@
     <string name="feature_auth_appearance_light">Φωτεινή</string>
     <string name="feature_auth_appearance_dark">Σκούρα</string>
     <string name="feature_auth_language">Γλώσσα</string>
+    <string name="feature_auth_picture_size">Μέγεθος φωτογραφιών</string>
+    <string name="feature_auth_picture_size_hint">Οι φωτογραφίες και οι εικόνες από τη συλλογή γίνονται τόσο μεγάλες όταν προστίθενται. Οι σαρώσεις και τα PDF μένουν όπως είναι.</string>
+    <string name="feature_auth_picture_small">Μικρό, 1200 px</string>
+    <string name="feature_auth_picture_medium">Μεσαίο, 2000 px</string>
+    <string name="feature_auth_picture_large">Μεγάλο, 3000 px</string>
+    <string name="feature_auth_picture_original">Όπως τραβήχτηκε</string>
     <string name="feature_auth_color">Το χρώμα σου</string>
     <string name="feature_auth_color_hint">Το παίρνουν τα κουμπιά και οι σημειώσεις σου, και το βλέπει η οικογένειά σου στα έγγραφά σου.</string>
     <string name="feature_auth_color_app">Το χρώμα της εφαρμογής</string>

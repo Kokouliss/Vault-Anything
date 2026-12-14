@@ -1,6 +1,7 @@
 package com.kokouliss.vaultanything.core.domain.model
 
 import java.text.Normalizer
+import kotlin.math.roundToInt
 
 /**
  * The categories every space starts with, as the keys the database stores, so each phone shows
@@ -49,6 +50,14 @@ fun fileTypeOf(mimeType: String?, fileName: String?): FileType {
         else -> null
     }
     return byMime ?: EXTENSION_TYPES[fileName?.substringAfterLast('.', "")?.lowercase()] ?: FileType.OTHER
+}
+
+/** Scales [width] x [height] down so the longer side is at most [maxPx]. Never scales up. */
+fun fitWithin(width: Int, height: Int, maxPx: Int): Pair<Int, Int> {
+    val longest = maxOf(width, height)
+    if (longest <= maxPx) return width to height
+    val scale = maxPx.toFloat() / longest
+    return (width * scale).roundToInt().coerceAtLeast(1) to (height * scale).roundToInt().coerceAtLeast(1)
 }
 
 /** JPEG bytes. Compared by content, so a document whose picture did not change is equal to itself. */

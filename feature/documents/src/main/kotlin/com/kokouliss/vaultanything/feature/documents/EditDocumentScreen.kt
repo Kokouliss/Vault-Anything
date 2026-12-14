@@ -175,7 +175,12 @@ internal fun EditDocumentRoute(viewModel: EditDocumentViewModel, onBack: () -> U
         onNoteChange = viewModel::setNote,
         onFavoriteChange = viewModel::setFavorite,
         onOwnerChange = viewModel::setOwner,
-        onSave = { viewModel.save(shrink = { uri, name -> context.applicationContext.smallerPdf(uri, name) }) },
+        onSave = {
+            viewModel.save(
+                shrink = { uri, name -> context.applicationContext.smallerPdf(uri, name) },
+                prepare = { uri, name -> context.applicationContext.smallerPicture(uri, name) },
+            )
+        },
     )
 }
 

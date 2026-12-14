@@ -40,6 +40,12 @@
     <string name="feature_auth_appearance_light">Light</string>
     <string name="feature_auth_appearance_dark">Dark</string>
     <string name="feature_auth_language">Language</string>
+    <string name="feature_auth_picture_size">Picture size</string>
+    <string name="feature_auth_picture_size_hint">Photos and pictures from the gallery are made this big when they are added. Scans and PDFs stay as they are.</string>
+    <string name="feature_auth_picture_small">Small, 1200 px</string>
+    <string name="feature_auth_picture_medium">Medium, 2000 px</string>
+    <string name="feature_auth_picture_large">Large, 3000 px</string>
+    <string name="feature_auth_picture_original">As taken</string>
     <string name="feature_auth_color">Your colour</string>
     <string name="feature_auth_color_hint">Your buttons and notes take it, and your family sees it on your documents.</string>
     <string name="feature_auth_color_app">Use the app\'s colour</string>

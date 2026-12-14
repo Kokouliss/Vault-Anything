@@ -675,9 +675,7 @@ private fun Details(state: DocumentDetailUiState.Ready, isKept: Boolean) {
     val context = LocalContext.current
     Column(verticalArrangement = Arrangement.spacedBy(DsSpace.space8)) {
         FlowRow(horizontalArrangement = Arrangement.spacedBy(DsSpace.space8)) {
-            if (document.details.category.isNotEmpty()) {
-                AssistChip(onClick = {}, enabled = false, label = { Text(categoryLabel(document.details.category)) })
-            }
+            document.details.allCategories.forEach { category -> AssistChip(onClick = {}, enabled = false, label = { Text(categoryLabel(category)) }) }
             document.details.tags.forEach { tag -> AssistChip(onClick = {}, enabled = false, label = { Text(tag) }) }
         }
         document.details.fields.forEach { (field, value) -> Line("${fieldLabel(field)}: $value") }

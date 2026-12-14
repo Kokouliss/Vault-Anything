@@ -176,7 +176,7 @@ internal fun EditDocumentRoute(viewModel: EditDocumentViewModel, onBack: () -> U
         onRemoveFile = viewModel::removeFile,
         onTitleChange = viewModel::setTitle,
         onLinkChange = viewModel::setLink,
-        onCategoryChange = viewModel::setCategory,
+        onCategoryChange = viewModel::toggleCategory,
         onAddCategory = viewModel::addCategory,
         onFieldChange = viewModel::setField,
         onTagsChange = viewModel::setTags,
@@ -359,12 +359,12 @@ internal fun EditDocumentScreen(
 
                     SectionTitle(stringResource(R.string.feature_documents_category_label))
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(DsSpace.space8), verticalArrangement = Arrangement.spacedBy(DsSpace.space8)) {
-                        // A category the family took off its list stays on the document until another is picked.
-                        val shown = uiState.categories + listOfNotNull(uiState.category.takeIf { it.isNotEmpty() && it !in uiState.categories })
+                        // A category the family took off its list stays on the document until it is dropped here.
+                        val shown = uiState.categories + uiState.allCategories.filter { it !in uiState.categories }
                         shown.forEach { category ->
                             FilterChip(
-                                selected = category == uiState.category,
-                                onClick = { onCategoryChange(if (category == uiState.category) "" else category) },
+                                selected = category in uiState.allCategories,
+                                onClick = { onCategoryChange(category) },
                                 label = { Text(categoryLabel(category)) },
                             )
                         }

@@ -96,7 +96,7 @@ const val MAX_FILE_BYTES = 25L * 1024 * 1024
 
 /** The details a person fills in besides the title and the file itself. */
 data class DocumentDetails(
-    /** One of the space's categories (see [Space.categories]), or empty for none. */
+    /** One of the space's categories (see [Space.categories]), or empty for none. The main one: its fields are asked for. */
     val category: String = "",
     val tags: List<String> = emptyList(),
     /** The day it stops being valid, as days since 1970 in the phone's time zone. */
@@ -107,7 +107,14 @@ data class DocumentDetails(
     val dateDay: Long? = null,
     /** What its category asks for (see [Space.categoryFields]), by the field's name, as typed. Blank ones are left out. */
     val fields: Map<String, String> = emptyMap(),
-)
+    /** The other categories it is also under, after [category]. */
+    val extraCategories: List<String> = emptyList(),
+) {
+    /** Every category it is under, the main one first. */
+    val allCategories: List<String> get() = listOfNotNull(category.takeIf { it.isNotEmpty() }) + extraCategories
+
+    fun has(category: String): Boolean = category in allCategories
+}
 
 /** One document of one member of a space. */
 data class Document(

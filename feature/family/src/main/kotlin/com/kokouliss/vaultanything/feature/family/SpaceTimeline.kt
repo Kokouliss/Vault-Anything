@@ -123,7 +123,7 @@ private fun TimelineRow(entry: TimelineEntry, ownerName: String?, owner: Color?,
             supportingContent = {
                 val parts = listOfNotNull(
                     ownerName,
-                    document.details.category.takeIf { it.isNotEmpty() }?.let { categoryLabel(it) },
+                    document.details.allCategories.takeIf { it.isNotEmpty() }?.map { categoryLabel(it) }?.joinToString(", "),
                     // Without a day of its own, the document stands on the day it was added, and says so.
                     if (entry.isAddedDay) stringResource(R.string.feature_family_timeline_added) else null,
                 )

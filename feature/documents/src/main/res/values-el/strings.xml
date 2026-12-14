@@ -66,7 +66,7 @@
     <string name="feature_documents_link_invalid">Γράψε μια πλήρη διεύθυνση ιστού, για παράδειγμα https://gov.gr</string>
     <string name="feature_documents_title_label">Τίτλος</string>
     <string name="feature_documents_owner_label">Ποιανού είναι το έγγραφο;</string>
-    <string name="feature_documents_category_label">Κατηγορία</string>
+    <string name="feature_documents_category_label">Κατηγορίες</string>
     <string name="feature_documents_new_category">Νέα κατηγορία</string>
     <string name="feature_documents_add_category">Προσθήκη</string>
     <string name="feature_documents_tags_label">Ετικέτες</string>

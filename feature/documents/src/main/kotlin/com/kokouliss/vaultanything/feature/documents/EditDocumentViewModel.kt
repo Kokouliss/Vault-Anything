@@ -55,8 +55,10 @@ internal data class EditDocumentUiState(
     val attachment: Attachment? = null,
     /** The file an existing document already has: shown, not changeable. */
     val existingFileName: String? = null,
-    /** One of [categories], or empty for none. */
+    /** One of [categories], or empty for none: the main one, whose fields are asked for. */
     val category: String = "",
+    /** The other categories picked after it. */
+    val extraCategories: List<String> = emptyList(),
     /** The space's list to pick from. */
     val categories: List<String> = emptyList(),
     /** Adults may add to the space's list from here. */
@@ -81,6 +83,9 @@ internal data class EditDocumentUiState(
     /** Set once the document is saved; the screen then leaves. */
     val savedId: String? = null,
 ) {
+    /** Every category picked, the main one first. */
+    val allCategories: List<String> get() = listOfNotNull(category.takeIf { it.isNotEmpty() }) + extraCategories
+
     /** The fields to ask for: the category's, and any the document has from before. */
     val shownFields: List<String> get() = (categoryFields[category].orEmpty() + fields.keys).distinct()
 
@@ -151,6 +156,7 @@ internal class EditDocumentViewModel @AssistedInject constructor(
                         categoryFields = space.categoryFields,
                         canAddCategory = space.isAdult(user.id),
                         category = document.details.category,
+                        extraCategories = document.details.extraCategories,
                         fields = document.details.fields,
                         tags = document.details.tags.joinToString(", "),
                         expiresDay = document.details.expiresDay,
@@ -201,9 +207,15 @@ internal class EditDocumentViewModel @AssistedInject constructor(
 
     fun clearAttachment() = state.update { it.copy(attachment = null) }
 
-    /** Another category asks for other things: what was typed for the old one's fields goes. */
-    fun setCategory(category: String) =
-        state.update { it.copy(category = category, fields = it.fields.filterKeys { name -> name in it.categoryFields[category].orEmpty() }) }
+    /**
+     * Picks a category, or drops one picked. The first picked is the main one, whose fields are
+     * asked for; when the main one changes, what was typed for the old one's fields goes.
+     */
+    fun toggleCategory(category: String) = state.update {
+        val picked = if (category in it.allCategories) it.allCategories - category else it.allCategories + category
+        val main = picked.firstOrNull().orEmpty()
+        it.copy(category = main, extraCategories = picked.drop(1), fields = it.fields.filterKeys { name -> name in it.categoryFields[main].orEmpty() })
+    }
 
     fun setField(name: String, value: String) = state.update { it.copy(fields = it.fields + (name to value.take(MAX_FIELD_VALUE_LENGTH))) }
 
@@ -218,7 +230,7 @@ internal class EditDocumentViewModel @AssistedInject constructor(
             state.update { it.copy(categories = categories + category) }
             viewModelScope.launch { spaceRepository.setCategories(key.spaceId, categories + category) }
         }
-        setCategory(category)
+        if (category !in state.value.allCategories) toggleCategory(category)
     }
 
     fun setTags(tags: String) = state.update { it.copy(tags = tags) }
@@ -244,6 +256,7 @@ internal class EditDocumentViewModel @AssistedInject constructor(
         state.update { it.copy(isSaving = true, error = null) }
         val details = DocumentDetails(
             category = form.category,
+            extraCategories = form.extraCategories,
             tags = parseTags(form.tags),
             expiresDay = form.expiresDay,
             note = form.note.trim().ifBlank { null },

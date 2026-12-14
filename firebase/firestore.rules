@@ -91,7 +91,7 @@ service cloud.firestore {
     }
 
     function validDocument(document) {
-      return document.keys().hasOnly(['ownerId', 'title', 'kind', 'category', 'tags', 'favorite', 'expiresDay', 'dateDay', 'note', 'fields',
+      return document.keys().hasOnly(['ownerId', 'title', 'kind', 'category', 'extraCategories', 'tags', 'favorite', 'expiresDay', 'dateDay', 'note', 'fields',
           'link', 'fileName', 'mimeType', 'sizeBytes', 'pageCount', 'uploaded', 'thumbnail', 'text', 'locked', 'addedById', 'addedByName', 'createdAt', 'updatedAt'])
         && document.ownerId is string
         && document.title is string && document.title.size() > 0 && document.title.size() <= 100
@@ -99,6 +99,8 @@ service cloud.firestore {
         // One of the space's categories by name, or "" for none. Not checked against the space's
         // list: a document keeps its category after the family removes it from the list.
         && document.category is string && document.category.size() <= 30
+        // The other categories it is also under; MAX_CATEGORIES in the app.
+        && (!('extraCategories' in document) || (document.extraCategories is list && document.extraCategories.size() <= 20))
         && document.tags is list && document.tags.size() <= 10
         && document.favorite is bool
         // Days since 1 January 1970, or nothing.

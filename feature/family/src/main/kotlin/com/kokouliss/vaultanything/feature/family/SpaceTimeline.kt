@@ -34,6 +34,7 @@ import com.kokouliss.vaultanything.core.ui.component.AppIcons
 import com.kokouliss.vaultanything.core.ui.component.SheetCard
 import com.kokouliss.vaultanything.core.ui.component.categoryLabel
 import com.kokouliss.vaultanything.core.ui.theme.VaultAnythingTheme
+import com.kokouliss.vaultanything.core.ui.theme.toHex
 import com.kokouliss.vaultanything.core.ui.theme.tabular
 import ds.tokens.DsSpace
 import java.time.Instant
@@ -151,7 +152,7 @@ private fun TimelinePreview() {
                         name = "Our family",
                         ownerId = "u1",
                         inviteCode = "ABCD2345",
-                        members = listOf(Member("u1", "Panos", MemberRole.ADULT), Member("u2", "Maria", MemberRole.ADULT), Member("u3", "Nikos")),
+                        members = listOf(Member("u1", "Panos", MemberRole.ADULT), Member("u2", "Maria", MemberRole.ADULT, color = Color.hsv(190f, 0.8f, 1f).toHex()), Member("u3", "Nikos", color = Color.hsv(85f, 0.6f, 1f).toHex())),
                         invitedEmails = emptyList(),
                     ),
                     currentUserId = "u1",

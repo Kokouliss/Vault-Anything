@@ -65,14 +65,26 @@ private val AppShapes = Shapes(
     extraLarge = RoundedCornerShape(DsSpace.radius20),
 )
 
-/** The document box look. Always these colours: the wallpaper colours of Android 12 would replace the box's own. */
+/**
+ * The document box look, with the accent in the signed-in person's [color] (`#rrggbb`; null is the
+ * app's mauve). Always these colours: the wallpaper colours of Android 12 would replace the box's own.
+ */
 @Composable
 fun VaultAnythingTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
+    color: String? = null,
     content: @Composable () -> Unit,
 ) {
+    val base = if (darkTheme) DarkColors else LightColors
+    val accent = accentFor(color, darkTheme)
     MaterialTheme(
-        colorScheme = if (darkTheme) DarkColors else LightColors,
+        colorScheme = base.copy(
+            primary = accent.primary,
+            onPrimary = accent.onPrimary,
+            primaryContainer = accent.container,
+            onPrimaryContainer = accent.onContainer,
+            inversePrimary = accentFor(color, !darkTheme).primary,
+        ),
         typography = AppTypography,
         shapes = AppShapes,
         content = content,

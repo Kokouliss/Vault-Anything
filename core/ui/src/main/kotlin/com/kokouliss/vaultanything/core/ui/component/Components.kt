@@ -62,7 +62,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.kokouliss.vaultanything.core.ui.R
 import com.kokouliss.vaultanything.core.ui.theme.Motion
-import com.kokouliss.vaultanything.core.ui.theme.bubbleColors
+import com.kokouliss.vaultanything.core.ui.theme.memberAccent
 import com.kokouliss.vaultanything.core.ui.theme.rememberReducedMotion
 import ds.tokens.DsSpace
 
@@ -161,18 +161,18 @@ fun InitialAvatar(name: String, modifier: Modifier = Modifier, size: Dp = DsSpac
 }
 
 /**
- * A small ink stamp with the first letter of [name]: who added or checked an item. The same [seed]
- * always gives the same colour, so a person is known by it down the page. A screen reader gets
- * [description] in place of the letter.
+ * A small ink stamp with the first letter of [name], in the person's own [color] (`#rrggbb`, or null
+ * for the app's), so a person is known by it down the page. A screen reader gets [description] in
+ * place of the letter.
  */
 @Composable
-fun PersonStamp(name: String, seed: Int, description: String, modifier: Modifier = Modifier) {
-    val (fill, ink) = bubbleColors(seed)
+fun PersonStamp(name: String, color: String?, description: String, modifier: Modifier = Modifier, size: Dp = DsSpace.sizeIconLg) {
+    val accent = memberAccent(color)
     Box(
-        modifier.size(DsSpace.sizeIconLg).clip(CircleShape).background(fill).clearAndSetSemantics { contentDescription = description },
+        modifier.size(size).clip(CircleShape).background(accent.primary).clearAndSetSemantics { contentDescription = description },
         contentAlignment = Alignment.Center,
     ) {
-        Text(name.trim().take(1).uppercase().ifEmpty { "?" }, style = MaterialTheme.typography.labelMedium, color = ink)
+        Text(name.trim().take(1).uppercase().ifEmpty { "?" }, style = MaterialTheme.typography.labelMedium, color = accent.onPrimary)
     }
 }
 

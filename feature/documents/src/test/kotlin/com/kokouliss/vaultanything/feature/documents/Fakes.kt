@@ -40,6 +40,8 @@ internal class FakeAuthRepository(user: User = User("u1", "Panos", "panos@exampl
     override val asksForName: Flow<Boolean> = flowOf(false)
     override suspend fun setName(name: String) = true
     override fun keepName() = Unit
+    override val ownColor: Flow<String?> = flowOf(null)
+    override fun setOwnColor(color: String?) = Unit
 }
 
 internal class FakeSpaceRepository(space: Space) : SpaceRepository {

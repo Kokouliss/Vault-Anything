@@ -61,14 +61,20 @@ service cloud.firestore {
         && roleOf(space, space.ownerId) == 'adult';
     }
 
-    // One member's entry: the name the family sees, whether they are an adult or a child, and the
+    // One member's entry: the name the family sees, whether they are an adult or a child, the
     // birthday an adult may set (days since 1970), on which comeOfAge in firebase/functions makes
-    // a child an adult.
+    // a child an adult, and the colour the member picked for themselves.
     function validMember(entry) {
-      return entry.keys().hasOnly(['name', 'role', 'inviteCode', 'birthDay'])
+      return entry.keys().hasOnly(['name', 'role', 'inviteCode', 'birthDay', 'color'])
         && entry.name is string && entry.name.size() > 0 && entry.name.size() <= 100
         && entry.role in ['adult', 'child']
-        && (!('birthDay' in entry) || entry.birthDay is int);
+        && (!('birthDay' in entry) || entry.birthDay is int)
+        && validColor(entry);
+    }
+
+    // A person's colour, written one way only: "#" and six lower-case hex digits (HEX_COLOR in the app). Or none.
+    function validColor(data) {
+      return !('color' in data) || (data.color is string && data.color.matches('^#[0-9a-f]{6}$'));
     }
 
     // The person's own choice of emergency contact and wait, or nothing. askedAt, the start of the
@@ -133,7 +139,7 @@ service cloud.firestore {
       allow update: if signedIn()
         && validSpace(request.resource.data)
         && (ownerEdits() || memberEditsEmailInvites() || joinsWithCode() || acceptsEmailInvite()
-            || declinesEmailInvite() || leaves() || handsOver() || renamesSelf() || setsRole() || editsCategories());
+            || declinesEmailInvite() || leaves() || handsOver() || editsSelf() || setsRole() || editsCategories());
 
       allow delete: if signedIn() && resource.data.ownerId == uid();
 
@@ -230,12 +236,12 @@ service cloud.firestore {
           && changedMembers().hasOnly([uid()]);
       }
 
-      // A member changes the name in their own entry, and nothing else.
-      function renamesSelf() {
+      // A member changes the name or the colour in their own entry, and nothing else.
+      function editsSelf() {
         return uid() in resource.data.memberIds
           && changedFields().hasOnly(['members'])
           && changedMembers().hasOnly([uid()])
-          && changedEntryFields(uid()).hasOnly(['name'])
+          && changedEntryFields(uid()).hasOnly(['name', 'color'])
           && validMember(newEntry(uid()));
       }
 
@@ -361,11 +367,13 @@ service cloud.firestore {
       allow get: if signedIn() && uid() == userId;
       allow list: if signedIn() && resource.data.emergency.contactId == uid();
       allow create: if signedIn() && uid() == userId
-        && request.resource.data.keys().hasOnly(['emergency'])
-        && validEmergency(request.resource.data.get('emergency', null));
+        && request.resource.data.keys().hasOnly(['emergency', 'color'])
+        && validEmergency(request.resource.data.get('emergency', null))
+        && validColor(request.resource.data);
       allow update: if signedIn() && uid() == userId
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['emergency'])
-        && validEmergency(request.resource.data.get('emergency', null));
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['emergency', 'color'])
+        && validEmergency(request.resource.data.get('emergency', null))
+        && validColor(request.resource.data);
       allow delete: if false;
     }
 

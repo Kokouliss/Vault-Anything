@@ -566,6 +566,12 @@
       "set_by": "reference",
       "decision": "D-0011",
       "locked": false
+    },
+    "Q-theme-03": {
+      "value": "brand-themes",
+      "set_by": "chosen",
+      "decision": "D-0060",
+      "locked": false
     }
   },
   "principles": [],
@@ -710,7 +716,7 @@
   "taste": {},
   "research": {},
   "hashes": {
-    "DESIGN.md": "f6d7feee59e62e6c",
+    "DESIGN.md": "3fd28ff0b8f151c2",
     "PRODUCT.md": "8aa51627be990584"
   },
   "exports": {
@@ -3025,8 +3031,8 @@
   ],
   "checkins": {
     "last": {
-      "date": "2026-12-08",
-      "decisions": 55,
+      "date": "2026-12-14",
+      "decisions": 60,
       "rounds": 0,
       "toFix": 112
     }

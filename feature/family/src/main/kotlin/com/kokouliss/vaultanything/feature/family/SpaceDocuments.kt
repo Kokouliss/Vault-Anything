@@ -15,7 +15,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Card
@@ -55,7 +54,7 @@ import com.kokouliss.vaultanything.core.ui.component.SheetCard
 import com.kokouliss.vaultanything.core.ui.component.categoryLabel
 import com.kokouliss.vaultanything.core.ui.component.expiryLabel
 import com.kokouliss.vaultanything.core.ui.component.rings
-import com.kokouliss.vaultanything.core.ui.theme.bubbleColors
+import com.kokouliss.vaultanything.core.ui.theme.memberAccent
 import com.kokouliss.vaultanything.core.ui.theme.pressboardColors
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
@@ -79,10 +78,10 @@ internal fun Documents(
 ) {
     val members = state.visibleMembers
     val names = members.associate { it.id to it.name }
-    // Each person's colour is the one of their stamp: their place in the family.
-    val seeds = members.withIndex().associate { (index, member) -> member.id to index }
+    // Each person's colour is the one they picked for themselves: the one of their stamp and their divider.
+    val colors = members.associate { it.id to it.color }
     val ownerColor: @Composable (Document) -> Color? = { document ->
-        seeds[document.ownerId]?.takeIf { members.size > 1 }?.let { bubbleColors(it).first }
+        if (members.size > 1 && document.ownerId in colors) memberAccent(colors[document.ownerId]).primary else null
     }
     val board = pressboardColors()
     val locale = LocalConfiguration.current.locales[0]
@@ -159,10 +158,10 @@ private fun Dividers(state: SpaceDetailUiState.Ready, onShowMember: (String?) ->
         item {
             DividerTab(stringResource(R.string.feature_family_everyone), colors.inverseSurface, colors.inverseOnSurface, state.filter.memberId == null, { onShowMember(null) })
         }
-        itemsIndexed(state.visibleMembers, key = { _, member -> member.id }) { index, member ->
-            val (fill, ink) = bubbleColors(index)
-            DividerTab(member.name, fill, ink, state.filter.memberId == member.id, { onShowMember(member.id) }) {
-                PersonStamp(member.name, index, "")
+        items(state.visibleMembers, key = { it.id }) { member ->
+            val accent = memberAccent(member.color)
+            DividerTab(member.name, accent.primary, accent.onPrimary, state.filter.memberId == member.id, { onShowMember(member.id) }) {
+                PersonStamp(member.name, member.color, "")
             }
         }
     }

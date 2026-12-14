@@ -40,6 +40,11 @@
     <string name="feature_auth_appearance_light">Light</string>
     <string name="feature_auth_appearance_dark">Dark</string>
     <string name="feature_auth_language">Language</string>
+    <string name="feature_auth_color">Your colour</string>
+    <string name="feature_auth_color_hint">Your buttons and notes take it, and your family sees it on your documents.</string>
+    <string name="feature_auth_color_app">Use the app\'s colour</string>
+    <!-- Said by a screen reader for the colour wheel; swiping up or down then turns the hue. -->
+    <string name="feature_auth_color_wheel">Colour wheel</string>
     <!-- The first choice under both Appearance and Language. -->
     <string name="feature_auth_same_as_phone">Same as the phone</string>
     <string name="feature_auth_sign_out">Sign out</string>

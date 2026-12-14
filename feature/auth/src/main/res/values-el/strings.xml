@@ -39,6 +39,10 @@
     <string name="feature_auth_appearance_light">Φωτεινή</string>
     <string name="feature_auth_appearance_dark">Σκούρα</string>
     <string name="feature_auth_language">Γλώσσα</string>
+    <string name="feature_auth_color">Το χρώμα σου</string>
+    <string name="feature_auth_color_hint">Το παίρνουν τα κουμπιά και οι σημειώσεις σου, και το βλέπει η οικογένειά σου στα έγγραφά σου.</string>
+    <string name="feature_auth_color_app">Το χρώμα της εφαρμογής</string>
+    <string name="feature_auth_color_wheel">Τροχός χρωμάτων</string>
     <string name="feature_auth_same_as_phone">Ίδια με του κινητού</string>
     <string name="feature_auth_sign_out">Αποσύνδεση</string>
     <string name="feature_auth_sign_out_confirm_text">Τα έγγραφά σου μένουν στο cloud. Συνδέσου ξανά για να τα δεις.</string>

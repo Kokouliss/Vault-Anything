@@ -6,8 +6,10 @@ import com.google.firebase.firestore.FieldValue
 import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.FirebaseFirestoreException
 import com.google.firebase.firestore.FirebaseFirestoreException.Code
+import com.google.firebase.firestore.Source
 import com.google.firebase.firestore.WriteBatch
 import com.google.firebase.firestore.snapshots
+import com.kokouliss.vaultanything.core.domain.model.HEX_COLOR
 import com.kokouliss.vaultanything.core.domain.model.InviteCode
 import com.kokouliss.vaultanything.core.domain.model.JoinResult
 import com.kokouliss.vaultanything.core.domain.model.Role
@@ -68,7 +70,7 @@ internal class FirestoreSpaceRepository @Inject constructor(
                     Fields.NAME to name,
                     Fields.OWNER_ID to user.uid,
                     Fields.MEMBER_IDS to listOf(user.uid),
-                    Fields.MEMBERS to mapOf(user.uid to mapOf(Fields.NAME to user.memberName, Fields.ROLE to Role.ADULT.key)),
+                    Fields.MEMBERS to mapOf(user.uid to myEntry(Role.ADULT)),
                     Fields.INVITE_CODE to code,
                     Fields.INVITED_EMAILS to emptyList<String>(),
                     Fields.CREATED_AT to FieldValue.serverTimestamp(),
@@ -101,8 +103,7 @@ internal class FirestoreSpaceRepository @Inject constructor(
                 // and only as a child: an adult in the space can change that afterwards.
                 spaces.document(spaceId).update(
                     FieldPath.of(Fields.MEMBER_IDS), FieldValue.arrayUnion(user.uid),
-                    FieldPath.of(Fields.MEMBERS, user.uid),
-                    mapOf(Fields.NAME to user.memberName, Fields.ROLE to Role.CHILD.key, Fields.INVITE_CODE to normalized),
+                    FieldPath.of(Fields.MEMBERS, user.uid), myEntry(Role.CHILD, inviteCode = normalized),
                 ).await()
                 JoinResult.Joined
             } catch (e: FirebaseFirestoreException) {
@@ -121,7 +122,7 @@ internal class FirestoreSpaceRepository @Inject constructor(
         val email = user.verifiedEmail ?: return
         spaces.document(spaceId).update(
             FieldPath.of(Fields.MEMBER_IDS), FieldValue.arrayUnion(user.uid),
-            FieldPath.of(Fields.MEMBERS, user.uid), mapOf(Fields.NAME to user.memberName, Fields.ROLE to Role.CHILD.key),
+            FieldPath.of(Fields.MEMBERS, user.uid), myEntry(Role.CHILD),
             FieldPath.of(Fields.INVITED_EMAILS), FieldValue.arrayRemove(email),
         ).logFailure("accept invitation")
     }
@@ -208,15 +209,39 @@ internal class FirestoreSpaceRepository @Inject constructor(
         spaces.whereArrayContains(Fields.MEMBER_IDS, auth.requireUser().uid).get().await().documents.mapNotNull { it.toSpace() }
 
     /** Shows [name] for the signed-in user in the member list of each of their spaces. */
-    internal fun renameMe(name: String) {
+    internal fun renameMe(name: String) = updateMyEntry(Fields.NAME, name)
+
+    /** Shows [color] (`#rrggbb`, or null for the app's own) next to the signed-in user's documents in each of their spaces. */
+    internal fun recolorMe(color: String?) = updateMyEntry(Fields.COLOR, color ?: FieldValue.delete())
+
+    private fun updateMyEntry(field: String, value: Any) {
         val uid = auth.requireUser().uid
         spaces.whereArrayContains(Fields.MEMBER_IDS, uid).get()
             .addOnSuccessListener { mine ->
                 mine.documents.forEach {
-                    it.reference.update(FieldPath.of(Fields.MEMBERS, uid, Fields.NAME), name).logFailure("rename the member")
+                    it.reference.update(FieldPath.of(Fields.MEMBERS, uid, field), value).logFailure("update the member's $field")
                 }
             }
-            .logFailure("find the spaces to rename the member in")
+            .logFailure("find the spaces to update the member in")
+    }
+
+    /**
+     * The signed-in user's entry in a space's member list, with the colour they picked when one is
+     * known on this phone (users/{uid}.color is listened to while the app is open, so it is cached).
+     */
+    private suspend fun myEntry(role: Role, inviteCode: String? = null): Map<String, String> {
+        val user = auth.requireUser()
+        val color = try {
+            db.collection(Collections.USERS).document(user.uid).get(Source.CACHE).await().getString(Fields.COLOR)
+        } catch (e: FirebaseFirestoreException) {
+            null // Nothing cached yet: the member entry starts with the app's colour.
+        }
+        return buildMap {
+            put(Fields.NAME, user.memberName)
+            put(Fields.ROLE, role.key)
+            inviteCode?.let { put(Fields.INVITE_CODE, it) }
+            color?.takeIf(HEX_COLOR::matches)?.let { put(Fields.COLOR, it) }
+        }
     }
 
     /**

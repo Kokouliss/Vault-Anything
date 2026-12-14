@@ -67,6 +67,9 @@ internal class AppViewModel @Inject constructor(private val authRepository: Auth
         .map { user -> if (user == null) AuthState.SignedOut else AuthState.SignedIn }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), AuthState.Loading)
 
+    /** The signed-in person's own colour (`#rrggbb`), the app's accent; null for the app's mauve. */
+    val color: StateFlow<String?> = authRepository.ownColor.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+
     init {
         // On every start and after every sign-in, because the address notifications go to can change.
         viewModelScope.launch {

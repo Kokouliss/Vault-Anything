@@ -5,7 +5,9 @@ import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.colorspace.ColorSpaces
 import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.graphics.toArgb
 
 // A family's document box: the paper of the AnyKind palette under white cards, the ink of the logos
 // for writing, the mauve of the Vault piece for actions and its tint for notes, manila folders
@@ -114,21 +116,6 @@ val DarkColors = darkColorScheme(
     onTertiaryFixedVariant = Color(0xFF7A2E1A),
 )
 
-// Fill and text colour of a person's stamp: the six colours of the AnyKind pieces, teal and ochre
-// a shade darker than on the logo so that the writing on them reads. Strong on paper, lighter with
-// dark text at night.
-internal val LightBubbles = listOf(
-    Color(0xFF1F6F82) to Color.White,
-    Color(0xFFB4472E) to Color.White,
-    Color(0xFFAD7D22) to Color(0xFF171A21),
-    Color(0xFFA8556B) to Color.White,
-    Color(0xFF7E5BA0) to Color.White,
-    Color(0xFF5E7A33) to Color.White,
-)
-private val NightInk = Color(0xFF171A21)
-internal val DarkBubbles = listOf(0xFF6FC4D6, 0xFFF08F78, 0xFFE6B559, 0xFFCC99A7, 0xFFB39DC8, 0xFFB9D293)
-    .map { Color(it) to NightInk }
-
 // The pressboard of a dossier, its spine, and the black elastic bands that hold it shut. Nothing is
 // written on the pressboard: the label is a white window. Darker at night, so it still sits on the table.
 internal val DayPressboard = Pressboard(cover = Color(0xFF7A3347), spine = Color(0xFF5A2535), elastic = Color(0xFF171A21))
@@ -140,12 +127,82 @@ data class Pressboard(val cover: Color, val spine: Color, val elastic: Color)
 @Composable
 private fun isNight() = MaterialTheme.colorScheme.background.luminance() < 0.5f
 
-/** The fill and the text colour of a stamp. The same [seed] always gives the same pair. */
-@Composable
-fun bubbleColors(seed: Int): Pair<Color, Color> {
-    val bubbles = if (isNight()) DarkBubbles else LightBubbles
-    return bubbles[seed.mod(bubbles.size)]
+/** The accent roles a member's colour fills: a button or stamp and the writing on it, a note and the writing on it. */
+data class Accent(val primary: Color, val onPrimary: Color, val container: Color, val onContainer: Color)
+
+// How bright a button or a note may be, in relative luminance, and how much of the colour goes into a
+// day note. The floors behind them are the ones ColorContrastTest keeps: 4.5:1 for writing (white on a
+// day button and the button as a link on the paper; ink on a night button and the button as a link on
+// the brightest night surface), and 1.3:1 for a note next to the dossier's cover. By day a note is white
+// with a little of the colour in it, so a bright pick makes a note as pale as the mauve one; at night it
+// is the colour itself, deep, a step darker than the cover.
+private const val DAY_BUTTON_MAX = 0.16f
+private const val DAY_NOTE_TINT = 0.22f
+private const val DAY_NOTE_INK = 0.04f
+private const val NIGHT_BUTTON_MIN = 0.44f
+private const val NIGHT_NOTE_MAX = 0.03f
+private const val NIGHT_NOTE_INK = 0.72f
+
+/**
+ * The accent for a person's [color] (`#rrggbb`, or null for the app's own mauve), by day or at
+ * [night]. A picked colour is shaded, never used as it is: darkened until white reads on it by day,
+ * lightened until ink reads on it at night, and made pale by day or deep at night for notes. The same colour
+ * gives the same accent on every phone, so a family sees one another the same way.
+ */
+fun accentFor(color: String?, night: Boolean): Accent {
+    val scheme = if (night) DarkColors else LightColors
+    val picked = color?.removePrefix("#")?.toLongOrNull(16)?.let { Color(0xFF000000L or it) }
+        ?: return Accent(scheme.primary, scheme.onPrimary, scheme.primaryContainer, scheme.onPrimaryContainer)
+    return if (night) {
+        Accent(
+            primary = picked.lightenTo(NIGHT_BUTTON_MIN),
+            onPrimary = scheme.onPrimary,
+            container = picked.darkenTo(NIGHT_NOTE_MAX),
+            onContainer = picked.lightenTo(NIGHT_NOTE_INK),
+        )
+    } else {
+        Accent(
+            primary = picked.darkenTo(DAY_BUTTON_MAX),
+            onPrimary = scheme.onPrimary,
+            container = Color.White.mix(picked, DAY_NOTE_TINT),
+            onContainer = picked.darkenTo(DAY_NOTE_INK),
+        )
+    }
 }
+
+/** [this] scaled toward black in linear light until its luminance is [target]; as it is when already darker. Hue and saturation stay. */
+private fun Color.darkenTo(target: Float): Color {
+    val now = luminance()
+    if (now <= target) return this
+    return Color.Black.mix(this, target / now)
+}
+
+/** [this] mixed with white in linear light until its luminance is [target]; as it is when already lighter. The hue stays. */
+private fun Color.lightenTo(target: Float): Color {
+    val now = luminance()
+    if (now >= target) return this
+    return mix(Color.White, (target - now) / (1f - now))
+}
+
+/** [this] with [amount] (0 to 1) of [other] mixed in, in linear light, as paints mix. */
+private fun Color.mix(other: Color, amount: Float): Color {
+    val a = convert(ColorSpaces.LinearSrgb)
+    val b = other.convert(ColorSpaces.LinearSrgb)
+    return Color(
+        a.red + (b.red - a.red) * amount,
+        a.green + (b.green - a.green) * amount,
+        a.blue + (b.blue - a.blue) * amount,
+        1f,
+        ColorSpaces.LinearSrgb,
+    ).convert(ColorSpaces.Srgb)
+}
+
+/** [this] written the one way the app stores a person's colour: `#rrggbb`, lower case (HEX_COLOR in core/domain). */
+fun Color.toHex(): String = "#%06x".format(toArgb() and 0xFFFFFF)
+
+/** The accent of a person's [color] in the theme that is showing: for their stamp, their divider and the edge of their sheets. */
+@Composable
+fun memberAccent(color: String?): Accent = accentFor(color, isNight())
 
 /** The pressboard of a dossier, by day or at night. */
 @Composable

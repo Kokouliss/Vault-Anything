@@ -16,6 +16,7 @@ import com.kokouliss.vaultanything.core.domain.model.DocumentDetails
 import com.kokouliss.vaultanything.core.domain.model.DocumentKind
 import com.kokouliss.vaultanything.core.domain.model.Emergency
 import com.kokouliss.vaultanything.core.domain.model.ImageData
+import com.kokouliss.vaultanything.core.domain.model.HEX_COLOR
 import com.kokouliss.vaultanything.core.domain.model.Member
 import com.kokouliss.vaultanything.core.domain.model.Role
 import com.kokouliss.vaultanything.core.domain.model.Share
@@ -28,11 +29,13 @@ import kotlinx.coroutines.flow.distinctUntilChangedBy
 
 // Document layout. firebase/firestore.rules and firebase/storage.rules validate the same names; change them together.
 //
-// spaces/{spaceId}                         name, ownerId, memberIds[], members{uid: {name, role, birthDay?}}, inviteCode, invitedEmails[],
-//                                          categories[]?, createdAt. categories: what documents are kept under, edited by the adults;
-//                                          absent means DEFAULT_CATEGORIES in core/domain.
+// spaces/{spaceId}                         name, ownerId, memberIds[], members{uid: {name, role, birthDay?, color?}}, inviteCode,
+//                                          invitedEmails[], categories[]?, createdAt. categories: what documents are kept under, edited
+//                                          by the adults; absent means DEFAULT_CATEGORIES in core/domain.
 //                                          role is "adult" or "child". The owner is always an adult. birthDay (days since 1970) is set
 //                                          by an adult; comeOfAge in firebase/functions makes the child an adult on their 18th birthday.
+//                                          color ("#rrggbb") is the member's own pick, the same as users/{uid}.color; absent means the
+//                                          app's own colour.
 // invites/{inviteCode}                     spaceId
 // spaces/{spaceId}/documents/{documentId}  ownerId: whose document it is; title, kind (file|image|link), category (a name, or ""), tags[],
 //                                          favorite, expiresDay?, dateDay? (the day it is about), note?, link?, fileName?, mimeType?,
@@ -43,7 +46,7 @@ import kotlinx.coroutines.flow.distinctUntilChangedBy
 //                                          documentId?, documentTitle?, memberId?, memberName?. Read by adults; written by the member
 //                                          it is about, the last four by functions.
 // spaces/{spaceId}/unlocks/{memberId}      grants {ownerId: until}. Written by verifyPin in firebase/functions, read by the rules only.
-// users/{uid}                              hasPin, emergency? {contactId, waitDays, askedAt?}. hasPin is written by setPin in
+// users/{uid}                              hasPin, emergency? {contactId, waitDays, askedAt?}, color?. hasPin is written by setPin in
 //                                          firebase/functions; the PIN's hash sits under users/{uid}/private/lock, which no phone reads.
 //                                          emergency is the person's own choice of contact and wait; askedAt is written by askEmergency
 //                                          in firebase/functions and cleared by the person. The contact lists the people who named them.
@@ -67,6 +70,7 @@ internal object Collections {
 internal object Fields {
     const val NAME = "name"
     const val ROLE = "role"
+    const val COLOR = "color"
     const val OWNER_ID = "ownerId"
     const val MEMBER_IDS = "memberIds"
     const val MEMBERS = "members"
@@ -121,7 +125,13 @@ internal fun DocumentSnapshot.toSpace(): Space? {
             val map = entry as? Map<*, *>
             val name = map?.get(Fields.NAME) as? String
             if (id is String && name != null) {
-                Member(id, name, Role.fromKey(map[Fields.ROLE] as? String) ?: Role.CHILD, (map[Fields.BIRTH_DAY] as? Number)?.toLong())
+                Member(
+                    id,
+                    name,
+                    Role.fromKey(map[Fields.ROLE] as? String) ?: Role.CHILD,
+                    (map[Fields.BIRTH_DAY] as? Number)?.toLong(),
+                    (map[Fields.COLOR] as? String)?.takeIf(HEX_COLOR::matches),
+                )
             } else {
                 null
             }

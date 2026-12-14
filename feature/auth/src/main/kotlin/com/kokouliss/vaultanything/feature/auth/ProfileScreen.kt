@@ -66,6 +66,7 @@ import com.kokouliss.vaultanything.core.ui.component.AppIcons
 import com.kokouliss.vaultanything.core.ui.component.BackButton
 import com.kokouliss.vaultanything.core.ui.component.ConfirmDialog
 import com.kokouliss.vaultanything.core.ui.component.InitialAvatar
+import com.kokouliss.vaultanything.core.ui.component.PersonStamp
 import com.kokouliss.vaultanything.core.ui.component.PinDialog
 import com.kokouliss.vaultanything.core.ui.component.TextInputDialog
 import com.kokouliss.vaultanything.core.ui.component.pageWidth
@@ -108,6 +109,7 @@ internal fun ProfileRoute(
     val trusting by viewModel.trusting.collectAsStateWithLifecycle()
     val adults by viewModel.adults.collectAsStateWithLifecycle()
     val names by viewModel.names.collectAsStateWithLifecycle()
+    val color by viewModel.color.collectAsStateWithLifecycle()
     val context = LocalContext.current
     val activity = LocalActivity.current
     val scope = rememberCoroutineScope()
@@ -126,6 +128,8 @@ internal fun ProfileRoute(
             nightMode = mode
             saveNightMode(context, mode)
         },
+        color = color,
+        onColorChange = viewModel::setColor,
         onSignOut = viewModel::signOut,
         deleteState = deleteState,
         onDeleteAccount = {
@@ -166,6 +170,8 @@ internal fun ProfileScreen(
     nightMode: Int,
     onLanguageChange: (String) -> Unit,
     onNightModeChange: (Int) -> Unit,
+    color: String?,
+    onColorChange: (String?) -> Unit,
     onSignOut: () -> Unit,
     deleteState: DeleteState,
     onDeleteAccount: () -> Unit,
@@ -192,6 +198,7 @@ internal fun ProfileScreen(
     var confirmSignOut by rememberSaveable { mutableStateOf(false) }
     var confirmDelete by rememberSaveable { mutableStateOf(false) }
     var askPassword by rememberSaveable { mutableStateOf(false) }
+    var pickingColor by rememberSaveable { mutableStateOf(false) }
     val usesPassword = user?.usesPassword == true
     Scaffold(
         modifier = Modifier.semantics { paneTitle = title },
@@ -245,6 +252,13 @@ internal fun ProfileScreen(
                 options = listOf(SYSTEM_LANGUAGE to stringResource(R.string.feature_auth_same_as_phone)) + Languages,
                 selected = languageTag,
                 onSelect = onLanguageChange,
+            )
+            // The person's own colour, shown as the stamp the family sees. A tap opens the wheel.
+            ListItem(
+                headlineContent = { Text(stringResource(R.string.feature_auth_color)) },
+                supportingContent = { Text(stringResource(R.string.feature_auth_color_hint)) },
+                trailingContent = { PersonStamp(name, color, "", size = DsSpace.sizeControlMd) },
+                modifier = Modifier.clickable(role = Role.Button, onClick = { pickingColor = true }),
             )
             HorizontalDivider(Modifier.padding(top = DsSpace.space8))
 
@@ -332,6 +346,17 @@ internal fun ProfileScreen(
             onDismiss = { askPassword = false },
             maxLength = 128,
             isPassword = true,
+        )
+    }
+    if (pickingColor) {
+        OwnColorDialog(
+            current = color,
+            name = user?.name.orEmpty(),
+            onSave = { picked ->
+                onColorChange(picked)
+                pickingColor = false
+            },
+            onDismiss = { pickingColor = false },
         )
     }
     if (confirmSignOut) {
@@ -688,6 +713,8 @@ private fun ProfileScreenPreview() {
             nightMode = AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM,
             onLanguageChange = {},
             onNightModeChange = {},
+            color = null,
+            onColorChange = {},
             onSignOut = {},
             deleteState = DeleteState.Idle,
             onDeleteAccount = {},

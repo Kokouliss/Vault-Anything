@@ -536,6 +536,8 @@ test('documents with a wrong shape are rejected', async () => {
   await assertFails(add({ title: 'x'.repeat(101) }));
   await assertFails(add({ kind: 'video' }));
   await assertFails(add({ category: 7 }));
+  await assertSucceeds(setDoc(doc(owner(), `${DOCUMENTS}/two`), newFile('owner', 'owner', { extraCategories: ['home'] })));
+  await assertFails(add({ extraCategories: 'home' }));
   await assertFails(add({ category: 'x'.repeat(31) }));
   await assertFails(add({ dateDay: 'yesterday' }));
   await assertFails(add({ tags: 'car' }));

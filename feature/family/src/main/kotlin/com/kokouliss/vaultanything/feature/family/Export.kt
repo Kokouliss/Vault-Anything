@@ -56,7 +56,7 @@ internal suspend fun exportDocuments(
             rows += listOf(
                 document.title,
                 owner,
-                document.details.category,
+                document.details.allCategories.joinToString("; "),
                 document.details.tags.joinToString(", "),
                 document.details.dateDay?.let { LocalDate.ofEpochDay(it).toString() }.orEmpty(),
                 document.details.expiresDay?.let { LocalDate.ofEpochDay(it).toString() }.orEmpty(),

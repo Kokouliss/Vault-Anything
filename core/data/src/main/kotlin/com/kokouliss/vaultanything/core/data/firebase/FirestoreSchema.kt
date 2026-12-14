@@ -84,6 +84,7 @@ internal object Fields {
     const val TITLE = "title"
     const val KIND = "kind"
     const val CATEGORY = "category"
+    const val EXTRA_CATEGORIES = "extraCategories"
     const val TAGS = "tags"
     const val FAVORITE = "favorite"
     const val EXPIRES_DAY = "expiresDay"
@@ -176,6 +177,7 @@ internal fun DocumentSnapshot.toDocument(spaceId: String): Document? {
             isFavorite = getBoolean(Fields.FAVORITE) == true,
             fields = (get(Fields.FIELDS) as? Map<*, *>).orEmpty().entries
                 .mapNotNull { (name, value) -> if (name is String && value is String) name to value else null }.toMap(),
+            extraCategories = (get(Fields.EXTRA_CATEGORIES) as? List<*>).orEmpty().filterIsInstance<String>(),
         ),
         // Checked again here: the link was written by another member's device and is opened with a tap.
         link = getString(Fields.LINK)?.let(::normalizeLink),
@@ -242,6 +244,7 @@ internal fun DocumentDetails.toMap(): Map<String, Any?> = mapOf(
     Fields.DATE_DAY to dateDay,
     Fields.NOTE to note?.takeIf { it.isNotBlank() },
     Fields.FIELDS to fields,
+    Fields.EXTRA_CATEGORIES to extraCategories,
 )
 
 /**

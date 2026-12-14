@@ -84,14 +84,14 @@ internal sealed interface SpaceDetailUiState {
         val visibleMembers get() = space.visibleMembers(currentUserId)
 
         /** The chips at the top: the categories that are on and hold at least one document this member sees. */
-        val chipCategories: List<String> get() = space.shownCategories.filter { category -> allDocuments.any { it.details.category == category } }
+        val chipCategories: List<String> get() = space.shownCategories.filter { category -> allDocuments.any { it.details.has(category) } }
 
         /** The documents the filter leaves, favorites first. A switched-off category is only searched. */
         val documents: List<Document>
             get() = allDocuments.filter { document ->
                 (filter.memberId == null || document.ownerId == filter.memberId) &&
-                    (filter.category == null || document.details.category == filter.category) &&
-                    (filter.query.isNotEmpty() || document.details.category !in space.hiddenCategories) &&
+                    (filter.category == null || document.details.has(filter.category)) &&
+                    (filter.query.isNotEmpty() || !document.isPutAway(space.hiddenCategories)) &&
                     (!filter.favoritesOnly || document.isFavorite) &&
                     document.matches(filter.query)
             }.sortedForDisplay()
@@ -100,7 +100,7 @@ internal sealed interface SpaceDetailUiState {
         val timelineDocuments: List<Document>
             get() = allDocuments.filter {
                 (filter.memberId == null || it.ownerId == filter.memberId) &&
-                    (filter.query.isNotEmpty() || it.details.category !in space.hiddenCategories) &&
+                    (filter.query.isNotEmpty() || !it.isPutAway(space.hiddenCategories)) &&
                     it.matches(filter.query)
             }
 
@@ -111,6 +111,9 @@ internal sealed interface SpaceDetailUiState {
         val addFor: String get() = filter.memberId ?: currentUserId
     }
 }
+
+/** Under categories that are all switched off: out of the list until searched for. */
+private fun Document.isPutAway(hidden: List<String>): Boolean = details.allCategories.let { it.isNotEmpty() && it.all { category -> category in hidden } }
 
 @HiltViewModel(assistedFactory = SpaceDetailViewModel.Factory::class)
 internal class SpaceDetailViewModel @AssistedInject constructor(
@@ -169,7 +172,7 @@ internal class SpaceDetailViewModel @AssistedInject constructor(
             // A member who left takes their filter with them, and so does a category taken off the list, switched off or emptied.
             val kept = filter.copy(
                 memberId = filter.memberId?.takeIf { space.member(it) != null },
-                category = filter.category?.takeIf { category -> category in space.shownCategories && all.any { it.details.category == category } },
+                category = filter.category?.takeIf { category -> category in space.shownCategories && all.any { it.details.has(category) } },
             )
             SpaceDetailUiState.Ready(
                 space = space.copy(invitedEmails = invited),

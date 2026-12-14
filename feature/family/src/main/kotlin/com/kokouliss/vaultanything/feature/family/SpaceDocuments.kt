@@ -266,7 +266,7 @@ private fun DocumentSheet(document: Document, ownerName: String?, owner: Color?,
             supportingContent = {
                 val parts = listOfNotNull(
                     ownerName,
-                    document.details.category.takeIf { it.isNotEmpty() }?.let { categoryLabel(it) },
+                    document.details.allCategories.takeIf { it.isNotEmpty() }?.map { categoryLabel(it) }?.joinToString(", "),
                     // Early in the line: two lines is all it gets, and the end is cut.
                     document.pageCount?.takeIf { it > 1 }?.let { pluralStringResource(R.plurals.feature_family_pages, it, it) },
                     document.details.dateDay?.let { LocalDate.ofEpochDay(it).format(DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM)) },

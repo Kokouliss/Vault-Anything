@@ -102,6 +102,25 @@ class SpaceDetailViewModelTest {
     }
 
     @Test
+    fun `a document under two categories shows under both chips, and is put away only when both are off`() = runTest {
+        documents.documents.value = listOf(passport, report.copy(details = report.details.copy(extraCategories = listOf("health"))))
+        val viewModel = viewModel(User("u1", "Panos", null))
+        viewModel.uiState.test {
+            assertThat((expectMostRecentItem() as SpaceDetailUiState.Ready).chipCategories).containsExactly("identity", "health", "school").inOrder()
+
+            viewModel.showCategory("health")
+            assertThat((expectMostRecentItem() as SpaceDetailUiState.Ready).documents.map { it.id }).containsExactly("d2")
+
+            viewModel.showCategory(null)
+            spaces.spaces.value = listOf(family.copy(hiddenCategories = listOf("school")))
+            assertThat((expectMostRecentItem() as SpaceDetailUiState.Ready).documents.map { it.id }).containsExactly("d2", "d1").inOrder()
+
+            spaces.spaces.value = listOf(family.copy(hiddenCategories = listOf("school", "health")))
+            assertThat((expectMostRecentItem() as SpaceDetailUiState.Ready).documents).containsExactly(passport)
+        }
+    }
+
+    @Test
     fun `only the categories in use are offered as chips, and an emptied one takes its filter with it`() = runTest {
         val viewModel = viewModel(User("u1", "Panos", null))
         viewModel.uiState.test {

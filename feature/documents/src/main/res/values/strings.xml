@@ -66,7 +66,7 @@
     <string name="feature_documents_link_invalid">Enter a full web address, for example https://gov.gr</string>
     <string name="feature_documents_title_label">Title</string>
     <string name="feature_documents_owner_label">Whose document is it?</string>
-    <string name="feature_documents_category_label">Category</string>
+    <string name="feature_documents_category_label">Categories</string>
     <string name="feature_documents_new_category">New category</string>
     <string name="feature_documents_add_category">Add</string>
     <string name="feature_documents_tags_label">Tags</string>

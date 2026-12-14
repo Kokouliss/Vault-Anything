@@ -527,7 +527,7 @@ private fun Preview(document: Document, file: String?) {
                     modifier = Modifier.fillMaxWidth().clip(MaterialTheme.shapes.medium),
                     contentScale = ContentScale.Fit,
                 )
-                else -> AppIcon(document.kind.icon, null, Modifier.size(DsSpace.sizeIconHero), tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                else -> AppIcon(document.icon, null, Modifier.size(DsSpace.sizeIconHero), tint = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
     }

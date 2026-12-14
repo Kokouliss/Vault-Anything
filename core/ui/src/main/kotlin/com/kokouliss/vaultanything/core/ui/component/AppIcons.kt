@@ -52,6 +52,10 @@ object AppIcons {
     val LockOpen = R.drawable.core_ui_ic_lock_open
     val History = R.drawable.core_ui_ic_history
     val Download = R.drawable.core_ui_ic_download
+    val Article = R.drawable.core_ui_ic_article
+    val Table = R.drawable.core_ui_ic_table_chart
+    val Slideshow = R.drawable.core_ui_ic_slideshow
+    val TextSnippet = R.drawable.core_ui_ic_text_snippet
 }
 
 /** Pass null as [contentDescription] only when the icon sits next to text that says the same. */

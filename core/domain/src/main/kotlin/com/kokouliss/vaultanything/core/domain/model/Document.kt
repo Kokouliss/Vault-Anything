@@ -21,6 +21,32 @@ enum class DocumentKind(val key: String) {
     }
 }
 
+/** What a file is, as far as a list needs to know to show it with the right icon. */
+enum class FileType { PDF, PICTURE, WORD, SHEET, SLIDES, TEXT, OTHER }
+
+private val EXTENSION_TYPES = mapOf(
+    "pdf" to FileType.PDF,
+    "doc" to FileType.WORD, "docx" to FileType.WORD, "odt" to FileType.WORD, "rtf" to FileType.WORD,
+    "xls" to FileType.SHEET, "xlsx" to FileType.SHEET, "ods" to FileType.SHEET, "csv" to FileType.SHEET,
+    "ppt" to FileType.SLIDES, "pptx" to FileType.SLIDES, "odp" to FileType.SLIDES,
+    "txt" to FileType.TEXT, "md" to FileType.TEXT,
+)
+
+/** The type of a file from what the picker said it is, or from its name's extension when the type says nothing. */
+fun fileTypeOf(mimeType: String?, fileName: String?): FileType {
+    val mime = mimeType.orEmpty().lowercase()
+    val byMime = when {
+        mime == "application/pdf" -> FileType.PDF
+        mime.startsWith("image/") -> FileType.PICTURE
+        "opendocument.text" in mime || "word" in mime || mime.endsWith("/rtf") -> FileType.WORD
+        "spreadsheet" in mime || "excel" in mime || mime == "text/csv" -> FileType.SHEET
+        "presentation" in mime || "powerpoint" in mime -> FileType.SLIDES
+        mime.startsWith("text/") -> FileType.TEXT
+        else -> null
+    }
+    return byMime ?: EXTENSION_TYPES[fileName?.substringAfterLast('.', "")?.lowercase()] ?: FileType.OTHER
+}
+
 /** JPEG bytes. Compared by content, so a document whose picture did not change is equal to itself. */
 class ImageData(val bytes: ByteArray) {
     override fun equals(other: Any?): Boolean = other is ImageData && bytes.contentEquals(other.bytes)

@@ -77,6 +77,8 @@ import com.google.mlkit.vision.documentscanner.GmsDocumentScanning
 import com.google.mlkit.vision.documentscanner.GmsDocumentScanningResult
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.kokouliss.vaultanything.core.domain.model.DEFAULT_CATEGORIES
+import com.kokouliss.vaultanything.core.domain.model.FileType
+import com.kokouliss.vaultanything.core.domain.model.fileTypeOf
 import com.kokouliss.vaultanything.core.domain.model.DEFAULT_CATEGORY_FIELDS
 import com.kokouliss.vaultanything.core.domain.model.MAX_CATEGORIES
 import com.kokouliss.vaultanything.core.domain.model.MAX_CATEGORY_LENGTH
@@ -92,6 +94,7 @@ import com.kokouliss.vaultanything.core.ui.component.TextInputDialog
 import com.kokouliss.vaultanything.core.ui.component.categoryIcon
 import com.kokouliss.vaultanything.core.ui.component.categoryLabel
 import com.kokouliss.vaultanything.core.ui.component.markName
+import com.kokouliss.vaultanything.core.ui.settings.autoCrop
 import com.kokouliss.vaultanything.core.ui.theme.markColor
 import com.kokouliss.vaultanything.core.domain.model.MARKS
 import com.kokouliss.vaultanything.core.domain.model.iconKeyOf
@@ -126,16 +129,23 @@ internal fun EditDocumentRoute(viewModel: EditDocumentViewModel, onBack: () -> U
 
     LaunchedEffect(uiState.savedId) { if (uiState.savedId != null) onSaved() }
 
+    // A picture being cropped: the one just taken or picked, when the phone is set to crop by itself, or on Crop.
+    var cropping by remember { mutableStateOf<Attachment.File?>(null) }
+    val cropsByItself = remember { autoCrop(context) }
+    val setPicked = { uri: Uri, name: String, readTitle: Boolean ->
+        viewModel.setFile(uri.toString(), name, readTitle)
+        if (cropsByItself && context.isPicture(uri)) cropping = Attachment.File(uri.toString(), name)
+    }
     // The camera writes here; the file is uploaded from here, so one file is enough.
     val captureUri = remember { captureUri(context) }
     val camera = rememberLauncherForActivityResult(ActivityResultContracts.TakePicture()) { saved ->
-        if (saved) viewModel.setFile(captureUri.toString(), "photo.jpg", readTitle = true)
+        if (saved) setPicked(captureUri, "photo.jpg", true)
     }
     // Several at once make a document each; one is a document like any other.
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenMultipleDocuments()) { uris ->
         when (uris.size) {
             0 -> Unit
-            1 -> viewModel.setFile(uris[0].toString(), context.displayName(uris[0]))
+            1 -> setPicked(uris[0], context.displayName(uris[0]), false)
             else -> viewModel.setFiles(uris.map { it.toString() to context.displayName(it) })
         }
     }
@@ -177,6 +187,7 @@ internal fun EditDocumentRoute(viewModel: EditDocumentViewModel, onBack: () -> U
         onPasteLink = { viewModel.setLink("") },
         onDetailsOnly = viewModel::setDetailsOnly,
         onClearAttachment = viewModel::clearAttachment,
+        onCrop = (uiState.attachment as? Attachment.File)?.takeIf { context.isPicture(Uri.parse(it.uri)) }?.let { file -> { cropping = file } },
         onFileTitleChange = viewModel::setFileTitle,
         onRemoveFile = viewModel::removeFile,
         onTitleChange = viewModel::setTitle,
@@ -198,7 +209,24 @@ internal fun EditDocumentRoute(viewModel: EditDocumentViewModel, onBack: () -> U
             )
         },
     )
+
+    cropping?.let { file ->
+        CropDialog(
+            uri = Uri.parse(file.uri),
+            name = file.name,
+            // The cut takes the picked file's place; its name and the title stay.
+            onDone = { cut ->
+                cropping = null
+                viewModel.setFile(cut.toString(), file.name)
+            },
+            onDismiss = { cropping = null },
+        )
+    }
 }
+
+/** A picture by what its provider says, or by its name for a file of the app's own. */
+private fun Context.isPicture(uri: Uri): Boolean =
+    contentResolver.getType(uri)?.startsWith("image/") == true || fileTypeOf(null, uri.lastPathSegment) == FileType.PICTURE
 
 /** A copy of the PDF at [uri] that fits the 25 MB limit, as a uri, or null when it is no PDF or will not fit. */
 private suspend fun Context.smallerPdf(uri: String, name: String): String? = withContext(Dispatchers.IO) {
@@ -254,6 +282,8 @@ internal fun EditDocumentScreen(
     /** No file and no link: a card's numbers, a policy's terms, typed in. */
     onDetailsOnly: () -> Unit,
     onClearAttachment: () -> Unit,
+    /** Null when the picked file is no picture. */
+    onCrop: (() -> Unit)? = null,
     onFileTitleChange: (index: Int, title: String) -> Unit,
     onRemoveFile: (Int) -> Unit,
     onTitleChange: (String) -> Unit,
@@ -312,7 +342,7 @@ internal fun EditDocumentScreen(
                         )
                     }
                     if (uiState.isNew) {
-                        AttachmentPicker(uiState, onScan, onScanId, onTakePhoto, onChooseFile, onPasteLink, onDetailsOnly, onClearAttachment, onLinkChange, onFileTitleChange, onRemoveFile)
+                        AttachmentPicker(uiState, onScan, onScanId, onTakePhoto, onChooseFile, onPasteLink, onDetailsOnly, onClearAttachment, onLinkChange, onFileTitleChange, onRemoveFile, onCrop)
                     } else {
                         // What the document is stays as it was; only the words around it change.
                         val existing = uiState.existingFileName ?: (uiState.attachment as? Attachment.Link)?.text
@@ -535,6 +565,7 @@ private fun AttachmentPicker(
     onLinkChange: (String) -> Unit,
     onFileTitleChange: (index: Int, title: String) -> Unit,
     onRemoveFile: (Int) -> Unit,
+    onCrop: (() -> Unit)?,
 ) {
     when (val attachment = uiState.attachment) {
         null -> {
@@ -579,6 +610,7 @@ private fun AttachmentPicker(
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
             )
+            if (onCrop != null) TextButton(onClick = onCrop, enabled = !uiState.isSaving) { Text(stringResource(R.string.feature_documents_crop)) }
             TextButton(onClick = onClearAttachment, enabled = !uiState.isSaving) { Text(stringResource(R.string.feature_documents_change)) }
         }
         is Attachment.Files -> Column(verticalArrangement = Arrangement.spacedBy(DsSpace.space8)) {

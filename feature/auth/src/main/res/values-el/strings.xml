@@ -50,6 +50,9 @@
     <string name="feature_auth_pdf_pages">Σελίδες PDF</string>
     <string name="feature_auth_pdf_in_app">Εμφανίζονται στην εφαρμογή</string>
     <string name="feature_auth_pdf_outside">Ανοίγουν σε άλλη εφαρμογή</string>
+    <string name="feature_auth_auto_crop">Περικοπή μετά από εικόνα</string>
+    <string name="feature_auth_auto_crop_on">Ανοίγει μόνη της</string>
+    <string name="feature_auth_auto_crop_off">Από το κουμπί Περικοπή</string>
     <string name="feature_auth_picture_small">Μικρό, 1200 px</string>
     <string name="feature_auth_picture_medium">Μεσαίο, 2000 px</string>
     <string name="feature_auth_picture_large">Μεγάλο, 3000 px</string>

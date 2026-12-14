@@ -192,4 +192,18 @@
         <item quantity="other">%d αρχεία δεν ήταν δυνατό να ληφθούν· η λίστα τα αναφέρει.</item>
     </plurals>
     <string name="feature_family_export_failed">Δεν ήταν δυνατή η αποθήκευση του αρχείου zip. Έλεγξε τη σύνδεσή σου και δοκίμασε ξανά.</string>
+    <string name="feature_family_restore">Επαναφορά από αντίγραφο</string>
+    <string name="feature_family_restore_confirm_text">Προσθέτει τα έγγραφα ενός zip που αποθηκεύτηκε με τη «Λήψη όλων» σε αυτόν τον χώρο, ως δικά σου, με τα στοιχεία τους.</string>
+    <string name="feature_family_restore_choose">Επιλογή του zip</string>
+    <string name="feature_family_restoring">Προσθήκη %1$d από %2$d</string>
+    <plurals name="feature_family_restore_done">
+        <item quantity="one">Προστέθηκε %d έγγραφο.</item>
+        <item quantity="other">Προστέθηκαν %d έγγραφα.</item>
+    </plurals>
+    <plurals name="feature_family_restore_missed">
+        <item quantity="one">%d δεν ήταν δυνατό να προστεθεί.</item>
+        <item quantity="other">%d δεν ήταν δυνατό να προστεθούν.</item>
+    </plurals>
+    <string name="feature_family_restore_no_list">Αυτό το zip δεν έχει λίστα εγγράφων. Μόνο ένα zip που αποθηκεύτηκε από εδώ και πέρα μπορεί να επανέλθει.</string>
+    <string name="feature_family_restore_failed">Δεν ήταν δυνατή η ανάγνωση του αρχείου zip.</string>
 </resources>

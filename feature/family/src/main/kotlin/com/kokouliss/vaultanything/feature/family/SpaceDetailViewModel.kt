@@ -1,8 +1,10 @@
 package com.kokouliss.vaultanything.feature.family
 
+import android.net.Uri
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.kokouliss.vaultanything.core.domain.model.Document
+import com.kokouliss.vaultanything.core.domain.model.DocumentKind
 import com.kokouliss.vaultanything.core.domain.model.DocumentSort
 import com.kokouliss.vaultanything.core.domain.model.DocumentType
 import com.kokouliss.vaultanything.core.domain.model.isOf
@@ -11,7 +13,9 @@ import com.kokouliss.vaultanything.core.domain.model.Space
 import com.kokouliss.vaultanything.core.domain.model.expiringSoon
 import com.kokouliss.vaultanything.core.domain.model.matches
 import com.kokouliss.vaultanything.core.domain.model.normalizeEmail
+import com.kokouliss.vaultanything.core.domain.model.normalizeLink
 import com.kokouliss.vaultanything.core.domain.model.sortedForDisplay
+import com.kokouliss.vaultanything.core.domain.repository.AddResult
 import com.kokouliss.vaultanything.core.domain.repository.AuthRepository
 import com.kokouliss.vaultanything.core.domain.repository.DocumentRepository
 import com.kokouliss.vaultanything.core.domain.repository.LockRepository
@@ -22,6 +26,8 @@ import dagger.assisted.Assisted
 import dagger.assisted.AssistedFactory
 import dagger.assisted.AssistedInject
 import dagger.hilt.android.lifecycle.HiltViewModel
+import java.io.File
+import java.io.InputStream
 import java.io.OutputStream
 import java.time.LocalDate
 import kotlinx.coroutines.Dispatchers
@@ -274,6 +280,24 @@ internal class SpaceDetailViewModel @AssistedInject constructor(
     suspend fun export(out: OutputStream, onProgress: (done: Int) -> Unit): ExportResult? {
         val state = uiState.value as? SpaceDetailUiState.Ready ?: return null
         return withContext(Dispatchers.IO) { exportDocuments(state.space, state.allDocuments, documentRepository::fetchFile, out, onProgress) }
+    }
+
+    /**
+     * Adds the documents of a backup zip, read from [input], to this space as this member's own, their
+     * files first put under [into]. Null when the zip has no list of documents, or the space is not here yet.
+     */
+    suspend fun restore(input: InputStream, into: File, onProgress: (done: Int, total: Int) -> Unit): RestoreResult? {
+        val me = (uiState.value as? SpaceDetailUiState.Ready)?.currentUserId ?: return null
+        return withContext(Dispatchers.IO) {
+            restoreDocuments(input, into, onProgress) { document, file ->
+                when {
+                    file != null -> documentRepository.addFile(key.spaceId, me, document.title, Uri.fromFile(file).toString(), document.details) is AddResult.Added
+                    document.kind == DocumentKind.LINK.key -> normalizeLink(document.link.orEmpty())?.also { documentRepository.addLink(key.spaceId, me, document.title, it, document.details) } != null
+                    // A note, or a file the backup did not have: its details are kept as a note.
+                    else -> true.also { documentRepository.addNote(key.spaceId, me, document.title, document.details) }
+                }
+            }
+        }
     }
 
     /** Checks [ownerId]'s PIN with the server. Ok shows their locked documents here for a while. */

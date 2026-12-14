@@ -196,6 +196,18 @@ class SpaceDetailViewModelTest {
     }
 
     @Test
+    fun `a selection is shared as the files this phone can fetch, and the rest are counted`() = runTest {
+        documents.onPhone += "d2"
+        val viewModel = viewModel(User("u1", "Panos", null))
+        viewModel.uiState.test {
+            expectMostRecentItem()
+            val fetched = viewModel.fetchFiles(setOf("d1", "d2", "nope"))
+            assertThat(fetched.paths).containsExactly("/files/d2")
+            assertThat(fetched.missing).isEqualTo(1)
+        }
+    }
+
+    @Test
     fun `the list narrows to one kind of document, from the kinds this member has`() = runTest {
         val viewModel = viewModel(User("u1", "Panos", null))
         viewModel.uiState.test {
@@ -339,7 +351,9 @@ private class FakeDocumentRepository(all: List<Document>) : DocumentRepository {
         deleted += document.id
     }
     override suspend fun move(document: Document, toSpaceId: String): Boolean = true
-    override suspend fun fetchFile(document: Document): String? = null
+    /** The documents whose file this phone can fetch, by id. */
+    val onPhone = mutableSetOf<String>()
+    override suspend fun fetchFile(document: Document): String? = if (document.id in onPhone) "/files/${document.id}" else null
     override fun observeShares(document: Document): Flow<List<Share>> = MutableStateFlow(emptyList())
     override suspend fun share(document: Document, hours: Int): Share? = null
     override suspend fun unshare(shareId: String) = true

@@ -95,6 +95,12 @@
     <string name="feature_family_view_grid">Grid</string>
     <string name="feature_family_selected">Selected</string>
     <string name="feature_family_clear_selection">Clear selection</string>
+    <string name="feature_family_share_selected">Share</string>
+    <string name="feature_family_no_app">No app on this phone takes these files.</string>
+    <plurals name="feature_family_share_missing">
+        <item quantity="one">%d file could not be fetched and stays behind.</item>
+        <item quantity="other">%d files could not be fetched and stay behind.</item>
+    </plurals>
     <string name="feature_family_delete_documents_text">They are removed for every member. This cannot be undone.</string>
     <plurals name="feature_family_selected_count">
         <item quantity="one">%d selected</item>

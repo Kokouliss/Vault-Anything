@@ -242,6 +242,50 @@ internal class FirestoreDocumentRepository @Inject constructor(
         }
     }
 
+    override suspend fun move(document: Document, toSpaceId: String): Boolean {
+        // The file first: a record that points at nothing is a document nobody can open.
+        val local = if (document.kind.hasFile) File(fetchFile(document) ?: return false) else null
+        val target = documents(toSpaceId).document()
+        val record = newDocument(document.ownerId, document.title, document.kind, document.details) + buildMap {
+            document.link?.let { put(Fields.LINK, it) }
+            document.fileName?.let { put(Fields.FILE_NAME, it) }
+            document.mimeType?.let { put(Fields.MIME_TYPE, it) }
+            document.sizeBytes?.let { put(Fields.SIZE_BYTES, it) }
+            document.pageCount?.let { put(Fields.PAGE_COUNT, it) }
+            document.thumbnail?.let { put(Fields.THUMBNAIL, Blob.fromBytes(it.bytes)) }
+            document.text?.let { put(Fields.TEXT, it) }
+            put(Fields.LOCKED, document.isLocked)
+            if (local != null) put(Fields.UPLOADED, false)
+        }
+        val moved = document.copy(id = target.id, spaceId = toSpaceId)
+        return applicationScope.async {
+            try {
+                target.set(record).await()
+                if (local != null) {
+                    storage.reference.child(filePath(toSpaceId, target.id))
+                        .putFile(Uri.fromFile(local), storageMetadata { contentType = document.mimeType })
+                        .await()
+                    target.update(Fields.UPLOADED, true).logFailure("mark the moved file uploaded")
+                    withContext(ioDispatcher) {
+                        copyIn(Uri.fromFile(local), cacheFile(moved))
+                        if (isKeptAtAll(document)) copyIn(Uri.fromFile(local), keptFile(moved))
+                    }
+                }
+                activity.log(toSpaceId, ActivityAction.ADDED, moved)
+                delete(document)
+                true
+            } catch (e: FirebaseFirestoreException) {
+                false
+            } catch (e: StorageException) {
+                target.delete().logFailure("remove the record of a failed move")
+                false
+            } catch (e: IOException) {
+                target.delete().logFailure("remove the record of a failed move")
+                false
+            }
+        }.await()
+    }
+
     override suspend fun fetchFile(document: Document): String? {
         if (!document.kind.hasFile || !document.isUploaded) return null
         val file = cacheFile(document)

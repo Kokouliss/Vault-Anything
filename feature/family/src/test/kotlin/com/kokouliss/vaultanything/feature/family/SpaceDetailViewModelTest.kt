@@ -213,6 +213,7 @@ private class FakeDocumentRepository(all: List<Document>) : DocumentRepository {
     override suspend fun setLocked(document: Document, locked: Boolean) = Unit
     override suspend fun suggestTitle(sourceUri: String): String? = null
     override suspend fun delete(document: Document) = Unit
+    override suspend fun move(document: Document, toSpaceId: String): Boolean = true
     override suspend fun fetchFile(document: Document): String? = null
     override fun observeShares(document: Document): Flow<List<Share>> = MutableStateFlow(emptyList())
     override suspend fun share(document: Document, hours: Int): Share? = null

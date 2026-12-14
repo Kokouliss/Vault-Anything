@@ -38,6 +38,11 @@
     <string name="feature_documents_link_until">Works until %1$s</string>
     <string name="feature_documents_stop_link">Stop this link</string>
     <string name="feature_documents_keep">Keep on this phone</string>
+    <string name="feature_documents_move">Move to another space</string>
+    <string name="feature_documents_move_title">Move to</string>
+    <string name="feature_documents_move_hint">The document goes there with its file. Links made to it stop working.</string>
+    <string name="feature_documents_moved">Moved to %1$s</string>
+    <string name="feature_documents_could_not_move">Could not move the document. Check your connection and try again.</string>
     <string name="feature_documents_unkeep">Remove from this phone</string>
     <string name="feature_documents_kept">On this phone, also without a connection</string>
     <string name="feature_documents_kept_done">Kept on this phone</string>

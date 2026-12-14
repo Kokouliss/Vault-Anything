@@ -46,7 +46,8 @@ internal class FakeAuthRepository(user: User = User("u1", "Panos", "panos@exampl
 
 internal class FakeSpaceRepository(space: Space) : SpaceRepository {
     val space = MutableStateFlow<Space?>(space)
-    override fun observeSpaces(): Flow<List<Space>> = space.map { listOfNotNull(it) }
+    var otherSpaces: List<Space> = emptyList()
+    override fun observeSpaces(): Flow<List<Space>> = space.map { listOfNotNull(it) + otherSpaces }
     override fun observeInvitations(): Flow<List<Space>> = flowOf(emptyList())
     override fun observeSpace(spaceId: String): Flow<Space?> = space
     override suspend fun joinWithCode(code: String) = JoinResult.Joined
@@ -122,6 +123,13 @@ internal class FakeDocumentRepository : DocumentRepository {
 
     override suspend fun delete(document: Document) {
         deleted += document.id
+    }
+
+    val moved = mutableListOf<Pair<String, String>>()
+
+    override suspend fun move(document: Document, toSpaceId: String): Boolean {
+        moved += document.id to toSpaceId
+        return true
     }
 
     override suspend fun fetchFile(document: Document): String? = null

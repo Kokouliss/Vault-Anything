@@ -88,6 +88,7 @@ import com.kokouliss.vaultanything.core.domain.model.DocumentKind
 import com.kokouliss.vaultanything.core.domain.model.MAX_FILE_BYTES
 import com.kokouliss.vaultanything.core.domain.model.SHARE_HOURS
 import com.kokouliss.vaultanything.core.domain.model.Share
+import com.kokouliss.vaultanything.core.domain.model.Space
 import com.kokouliss.vaultanything.core.domain.repository.AddResult
 import com.kokouliss.vaultanything.core.domain.repository.PinResult
 import com.kokouliss.vaultanything.core.ui.R as CoreR
@@ -148,6 +149,8 @@ internal fun DocumentDetailRoute(
     var checkingPin by remember { mutableStateOf(false) }
     // A locked PDF on its way out: the document and its file on this phone, waiting for a password.
     var passwordFor by remember { mutableStateOf<Pair<Document, File>?>(null) }
+    val targetSpaces by viewModel.targetSpaces.collectAsStateWithLifecycle()
+    var askMove by rememberSaveable { mutableStateOf(false) }
     var protecting by remember { mutableStateOf(false) }
     val activity = LocalActivity.current
     val unlockPrompt = stringResource(R.string.feature_documents_unlock_prompt)
@@ -261,6 +264,7 @@ internal fun DocumentDetailRoute(
         onShareLink = { askLink = true },
         onSendLink = sendLink,
         onStopLink = { viewModel.unshare(it.id) },
+        onMove = if (targetSpaces.isEmpty()) null else ({ askMove = true }),
         onSetKept = { kept ->
             if (!fetching) {
                 scope.launch {
@@ -277,6 +281,29 @@ internal fun DocumentDetailRoute(
         onMovePage = { from, to -> editPages(emptyList(), { pages -> pages.toMutableList().apply { add(to, removeAt(from)) } }, to) },
         onRemovePage = { index -> editPages(emptyList(), { pages -> pages.filter { it != index } }, index) },
     )
+
+    if (askMove) {
+        MoveDialog(
+            spaces = targetSpaces,
+            onPick = { space ->
+                askMove = false
+                if (!fetching) {
+                    scope.launch {
+                        fetching = true
+                        val done = viewModel.move(space.id)
+                        fetching = false
+                        if (done) {
+                            Toast.makeText(context, resources.getString(R.string.feature_documents_moved, space.name), Toast.LENGTH_SHORT).show()
+                            onBack()
+                        } else {
+                            toast(R.string.feature_documents_could_not_move)
+                        }
+                    }
+                }
+            },
+            onDismiss = { askMove = false },
+        )
+    }
 
     if (askLink) {
         val document = (uiState as? DocumentDetailUiState.Ready)?.document
@@ -437,6 +464,8 @@ internal fun DocumentDetailScreen(
     onSendLink: (Document, Share) -> Unit,
     onStopLink: (Share) -> Unit,
     onSetKept: (Boolean) -> Unit,
+    /** Null when there is no other space to move it to. */
+    onMove: (() -> Unit)? = null,
     /** The pages are being written anew and put up. */
     savingPages: Boolean = false,
     /** The page to swipe to once the pages changed. */
@@ -479,6 +508,7 @@ internal fun DocumentDetailScreen(
                             isLocked = document.isLocked,
                             onSetKept = if (document.hasFile) onSetKept else null,
                             isKept = isKept,
+                            onMove = onMove.takeIf { ready.canEdit },
                         )
                     }
                 },
@@ -710,6 +740,29 @@ private fun Links(shares: List<Share>, onSend: (Share) -> Unit, onStop: (Share) 
 }
 
 /** How long the new link should work. */
+/** The other spaces the document can go to, one row each. */
+@Composable
+private fun MoveDialog(spaces: List<Space>, onPick: (Space) -> Unit, onDismiss: () -> Unit) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.feature_documents_move_title)) },
+        text = {
+            Column(Modifier.verticalScroll(rememberScrollState())) {
+                spaces.forEach { space ->
+                    ListItem(
+                        colors = ListItemDefaults.colors(containerColor = Color.Transparent),
+                        headlineContent = { Text(space.name) },
+                        modifier = Modifier.clickable(role = Role.Button) { onPick(space) },
+                    )
+                }
+                Text(stringResource(R.string.feature_documents_move_hint), style = MaterialTheme.typography.bodySmall)
+            }
+        },
+        confirmButton = {},
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(CoreR.string.core_ui_cancel)) } },
+    )
+}
+
 @Composable
 private fun LinkDialog(onPick: (hours: Int) -> Unit, onDismiss: () -> Unit) {
     AlertDialog(
@@ -763,6 +816,7 @@ private fun DocumentMenu(
     isLocked: Boolean,
     onSetKept: ((Boolean) -> Unit)?,
     isKept: Boolean,
+    onMove: (() -> Unit)? = null,
 ) {
     var expanded by remember { mutableStateOf(false) }
     val haptics = LocalHapticFeedback.current
@@ -791,6 +845,16 @@ private fun DocumentMenu(
                     onEdit()
                 },
             )
+            if (onMove != null) {
+                DropdownMenuItem(
+                    text = { Text(stringResource(R.string.feature_documents_move)) },
+                    leadingIcon = { AppIcon(AppIcons.Folder, null) },
+                    onClick = {
+                        expanded = false
+                        onMove()
+                    },
+                )
+            }
             if (onSetLocked != null) {
                 DropdownMenuItem(
                     text = { Text(stringResource(if (isLocked) R.string.feature_documents_remove_lock else R.string.feature_documents_lock)) },

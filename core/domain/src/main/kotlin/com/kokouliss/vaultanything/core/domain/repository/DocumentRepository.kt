@@ -73,6 +73,14 @@ interface DocumentRepository {
     suspend fun delete(document: Document)
 
     /**
+     * Moves the document, its file and its kept copy to another space the caller is a member of, as a
+     * new document added by the caller, and deletes it here. Its owner must be a member there too,
+     * and someone else's locked document stays. Links to its file stop working. False when the file
+     * could not be fetched or put up.
+     */
+    suspend fun move(document: Document, toSpaceId: String): Boolean
+
+    /**
      * The file of [document] on this phone, downloaded once and kept in the app's cache: the path to
      * open, share or print it. Null for a link, while the file is still uploading, or when it could
      * not be fetched.

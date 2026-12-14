@@ -45,14 +45,15 @@ service firebase.storage {
       allow read: if isMember() && (record().ownerId == uid()
         || (roleOf(uid()) == 'adult' && (record().get('locked', false) != true || unlocked(record().ownerId))));
 
-      // Written once, under 25 MB (MAX_FILE_BYTES in the app), for a record the caller may manage.
-      // "resource == null" says the file is new: the emulator checks an overwrite as a create too.
-      allow create: if isMember()
-        && resource == null
+      // Written, and written over when its pages change, under 25 MB (MAX_FILE_BYTES in the app),
+      // for a record the caller may manage. A locked file of someone else is left alone until its
+      // owner's PIN was given, as for reading. The emulator checks an overwrite as a create.
+      allow create, update: if isMember()
         && request.resource.size <= 25 * 1024 * 1024
-        && mayManage(record().ownerId);
+        && mayManage(record().ownerId)
+        && (record().ownerId == uid() || record().get('locked', false) != true || unlocked(record().ownerId));
 
-      allow update, delete: if false;
+      allow delete: if false;
     }
   }
 }

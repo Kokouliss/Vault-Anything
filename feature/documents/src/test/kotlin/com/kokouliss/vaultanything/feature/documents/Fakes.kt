@@ -97,6 +97,13 @@ internal class FakeDocumentRepository : DocumentRepository {
         return addFileResult
     }
 
+    val replaced = mutableListOf<Pair<String, String>>()
+
+    override suspend fun replaceFile(document: Document, sourceUri: String): AddResult {
+        replaced += document.id to sourceUri
+        return AddResult.Added(document.id)
+    }
+
     override suspend fun update(spaceId: String, documentId: String, title: String, details: DocumentDetails) {
         updated += documentId to details
     }

@@ -328,13 +328,16 @@ service cloud.firestore {
           && request.resource.data.createdAt == request.time
           && request.resource.data.updatedAt == request.time;
 
-        // Whose it is, what it is and who added it never change. Only the owner locks or unlocks it.
+        // Whose it is and who added it never change, nor does a link. A file or a picture may be
+        // written over (its pages change), which is what storage.rules allows at the same path. Only
+        // the owner locks or unlocks it.
         allow update: if isSpaceMember(spaceId)
           && validDocument(request.resource.data)
           && mayManage(resource.data.ownerId)
           && (locked(request.resource.data) == locked(resource.data) || resource.data.ownerId == uid())
-          && !request.resource.data.diff(resource.data).affectedKeys()
-            .hasAny(['ownerId', 'kind', 'link', 'fileName', 'mimeType', 'sizeBytes', 'thumbnail', 'addedById', 'addedByName', 'createdAt']);
+          && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['ownerId', 'link', 'addedById', 'addedByName', 'createdAt'])
+          && (request.resource.data.kind == resource.data.kind
+            || (resource.data.kind in ['file', 'image'] && request.resource.data.kind in ['file', 'image']));
 
         allow delete: if isSpaceMember(spaceId) && mayManage(resource.data.ownerId);
       }

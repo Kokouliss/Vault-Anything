@@ -62,8 +62,13 @@ test('a file is uploaded by its owner or by an adult for a child, and only once 
   await assertFails(upload('stranger', 'kids'));
   await assertFails(upload('member', 'owners'));
   await assertSucceeds(upload('kid', 'kids'));
-  // Written once: the record is the one that says what the file is.
-  await assertFails(upload('owner', 'kids'));
+});
+
+test('a file is written over by the same people, as when pages are added', async () => {
+  await assertSucceeds(upload('owner', 'owners'));
+  await assertSucceeds(upload('owner', 'kids'));
+  await assertFails(upload('member', 'owners'));
+  await assertFails(upload('kid', 'owners'));
 });
 
 test('an adult uploads for a child', async () => {

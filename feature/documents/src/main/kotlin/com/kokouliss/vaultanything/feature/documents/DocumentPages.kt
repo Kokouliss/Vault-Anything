@@ -9,14 +9,17 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
@@ -29,6 +32,8 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.core.graphics.createBitmap
+import com.kokouliss.vaultanything.core.ui.component.AppIcon
+import com.kokouliss.vaultanything.core.ui.component.AppIcons
 import com.kokouliss.vaultanything.core.ui.theme.tabular
 import ds.tokens.DsSpace
 import java.io.File
@@ -103,11 +108,23 @@ internal fun rememberFilePages(path: String, isPdf: Boolean): FilePages? {
     return pages
 }
 
-/** [pages] side by side to swipe through, each drawn at the width of the screen, with "2 / 5" under them. */
+/**
+ * [pages] side by side to swipe through, each drawn at the width of the screen, with "2 / 5" under
+ * them. Someone who may change the pages gets [onMove] and [onRemove] beside it: the page shown
+ * moves one earlier or later, or goes. [showPage] is the page to swipe to once the pages changed.
+ */
 @Composable
-internal fun PageSwiper(pages: FilePages, modifier: Modifier = Modifier) {
+internal fun PageSwiper(
+    pages: FilePages,
+    modifier: Modifier = Modifier,
+    showPage: Int? = null,
+    onMove: ((from: Int, to: Int) -> Unit)? = null,
+    onRemove: ((Int) -> Unit)? = null,
+    enabled: Boolean = true,
+) {
     val count = pages.count
     val pager = rememberPagerState { count }
+    LaunchedEffect(pages, showPage) { showPage?.let { pager.scrollToPage(it.coerceIn(0, count - 1)) } }
     Column(modifier, verticalArrangement = Arrangement.spacedBy(DsSpace.space8)) {
         BoxWithConstraints(Modifier.fillMaxWidth().weight(1f)) {
             val width = with(LocalDensity.current) { maxWidth.roundToPx() }.coerceAtMost(MAX_PAGE_WIDTH)
@@ -126,9 +143,24 @@ internal fun PageSwiper(pages: FilePages, modifier: Modifier = Modifier) {
                 }
             }
         }
-        if (count > 1) {
+        val current = pager.currentPage
+        val counter = stringResource(R.string.feature_documents_page_count, current + 1, count)
+        if (count > 1 && onMove != null && onRemove != null) {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
+                IconButton(onClick = { onMove(current, current - 1) }, enabled = enabled && current > 0) {
+                    AppIcon(AppIcons.ArrowBack, stringResource(R.string.feature_documents_page_earlier))
+                }
+                Text(counter, style = MaterialTheme.typography.labelLarge.tabular(), color = MaterialTheme.colorScheme.onSurfaceVariant)
+                IconButton(onClick = { onMove(current, current + 1) }, enabled = enabled && current < count - 1) {
+                    AppIcon(AppIcons.ArrowForward, stringResource(R.string.feature_documents_page_later))
+                }
+                IconButton(onClick = { onRemove(current) }, enabled = enabled) {
+                    AppIcon(AppIcons.Delete, stringResource(R.string.feature_documents_remove_page))
+                }
+            }
+        } else if (count > 1) {
             Text(
-                stringResource(R.string.feature_documents_page_count, pager.currentPage + 1, count),
+                counter,
                 Modifier.fillMaxWidth(),
                 style = MaterialTheme.typography.labelLarge.tabular(),
                 color = MaterialTheme.colorScheme.onSurfaceVariant,

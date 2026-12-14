@@ -150,6 +150,56 @@ internal class FirestoreDocumentRepository @Inject constructor(
         }.await()
     }
 
+    override suspend fun replaceFile(document: Document, sourceUri: String): AddResult {
+        val uri = Uri.parse(sourceUri)
+        val picked = withContext(ioDispatcher) { describe(uri) } ?: return AddResult.Unreadable
+        if (picked.sizeBytes > MAX_FILE_BYTES) return AddResult.TooLarge
+        val kind = if (picked.mimeType.startsWith("image/")) DocumentKind.IMAGE else DocumentKind.FILE
+        // The name stays, with the new file's extension: a picture with a page added becomes "photo.pdf".
+        val name = document.fileName.orEmpty().substringBeforeLast('.').ifBlank { "document" } +
+            (MimeTypeMap.getSingleton().getExtensionFromMimeType(picked.mimeType)?.let { ".$it" } ?: "")
+        val thumbnail = withContext(ioDispatcher) { thumbnails.of(uri, picked.mimeType) }
+        val record = documents(document.spaceId).document(document.id)
+        val replaced = document.copy(kind = kind, fileName = name, mimeType = picked.mimeType, sizeBytes = picked.sizeBytes)
+        return applicationScope.async {
+            try {
+                // The file first: the old one is served until the new one is whole, and the record then says what it is.
+                storage.reference.child(filePath(document.spaceId, document.id))
+                    .putFile(uri, storageMetadata { contentType = picked.mimeType })
+                    .await()
+                withContext(ioDispatcher) {
+                    // The new file is on this phone already: it takes the old one's place, among the kept copies too.
+                    val wasKept = isKeptAtAll(document)
+                    cacheDir(document).deleteRecursively()
+                    keptDir(document).deleteRecursively()
+                    copyIn(uri, cacheFile(replaced))
+                    if (wasKept) copyIn(uri, keptFile(replaced))
+                }
+                record.update(
+                    mapOf(
+                        Fields.KIND to kind.key,
+                        Fields.FILE_NAME to name,
+                        Fields.MIME_TYPE to picked.mimeType,
+                        Fields.SIZE_BYTES to picked.sizeBytes,
+                        Fields.THUMBNAIL to (thumbnail?.let { Blob.fromBytes(it) } ?: FieldValue.delete()),
+                        Fields.TEXT to FieldValue.delete(),
+                        Fields.UPDATED_AT to FieldValue.serverTimestamp(),
+                    ),
+                ).await()
+                applicationScope.launch {
+                    textReader.of(uri, picked.mimeType)?.let { text -> record.update(Fields.TEXT, text).logFailure("save the words of the file") }
+                }
+                AddResult.Added(document.id)
+            } catch (e: FirebaseFirestoreException) {
+                AddResult.Failed
+            } catch (e: StorageException) {
+                AddResult.Failed
+            } catch (e: IOException) {
+                AddResult.Unreadable
+            }
+        }.await()
+    }
+
     override suspend fun update(spaceId: String, documentId: String, title: String, details: DocumentDetails) {
         documents(spaceId).document(documentId)
             .update(details.toMap() + mapOf(Fields.TITLE to title, Fields.UPDATED_AT to FieldValue.serverTimestamp()))
@@ -183,20 +233,28 @@ internal class FirestoreDocumentRepository @Inject constructor(
         documents(document.spaceId).document(document.id).delete().logFailure("delete document")
         activity.log(document.spaceId, ActivityAction.DELETED, document)
         withContext(ioDispatcher) {
-            cacheFile(document).delete()
-            keptFile(document).delete()
+            cacheDir(document).deleteRecursively()
+            keptDir(document).deleteRecursively()
         }
     }
 
     override suspend fun fetchFile(document: Document): String? {
         if (!document.kind.hasFile || !document.isUploaded) return null
         val file = cacheFile(document)
+        val kept = keptFile(document)
         return withContext(ioDispatcher) {
-            keptFile(document).takeIf { it.exists() }?.let { return@withContext it.absolutePath }
+            if (kept.exists()) return@withContext kept.absolutePath
             if (file.exists()) return@withContext file.absolutePath
+            // Copies of the file as it was before its pages changed go; one that was kept is kept anew.
+            val wasKept = isKeptAtAll(document)
+            cacheDir(document).deleteRecursively()
             try {
                 file.parentFile?.mkdirs()
                 storage.reference.child(filePath(document.spaceId, document.id)).getFile(file).await()
+                if (wasKept) {
+                    keptDir(document).deleteRecursively()
+                    file.copyTo(kept)
+                }
                 file.absolutePath
             } catch (e: StorageException) {
                 file.delete()
@@ -250,7 +308,7 @@ internal class FirestoreDocumentRepository @Inject constructor(
     override suspend fun setKept(document: Document, kept: Boolean): Boolean {
         val file = keptFile(document)
         if (!kept) {
-            withContext(ioDispatcher) { file.delete() }
+            withContext(ioDispatcher) { keptDir(document).deleteRecursively() }
             return true
         }
         val fetched = fetchFile(document) ?: return false
@@ -283,16 +341,31 @@ internal class FirestoreDocumentRepository @Inject constructor(
     /** Where the file of a document lives in Cloud Storage. firebase/storage.rules guards the same path. */
     private fun filePath(spaceId: String, documentId: String) = "spaces/$spaceId/documents/$documentId/file"
 
-    /** Downloads are kept here, and shared from here through the app's FileProvider. */
-    private fun cacheFile(document: Document) =
-        File(context.cacheDir, "documents/${document.id}/${safeFileName(document.fileName)}")
+    /**
+     * Downloads are kept here, and shared from here through the app's FileProvider. The file sits
+     * under its size, so a file written over (pages added) is fetched anew.
+     */
+    private fun cacheDir(document: Document) = File(context.cacheDir, "documents/${document.id}")
+
+    private fun cacheFile(document: Document) = File(cacheDir(document), "${document.sizeBytes ?: 0}/${safeFileName(document.fileName)}")
 
     /**
      * Copies kept for travel: outside the cache, so the phone never clears them.
      * shortcut: a copy of a document deleted on another phone stays until the app's storage is cleared, add a sweep against the list if that bothers.
      */
-    private fun keptFile(document: Document) =
-        File(context.filesDir, "offline/${document.id}/${safeFileName(document.fileName)}")
+    private fun keptDir(document: Document) = File(context.filesDir, "offline/${document.id}")
+
+    private fun keptFile(document: Document) = File(keptDir(document), "${document.sizeBytes ?: 0}/${safeFileName(document.fileName)}")
+
+    /** Whether a copy of the file is kept at all, even one from before its pages changed. */
+    private fun isKeptAtAll(document: Document) = keptDir(document).walkTopDown().any { it.isFile }
+
+    /** Blocking. Copies what is at [uri] to [target]. Throws IOException when it cannot be read. */
+    private fun copyIn(uri: Uri, target: File) {
+        target.parentFile?.mkdirs()
+        val input = context.contentResolver.openInputStream(uri) ?: throw FileNotFoundException(uri.toString())
+        input.use { target.outputStream().use { out -> it.copyTo(out) } }
+    }
 
     private class PickedFile(val name: String, val mimeType: String, val sizeBytes: Long)
 

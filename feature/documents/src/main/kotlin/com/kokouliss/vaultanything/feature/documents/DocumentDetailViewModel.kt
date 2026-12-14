@@ -6,6 +6,7 @@ import com.kokouliss.vaultanything.core.domain.model.Document
 import com.kokouliss.vaultanything.core.domain.model.Share
 import com.kokouliss.vaultanything.core.domain.repository.ActivityRepository
 import com.kokouliss.vaultanything.core.domain.repository.AuthRepository
+import com.kokouliss.vaultanything.core.domain.repository.AddResult
 import com.kokouliss.vaultanything.core.domain.repository.DocumentRepository
 import com.kokouliss.vaultanything.core.domain.repository.LockRepository
 import com.kokouliss.vaultanything.core.domain.repository.PinResult
@@ -145,6 +146,9 @@ internal class DocumentDetailViewModel @AssistedInject constructor(
 
     /** The file on this phone, fetched if need be. Null when it cannot be had right now. */
     suspend fun localFile(): String? = document?.let { documentRepository.fetchFile(it) }
+
+    /** Puts the file at [uri] in place of the document's, as when its pages changed. */
+    suspend fun replaceFile(uri: String): AddResult = document?.let { documentRepository.replaceFile(it, uri) } ?: AddResult.Failed
 
     @AssistedFactory
     interface Factory {

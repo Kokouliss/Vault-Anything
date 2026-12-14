@@ -172,6 +172,8 @@ private class FakeDocumentRepository(all: List<Document>) : DocumentRepository {
     override suspend fun addLink(spaceId: String, ownerId: String, title: String, link: String, details: DocumentDetails) = "new"
     override suspend fun addNote(spaceId: String, ownerId: String, title: String, details: DocumentDetails) = "new"
     override suspend fun addFile(spaceId: String, ownerId: String, title: String, sourceUri: String, details: DocumentDetails): AddResult = AddResult.Added("new")
+    override suspend fun replaceFile(document: Document, sourceUri: String): AddResult = AddResult.Added(document.id)
+
     override suspend fun update(spaceId: String, documentId: String, title: String, details: DocumentDetails) = Unit
     override suspend fun setFavorite(spaceId: String, documentId: String, favorite: Boolean) = Unit
     override suspend fun setLocked(document: Document, locked: Boolean) = Unit

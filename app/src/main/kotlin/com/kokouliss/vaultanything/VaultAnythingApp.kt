@@ -107,6 +107,7 @@ internal fun VaultAnythingApp(launch: Launch, onLaunchHandled: () -> Unit, opene
             AuthState.SignedIn -> {
                 SignedInNavigation(launch, onLaunchHandled)
                 FirstNamePrompt()
+                RatingPrompt()
             }
         }
     }

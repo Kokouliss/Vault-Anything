@@ -5,6 +5,10 @@
     <string name="setup_needed_body">This build has no Firebase configuration. Add the file app/google-services.json as described in the README and build the app again.</string>
     <string name="channel_reminders">Document reminders</string>
     <string name="lock_title">Vault Anything is locked</string>
+    <string name="rating_title">Enjoying Vault Anything?</string>
+    <string name="rating_text">A rating on Google Play helps other families find it.</string>
+    <string name="rating_rate">Rate it</string>
+    <string name="rating_later">Later</string>
     <!-- Named by firebase/functions; PushService maps the names to these strings. The title is the document, or the person. -->
     <string name="push_expires_month">Runs out in 30 days</string>
     <string name="push_expires_week">Runs out in 7 days</string>

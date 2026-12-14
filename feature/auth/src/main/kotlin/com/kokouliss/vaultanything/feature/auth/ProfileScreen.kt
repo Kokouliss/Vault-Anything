@@ -1,5 +1,8 @@
 package com.kokouliss.vaultanything.feature.auth
 
+import android.content.ActivityNotFoundException
+import android.content.Intent
+import android.net.Uri
 import android.widget.Toast
 import androidx.activity.compose.LocalActivity
 import androidx.appcompat.app.AppCompatDelegate
@@ -37,6 +40,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringArrayResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
@@ -158,6 +162,7 @@ internal fun ProfileRoute(
     var locksApp by remember { mutableStateOf(appLock(context)) }
     var grace by remember { mutableStateOf(lockGrace(context)) }
     val canLock = remember { canUseDeviceLock(context) }
+    val version = remember { context.packageManager.getPackageInfo(context.packageName, 0).versionName.orEmpty() }
     ProfileScreen(
         user = user,
         // Not observed: choosing a language restarts the activity, which reads this again.
@@ -208,6 +213,7 @@ internal fun ProfileRoute(
         },
         color = color,
         onColorChange = viewModel::setColor,
+        version = version,
         onSignOut = viewModel::signOut,
         onForgetFiles = {
             scope.launch {
@@ -275,6 +281,8 @@ internal fun ProfileScreen(
     onColorChange: (String?) -> Unit,
     onSignOut: () -> Unit,
     onForgetFiles: () -> Unit = {},
+    /** The app's version name, for the About dialog. */
+    version: String = "",
     deleteState: DeleteState,
     onDeleteAccount: () -> Unit,
     onDeleteWithPassword: (String) -> Unit,
@@ -299,6 +307,7 @@ internal fun ProfileScreen(
     val title = stringResource(R.string.feature_auth_profile_title)
     var confirmSignOut by rememberSaveable { mutableStateOf(false) }
     var confirmForget by rememberSaveable { mutableStateOf(false) }
+    var showAbout by rememberSaveable { mutableStateOf(false) }
     var confirmDelete by rememberSaveable { mutableStateOf(false) }
     var askPassword by rememberSaveable { mutableStateOf(false) }
     var pickingColor by rememberSaveable { mutableStateOf(false) }
@@ -433,6 +442,12 @@ internal fun ProfileScreen(
             EmergencySection(emergency, trusting, adults, names, onSetEmergency, onRemoveEmergency, onAskEmergency, onOpenEmergency)
             HorizontalDivider(Modifier.padding(top = DsSpace.space8))
 
+            ListItem(
+                leadingContent = { AppIcon(AppIcons.Info, null) },
+                headlineContent = { Text(stringResource(R.string.feature_auth_about)) },
+                supportingContent = { Text(stringResource(R.string.feature_auth_version, version)) },
+                modifier = Modifier.clickable(role = Role.Button, onClick = { showAbout = true }),
+            )
             // The phone's copies go; the family's cloud keeps everything.
             ListItem(
                 leadingContent = { AppIcon(AppIcons.CloudOff, null) },
@@ -487,6 +502,8 @@ internal fun ProfileScreen(
             }
         }
     }
+
+    if (showAbout) AboutDialog(version) { showAbout = false }
 
     if (confirmDelete) {
         ConfirmDialog(
@@ -856,6 +873,39 @@ private fun Hint(text: String) {
     )
 }
 
+/** Version, maker and the two links one looks for about an app, then what the last update brought. */
+@Composable
+private fun AboutDialog(version: String, onDismiss: () -> Unit) {
+    val context = LocalContext.current
+    val noApp = stringResource(R.string.feature_auth_no_app)
+    val mail = "mailto:" + stringResource(R.string.feature_auth_support_email)
+    val privacy = stringResource(R.string.feature_auth_privacy_url)
+    val open = { uri: String ->
+        try {
+            context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(uri)))
+        } catch (e: ActivityNotFoundException) {
+            Toast.makeText(context, noApp, Toast.LENGTH_SHORT).show()
+        }
+    }
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.feature_auth_about)) },
+        text = {
+            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(DsSpace.space8)) {
+                Text(stringResource(R.string.feature_auth_version, version))
+                Text(stringResource(R.string.feature_auth_made_by, stringResource(R.string.feature_auth_maker)))
+                Row(horizontalArrangement = Arrangement.spacedBy(DsSpace.space8)) {
+                    TextButton(onClick = { open(mail) }) { Text(stringResource(R.string.feature_auth_write_to_us)) }
+                    TextButton(onClick = { open(privacy) }) { Text(stringResource(R.string.feature_auth_privacy)) }
+                }
+                Text(stringResource(R.string.feature_auth_whats_new), style = MaterialTheme.typography.titleSmall)
+                stringArrayResource(R.array.feature_auth_whats_new_items).forEach { Text("• $it") }
+            }
+        },
+        confirmButton = { TextButton(onClick = onDismiss) { Text(stringResource(CoreR.string.core_ui_close)) } },
+    )
+}
+
 @Composable
 private fun SectionTitle(text: String) {
     Text(
@@ -911,6 +961,7 @@ private fun ProfileScreenPreview() {
             color = null,
             onColorChange = {},
             onSignOut = {},
+            version = "0.1.1",
             deleteState = DeleteState.Idle,
             onDeleteAccount = {},
             onDeleteWithPassword = {},

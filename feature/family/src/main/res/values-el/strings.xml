@@ -89,6 +89,17 @@
     <string name="feature_family_remove_member_confirm_text">%1$s χάνει την πρόσβαση σε αυτόν τον χώρο και τα έγγραφά του μέσα σε αυτόν διαγράφονται. Ο κωδικός πρόσκλησης αλλάζει, ώστε ο παλιός να μην μπορεί να χρησιμοποιηθεί ξανά.</string>
     <string name="feature_family_remove">Αφαίρεση</string>
 
+    <string name="feature_family_selected">Επιλεγμένο</string>
+    <string name="feature_family_clear_selection">Καθαρισμός επιλογής</string>
+    <string name="feature_family_delete_documents_text">Αφαιρούνται για όλα τα μέλη. Δεν μπορεί να αναιρεθεί.</string>
+    <plurals name="feature_family_selected_count">
+        <item quantity="one">%d επιλεγμένο</item>
+        <item quantity="other">%d επιλεγμένα</item>
+    </plurals>
+    <plurals name="feature_family_delete_documents_title">
+        <item quantity="one">Διαγραφή %d εγγράφου;</item>
+        <item quantity="other">Διαγραφή %d εγγράφων;</item>
+    </plurals>
     <plurals name="feature_family_pages">
         <item quantity="one">%d σελίδα</item>
         <item quantity="other">%d σελίδες</item>

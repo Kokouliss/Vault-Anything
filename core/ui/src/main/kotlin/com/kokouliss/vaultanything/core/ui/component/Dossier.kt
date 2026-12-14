@@ -1,6 +1,8 @@
 package com.kokouliss.vaultanything.core.ui.component
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.LocalIndication
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.background
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
@@ -93,6 +95,8 @@ fun SheetCard(
     owner: Color? = null,
     strapped: Boolean = false,
     onClick: (() -> Unit)? = null,
+    /** Held down: picks the sheet out, where a page offers that. */
+    onLongClick: (() -> Unit)? = null,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLowest)
@@ -105,7 +109,11 @@ fun SheetCard(
             if (owner != null) Box(Modifier.width(DsSpace.space6).fillMaxHeight().background(owner))
         }
     }
-    if (onClick != null) {
+    if (onClick != null && onLongClick != null) {
+        val touch = remember { MutableInteractionSource() }
+        val held = card.pressScale(touch).combinedClickable(interactionSource = touch, indication = LocalIndication.current, role = Role.Button, onLongClick = onLongClick, onClick = onClick)
+        Card(held, shape = shape, colors = colors, border = border, content = sheet)
+    } else if (onClick != null) {
         val touch = remember { MutableInteractionSource() }
         Card(onClick, card.pressScale(touch).semantics { role = Role.Button }, shape = shape, colors = colors, border = border, interactionSource = touch, content = sheet)
     } else {

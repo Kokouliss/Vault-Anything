@@ -180,6 +180,22 @@ class SpaceDetailViewModelTest {
     }
 
     @Test
+    fun `a selection is deleted, but only what this member may delete`() = runTest {
+        val child = viewModel(User("u3", "Nikos", null))
+        child.uiState.test {
+            val ready = expectMostRecentItem() as SpaceDetailUiState.Ready
+            assertThat(ready.canDelete("d2")).isTrue()
+            assertThat(ready.canDelete("d1")).isFalse()
+        }
+        val adult = viewModel(User("u1", "Panos", null))
+        adult.uiState.test {
+            expectMostRecentItem()
+            adult.deleteDocuments(setOf("d1", "d2", "nope"))
+        }
+        assertThat(documents.deleted).containsExactly("d1", "d2")
+    }
+
+    @Test
     fun `the list narrows to one kind of document, from the kinds this member has`() = runTest {
         val viewModel = viewModel(User("u1", "Panos", null))
         viewModel.uiState.test {
@@ -318,7 +334,10 @@ private class FakeDocumentRepository(all: List<Document>) : DocumentRepository {
     override suspend fun setFavorite(spaceId: String, documentId: String, favorite: Boolean) = Unit
     override suspend fun setLocked(document: Document, locked: Boolean) = Unit
     override suspend fun suggestTitle(sourceUri: String): String? = null
-    override suspend fun delete(document: Document) = Unit
+    val deleted = mutableListOf<String>()
+    override suspend fun delete(document: Document) {
+        deleted += document.id
+    }
     override suspend fun move(document: Document, toSpaceId: String): Boolean = true
     override suspend fun fetchFile(document: Document): String? = null
     override fun observeShares(document: Document): Flow<List<Share>> = MutableStateFlow(emptyList())

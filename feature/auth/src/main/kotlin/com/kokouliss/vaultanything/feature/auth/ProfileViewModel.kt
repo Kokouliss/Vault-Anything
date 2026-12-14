@@ -8,6 +8,7 @@ import com.kokouliss.vaultanything.core.domain.model.Role
 import com.kokouliss.vaultanything.core.domain.model.Trust
 import com.kokouliss.vaultanything.core.domain.model.User
 import com.kokouliss.vaultanything.core.domain.repository.AuthRepository
+import com.kokouliss.vaultanything.core.domain.repository.DocumentRepository
 import com.kokouliss.vaultanything.core.domain.repository.EmergencyRepository
 import com.kokouliss.vaultanything.core.domain.repository.LockRepository
 import com.kokouliss.vaultanything.core.domain.repository.PinResult
@@ -31,6 +32,7 @@ internal class ProfileViewModel @Inject constructor(
     private val authRepository: AuthRepository,
     private val lockRepository: LockRepository,
     private val emergencyRepository: EmergencyRepository,
+    private val documentRepository: DocumentRepository,
     spaceRepository: SpaceRepository,
 ) : ViewModel() {
 
@@ -88,6 +90,9 @@ internal class ProfileViewModel @Inject constructor(
     fun signOut() {
         viewModelScope.launch { authRepository.signOut() }
     }
+
+    /** Clears the documents' files from this phone; they stay in the cloud. */
+    suspend fun forgetFiles() = documentRepository.forgetFiles()
 
     private val _deleteState = MutableStateFlow(DeleteState.Idle)
     val deleteState: StateFlow<DeleteState> = _deleteState.asStateFlow()

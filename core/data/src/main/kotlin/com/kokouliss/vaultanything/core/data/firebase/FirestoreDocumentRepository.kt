@@ -353,6 +353,14 @@ internal class FirestoreDocumentRepository @Inject constructor(
 
     override suspend fun isKept(document: Document): Boolean = withContext(ioDispatcher) { keptFile(document).exists() }
 
+    override suspend fun forgetFiles() {
+        withContext(ioDispatcher) {
+            // The whole cache: fetched files, pages, scans, crops and smaller copies all live there.
+            context.cacheDir.deleteRecursively()
+            File(context.filesDir, "offline").deleteRecursively()
+        }
+    }
+
     override suspend fun setKept(document: Document, kept: Boolean): Boolean {
         val file = keptFile(document)
         if (!kept) {

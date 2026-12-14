@@ -64,6 +64,12 @@
     <string name="feature_auth_grace_half_minute">30 seconds away</string>
     <string name="feature_auth_grace_five_minutes">5 minutes away</string>
     <string name="feature_auth_grace_half_hour">30 minutes away</string>
+    <string name="feature_auth_forget_files">Clear this phone\'s copies</string>
+    <string name="feature_auth_forget_files_hint">Files fetched or kept here. Everything stays in the family\'s cloud.</string>
+    <string name="feature_auth_forget_files_title">Clear this phone\'s copies?</string>
+    <string name="feature_auth_forget_files_text">Documents fetched or kept on this phone are removed from it, scans and crops not yet saved too. They stay in the family\'s cloud and come back when opened.</string>
+    <string name="feature_auth_forget_files_confirm">Clear</string>
+    <string name="feature_auth_forget_files_done">This phone\'s copies are cleared.</string>
     <string name="feature_auth_picture_small">Small, 1200 px</string>
     <string name="feature_auth_picture_medium">Medium, 2000 px</string>
     <string name="feature_auth_picture_large">Large, 3000 px</string>

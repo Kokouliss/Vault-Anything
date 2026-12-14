@@ -359,4 +359,5 @@ private class FakeDocumentRepository(all: List<Document>) : DocumentRepository {
     override suspend fun unshare(shareId: String) = true
     override suspend fun isKept(document: Document) = false
     override suspend fun setKept(document: Document, kept: Boolean) = true
+    override suspend fun forgetFiles() = Unit
 }

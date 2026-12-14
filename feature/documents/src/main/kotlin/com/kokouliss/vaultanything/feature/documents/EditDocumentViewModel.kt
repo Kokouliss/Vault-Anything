@@ -194,8 +194,12 @@ internal class EditDocumentViewModel @AssistedInject constructor(
 
     fun setOwner(ownerId: String) = state.update { it.copy(ownerId = ownerId) }
 
-    /** [shrink] makes a smaller copy of a file that is too large, when it can: its uri, or null. */
-    fun save(shrink: (suspend (uri: String, name: String) -> String?)? = null) {
+    /**
+     * [prepare] may hand back a copy to upload instead of the picked file, such as a picture made
+     * smaller, or null to keep it; [shrink] makes a smaller copy of a file that is too large, when
+     * it can: its uri, or null.
+     */
+    fun save(shrink: (suspend (uri: String, name: String) -> String?)? = null, prepare: (suspend (uri: String, name: String) -> String?)? = null) {
         val form = state.value
         if (!form.canSave) return
         state.update { it.copy(isSaving = true, error = null) }
@@ -225,10 +229,11 @@ internal class EditDocumentViewModel @AssistedInject constructor(
                     state.update { it.copy(isSaving = false, savedId = id) }
                 }
                 attachment is Attachment.File -> {
-                    var result = documentRepository.addFile(key.spaceId, form.ownerId, title, attachment.uri, details)
+                    val source = prepare?.invoke(attachment.uri, attachment.name) ?: attachment.uri
+                    var result = documentRepository.addFile(key.spaceId, form.ownerId, title, source, details)
                     if (result == AddResult.TooLarge && shrink != null) {
                         state.update { it.copy(isShrinking = true) }
-                        val smaller = shrink(attachment.uri, attachment.name)
+                        val smaller = shrink(source, attachment.name)
                         state.update { it.copy(isShrinking = false) }
                         if (smaller != null) result = documentRepository.addFile(key.spaceId, form.ownerId, title, smaller, details)
                     }

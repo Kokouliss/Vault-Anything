@@ -6,6 +6,7 @@ import android.graphics.Color
 import android.graphics.ImageDecoder
 import android.graphics.pdf.PdfRenderer
 import android.net.Uri
+import com.kokouliss.vaultanything.core.domain.model.fitWithin
 import dagger.hilt.android.qualifiers.ApplicationContext
 import java.io.ByteArrayOutputStream
 import java.io.IOException
@@ -76,14 +77,6 @@ internal fun Context.renderPdfPages(uri: Uri, maxPages: Int, longestPx: Int): Li
             }
         }
     } ?: emptyList()
-
-/** Scales [width] x [height] down so the longer side is at most [maxPx]. Never scales up. */
-internal fun fitWithin(width: Int, height: Int, maxPx: Int): Pair<Int, Int> {
-    val longest = max(width, height)
-    if (longest <= maxPx) return width to height
-    val scale = maxPx.toFloat() / longest
-    return (width * scale).roundToInt().coerceAtLeast(1) to (height * scale).roundToInt().coerceAtLeast(1)
-}
 
 private val UNSAFE_IN_FILE_NAME = Regex("[/\\\\\u0000]")
 

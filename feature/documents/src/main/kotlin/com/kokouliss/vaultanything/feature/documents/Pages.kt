@@ -5,6 +5,8 @@ import android.graphics.ImageDecoder
 import android.net.Uri
 import com.kokouliss.vaultanything.core.domain.model.Document
 import com.kokouliss.vaultanything.core.domain.model.DocumentKind
+import com.kokouliss.vaultanything.core.domain.model.FileType
+import com.kokouliss.vaultanything.core.domain.model.fileTypeOf
 import com.kokouliss.vaultanything.core.domain.model.fitWithin
 import com.tom_roush.pdfbox.io.MemoryUsageSetting
 import com.tom_roush.pdfbox.pdmodel.PDDocument
@@ -19,6 +21,9 @@ import kotlin.math.max
 
 /** A picture or a PDF: a document whose file is made of pages, to swipe through and to add to. */
 internal val Document.hasPages: Boolean get() = mimeType == "application/pdf" || kind == DocumentKind.IMAGE
+
+/** A plain text file: read on its page, not drawn as pages. */
+internal val Document.isText: Boolean get() = kind == DocumentKind.FILE && fileTypeOf(mimeType, fileName) == FileType.TEXT
 
 /** The long side of a picture's page in points: an A4 sheet's, so a photo prints like a scan. */
 private const val PAGE_POINTS = 842f

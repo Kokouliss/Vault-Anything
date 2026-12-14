@@ -126,8 +126,13 @@ internal fun EditDocumentRoute(viewModel: EditDocumentViewModel, onBack: () -> U
     val camera = rememberLauncherForActivityResult(ActivityResultContracts.TakePicture()) { saved ->
         if (saved) viewModel.setFile(captureUri.toString(), "photo.jpg", readTitle = true)
     }
-    val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
-        if (uri != null) viewModel.setFile(uri.toString(), context.displayName(uri))
+    // Several at once make a document each; one is a document like any other.
+    val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenMultipleDocuments()) { uris ->
+        when (uris.size) {
+            0 -> Unit
+            1 -> viewModel.setFile(uris[0].toString(), context.displayName(uris[0]))
+            else -> viewModel.setFiles(uris.map { it.toString() to context.displayName(it) })
+        }
     }
     val activity = LocalActivity.current
     val scanner = rememberLauncherForActivityResult(ActivityResultContracts.StartIntentSenderForResult()) { result ->
@@ -167,6 +172,8 @@ internal fun EditDocumentRoute(viewModel: EditDocumentViewModel, onBack: () -> U
         onPasteLink = { viewModel.setLink("") },
         onDetailsOnly = viewModel::setDetailsOnly,
         onClearAttachment = viewModel::clearAttachment,
+        onFileTitleChange = viewModel::setFileTitle,
+        onRemoveFile = viewModel::removeFile,
         onTitleChange = viewModel::setTitle,
         onLinkChange = viewModel::setLink,
         onCategoryChange = viewModel::setCategory,
@@ -241,6 +248,8 @@ internal fun EditDocumentScreen(
     /** No file and no link: a card's numbers, a policy's terms, typed in. */
     onDetailsOnly: () -> Unit,
     onClearAttachment: () -> Unit,
+    onFileTitleChange: (index: Int, title: String) -> Unit,
+    onRemoveFile: (Int) -> Unit,
     onTitleChange: (String) -> Unit,
     onLinkChange: (String) -> Unit,
     onCategoryChange: (String) -> Unit,
@@ -296,7 +305,7 @@ internal fun EditDocumentScreen(
                         )
                     }
                     if (uiState.isNew) {
-                        AttachmentPicker(uiState, onScan, onScanId, onTakePhoto, onChooseFile, onPasteLink, onDetailsOnly, onClearAttachment, onLinkChange)
+                        AttachmentPicker(uiState, onScan, onScanId, onTakePhoto, onChooseFile, onPasteLink, onDetailsOnly, onClearAttachment, onLinkChange, onFileTitleChange, onRemoveFile)
                     } else {
                         // What the document is stays as it was; only the words around it change.
                         val existing = uiState.existingFileName ?: (uiState.attachment as? Attachment.Link)?.text
@@ -318,19 +327,22 @@ internal fun EditDocumentScreen(
                         )
                     }
 
-                    OutlinedTextField(
-                        value = uiState.title,
-                        onValueChange = onTitleChange,
-                        label = { Text(stringResource(R.string.feature_documents_title_label)) },
-                        singleLine = true,
-                        keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
-                        supportingText = if (uiState.title.length >= MAX_TITLE_LENGTH) {
-                            { Text(stringResource(CoreR.string.core_ui_at_limit, MAX_TITLE_LENGTH)) }
-                        } else {
-                            null
-                        },
-                        modifier = Modifier.fillMaxWidth(),
-                    )
+                    // Several files are each named above; everything else is one title.
+                    if (uiState.attachment !is Attachment.Files) {
+                        OutlinedTextField(
+                            value = uiState.title,
+                            onValueChange = onTitleChange,
+                            label = { Text(stringResource(R.string.feature_documents_title_label)) },
+                            singleLine = true,
+                            keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
+                            supportingText = if (uiState.title.length >= MAX_TITLE_LENGTH) {
+                                { Text(stringResource(CoreR.string.core_ui_at_limit, MAX_TITLE_LENGTH)) }
+                            } else {
+                                null
+                            },
+                            modifier = Modifier.fillMaxWidth(),
+                        )
+                    }
 
                     if (uiState.isNew && uiState.owners.size > 1) {
                         SectionTitle(stringResource(R.string.feature_documents_owner_label))
@@ -497,6 +509,8 @@ private fun AttachmentPicker(
     onDetailsOnly: () -> Unit,
     onClearAttachment: () -> Unit,
     onLinkChange: (String) -> Unit,
+    onFileTitleChange: (index: Int, title: String) -> Unit,
+    onRemoveFile: (Int) -> Unit,
 ) {
     when (val attachment = uiState.attachment) {
         null -> {
@@ -542,6 +556,30 @@ private fun AttachmentPicker(
                 overflow = TextOverflow.Ellipsis,
             )
             TextButton(onClick = onClearAttachment, enabled = !uiState.isSaving) { Text(stringResource(R.string.feature_documents_change)) }
+        }
+        is Attachment.Files -> Column(verticalArrangement = Arrangement.spacedBy(DsSpace.space8)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                AppIcon(AppIcons.AttachFile, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(stringResource(R.string.feature_documents_files_hint, attachment.files.size), Modifier.weight(1f).padding(horizontal = DsSpace.space12))
+                TextButton(onClick = onClearAttachment, enabled = !uiState.isSaving) { Text(stringResource(R.string.feature_documents_change)) }
+            }
+            attachment.files.forEachIndexed { index, file ->
+                OutlinedTextField(
+                    value = file.title,
+                    onValueChange = { onFileTitleChange(index, it) },
+                    label = { Text(stringResource(R.string.feature_documents_title_label)) },
+                    supportingText = { Text(file.name, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                    singleLine = true,
+                    enabled = !uiState.isSaving,
+                    keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
+                    trailingIcon = {
+                        IconButton(onClick = { onRemoveFile(index) }, enabled = !uiState.isSaving) {
+                            AppIcon(AppIcons.Close, stringResource(R.string.feature_documents_remove_file, file.name))
+                        }
+                    },
+                    modifier = Modifier.fillMaxWidth(),
+                )
+            }
         }
         is Attachment.Link -> Row(verticalAlignment = Alignment.Top) {
             LinkField(uiState, onLinkChange, Modifier.weight(1f))
@@ -602,6 +640,55 @@ private fun EditDocumentScreenPreview() {
             onPasteLink = {},
             onDetailsOnly = {},
             onClearAttachment = {},
+            onFileTitleChange = { _, _ -> },
+            onRemoveFile = {},
+            onTitleChange = {},
+            onLinkChange = {},
+            onCategoryChange = {},
+            onAddCategory = {},
+            onFieldChange = { _, _ -> },
+            onTagsChange = {},
+            onDateDayChange = {},
+            onExpiresDayChange = {},
+            onNoteChange = {},
+            onFavoriteChange = {},
+            onOwnerChange = {},
+            onSave = {},
+        )
+    }
+}
+
+@PreviewLightDark
+@Composable
+private fun EditDocumentFilesPreview() {
+    VaultAnythingTheme {
+        EditDocumentScreen(
+            uiState = EditDocumentUiState(
+                isLoaded = true,
+                attachment = Attachment.Files(
+                    listOf(
+                        Attachment.Picked("content://1", "DEI-2026-03.pdf", "Electricity, March"),
+                        Attachment.Picked("content://2", "DEI-2026-04.pdf", "DEI-2026-04"),
+                    ),
+                ),
+                category = "finance",
+                categories = DEFAULT_CATEGORIES,
+                categoryFields = DEFAULT_CATEGORY_FIELDS,
+                canAddCategory = true,
+                dateDay = 20_000,
+                ownerId = "u1",
+                owners = listOf(Member("u1", "Panos"), Member("u3", "Nikos")),
+            ),
+            onBack = {},
+            onScan = {},
+            onScanId = {},
+            onTakePhoto = {},
+            onChooseFile = {},
+            onPasteLink = {},
+            onDetailsOnly = {},
+            onClearAttachment = {},
+            onFileTitleChange = { _, _ -> },
+            onRemoveFile = {},
             onTitleChange = {},
             onLinkChange = {},
             onCategoryChange = {},

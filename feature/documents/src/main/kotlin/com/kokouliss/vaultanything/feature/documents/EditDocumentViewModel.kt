@@ -31,6 +31,12 @@ import kotlinx.coroutines.launch
 /** What a new document is made of. An existing one keeps what it has. */
 internal sealed interface Attachment {
     data class File(val uri: String, val name: String) : Attachment
+
+    /** Several picked at once: one document each, named on its own, with the details shared. */
+    data class Files(val files: List<Picked>) : Attachment
+
+    data class Picked(val uri: String, val name: String, val title: String)
+
     data class Link(val text: String) : Attachment {
         val normalized: String? get() = normalizeLink(text)
     }
@@ -82,12 +88,15 @@ internal data class EditDocumentUiState(
     val linkError: Boolean get() = (attachment as? Attachment.Link)?.let { it.text.isNotBlank() && it.normalized == null } == true
 
     val canSave: Boolean
-        get() = isLoaded && !isSaving && title.isNotBlank() && when {
-            !isNew -> true
-            attachment is Attachment.File -> true
-            attachment is Attachment.Link -> attachment.normalized != null
-            attachment is Attachment.None -> true
-            else -> false
+        get() = isLoaded && !isSaving && when (attachment) {
+            is Attachment.Files -> isNew && attachment.files.isNotEmpty() && attachment.files.all { it.title.isNotBlank() }
+            else -> title.isNotBlank() && when {
+                !isNew -> true
+                attachment is Attachment.File -> true
+                attachment is Attachment.Link -> attachment.normalized != null
+                attachment is Attachment.None -> true
+                else -> false
+            }
         }
 }
 
@@ -171,6 +180,21 @@ internal class EditDocumentViewModel @AssistedInject constructor(
         }
     }
 
+    /** Several files picked at once, each as its uri and the picker's name for it: one document each, named after its file to start with. */
+    fun setFiles(files: List<Pair<String, String>>) = state.update {
+        it.copy(attachment = Attachment.Files(files.map { (uri, name) -> Attachment.Picked(uri, name, name.substringBeforeLast('.').take(MAX_TITLE_LENGTH)) }), error = null)
+    }
+
+    fun setFileTitle(index: Int, title: String) =
+        updateFiles { files -> files.mapIndexed { i, file -> if (i == index) file.copy(title = title.take(MAX_TITLE_LENGTH)) else file } }
+
+    fun removeFile(index: Int) = updateFiles { files -> files.filterIndexed { i, _ -> i != index } }
+
+    private fun updateFiles(change: (List<Attachment.Picked>) -> List<Attachment.Picked>) = state.update {
+        val files = (it.attachment as? Attachment.Files)?.files ?: return@update it
+        it.copy(attachment = Attachment.Files(change(files)), error = null)
+    }
+
     fun setLink(text: String) = state.update { it.copy(attachment = Attachment.Link(text), error = null) }
 
     fun setDetailsOnly() = state.update { it.copy(attachment = Attachment.None, error = null) }
@@ -245,14 +269,7 @@ internal class EditDocumentViewModel @AssistedInject constructor(
                     state.update { it.copy(isSaving = false, savedId = id) }
                 }
                 attachment is Attachment.File -> {
-                    val source = prepare?.invoke(attachment.uri, attachment.name) ?: attachment.uri
-                    var result = documentRepository.addFile(key.spaceId, form.ownerId, title, source, details)
-                    if (result == AddResult.TooLarge && shrink != null) {
-                        state.update { it.copy(isShrinking = true) }
-                        val smaller = shrink(source, attachment.name)
-                        state.update { it.copy(isShrinking = false) }
-                        if (smaller != null) result = documentRepository.addFile(key.spaceId, form.ownerId, title, smaller, details)
-                    }
+                    val result = addFile(attachment.uri, attachment.name, title, form.ownerId, details, shrink, prepare)
                     state.update {
                         when (result) {
                             is AddResult.Added -> it.copy(isSaving = false, savedId = result.documentId)
@@ -262,8 +279,49 @@ internal class EditDocumentViewModel @AssistedInject constructor(
                         }
                     }
                 }
+                attachment is Attachment.Files -> {
+                    // One after the other. What fails stays on the list with the ones after it, to drop or try again.
+                    var files = attachment.files
+                    var result: AddResult = AddResult.Failed
+                    while (files.isNotEmpty()) {
+                        val file = files.first()
+                        result = addFile(file.uri, file.name, file.title.trim(), form.ownerId, details, shrink, prepare)
+                        if (result !is AddResult.Added) break
+                        files = files.drop(1)
+                        state.update { it.copy(attachment = Attachment.Files(files)) }
+                    }
+                    state.update {
+                        when (result) {
+                            is AddResult.Added -> it.copy(isSaving = false, savedId = result.documentId)
+                            AddResult.TooLarge -> it.copy(isSaving = false, error = SaveError.TooLarge)
+                            AddResult.Unreadable -> it.copy(isSaving = false, error = SaveError.Unreadable)
+                            AddResult.Failed -> it.copy(isSaving = false, error = SaveError.Failed)
+                        }
+                    }
+                }
             }
         }
+    }
+
+    /** Uploads one file as a document, made smaller first by [prepare] when it can be, and by [shrink] when it has to be. */
+    private suspend fun addFile(
+        uri: String,
+        name: String,
+        title: String,
+        ownerId: String,
+        details: DocumentDetails,
+        shrink: (suspend (uri: String, name: String) -> String?)?,
+        prepare: (suspend (uri: String, name: String) -> String?)?,
+    ): AddResult {
+        val source = prepare?.invoke(uri, name) ?: uri
+        var result = documentRepository.addFile(key.spaceId, ownerId, title, source, details)
+        if (result == AddResult.TooLarge && shrink != null) {
+            state.update { it.copy(isShrinking = true) }
+            val smaller = shrink(source, name)
+            state.update { it.copy(isShrinking = false) }
+            if (smaller != null) result = documentRepository.addFile(key.spaceId, ownerId, title, smaller, details)
+        }
+        return result
     }
 
     @AssistedFactory

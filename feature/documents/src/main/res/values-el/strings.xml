@@ -55,6 +55,8 @@
     <string name="feature_documents_details_only">Μόνο στοιχεία</string>
     <string name="feature_documents_no_file">Χωρίς αρχείο: μόνο τα στοιχεία από κάτω.</string>
     <string name="feature_documents_change">Αλλαγή</string>
+    <string name="feature_documents_files_hint">%1$d αρχεία: ένα έγγραφο για καθένα, με τα στοιχεία από κάτω.</string>
+    <string name="feature_documents_remove_file">Αφαίρεση: %1$s</string>
     <string name="feature_documents_link_label">Διεύθυνση ιστού</string>
     <string name="feature_documents_link_invalid">Γράψε μια πλήρη διεύθυνση ιστού, για παράδειγμα https://gov.gr</string>
     <string name="feature_documents_title_label">Τίτλος</string>

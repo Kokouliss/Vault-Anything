@@ -55,6 +55,8 @@
     <string name="feature_documents_details_only">Only details</string>
     <string name="feature_documents_no_file">No file: only the details below.</string>
     <string name="feature_documents_change">Change</string>
+    <string name="feature_documents_files_hint">%1$d files: one document each, with the details below.</string>
+    <string name="feature_documents_remove_file">Remove %1$s</string>
     <string name="feature_documents_link_label">Web address</string>
     <string name="feature_documents_link_invalid">Enter a full web address, for example https://gov.gr</string>
     <string name="feature_documents_title_label">Title</string>

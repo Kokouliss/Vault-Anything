@@ -54,6 +54,16 @@
     <string name="feature_auth_auto_crop">Crop after a picture</string>
     <string name="feature_auth_auto_crop_on">Opens by itself</string>
     <string name="feature_auth_auto_crop_off">From the Crop button</string>
+    <string name="feature_auth_lock_section">App lock</string>
+    <string name="feature_auth_app_lock">Lock the app</string>
+    <string name="feature_auth_app_lock_off">Off</string>
+    <string name="feature_auth_app_lock_on">With the phone\'s lock</string>
+    <string name="feature_auth_app_lock_hint">Set a screen lock on your phone first.</string>
+    <string name="feature_auth_lock_grace">Ask again after</string>
+    <string name="feature_auth_grace_now">Right away</string>
+    <string name="feature_auth_grace_half_minute">30 seconds away</string>
+    <string name="feature_auth_grace_five_minutes">5 minutes away</string>
+    <string name="feature_auth_grace_half_hour">30 minutes away</string>
     <string name="feature_auth_picture_small">Small, 1200 px</string>
     <string name="feature_auth_picture_medium">Medium, 2000 px</string>
     <string name="feature_auth_picture_large">Large, 3000 px</string>

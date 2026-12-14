@@ -102,6 +102,23 @@ class SpaceDetailViewModelTest {
     }
 
     @Test
+    fun `only the categories in use are offered as chips, and an emptied one takes its filter with it`() = runTest {
+        val viewModel = viewModel(User("u1", "Panos", null))
+        viewModel.uiState.test {
+            assertThat((expectMostRecentItem() as SpaceDetailUiState.Ready).chipCategories).containsExactly("identity", "school").inOrder()
+
+            viewModel.showCategory("school")
+            assertThat((expectMostRecentItem() as SpaceDetailUiState.Ready).documents).containsExactly(report)
+
+            documents.documents.value = listOf(passport)
+            val state = expectMostRecentItem() as SpaceDetailUiState.Ready
+            assertThat(state.chipCategories).containsExactly("identity")
+            assertThat(state.filter.category).isNull()
+            assertThat(state.documents).containsExactly(passport)
+        }
+    }
+
+    @Test
     fun `a category taken off the list takes its filter with it`() = runTest {
         val viewModel = viewModel(User("u1", "Panos", null))
         viewModel.uiState.test {

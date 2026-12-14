@@ -210,7 +210,7 @@ private fun SearchStrip(query: String, onSearch: (String) -> Unit) {
     )
 }
 
-/** What kind of document: everything, the favourites, then the space's categories, as chips at the top of the page. */
+/** What kind of document: everything, the favourites, then the categories in use, as chips at the top of the page. */
 @Composable
 private fun Categories(state: SpaceDetailUiState.Ready, onShowCategory: (String?) -> Unit, onShowFavorites: () -> Unit) {
     LazyRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(DsSpace.space8)) {
@@ -220,7 +220,7 @@ private fun Categories(state: SpaceDetailUiState.Ready, onShowCategory: (String?
                 AppIcon(AppIcons.Star, null, Modifier.size(DsSpace.sizeIconSm), MaterialTheme.colorScheme.primary)
             }, onClick = onShowFavorites)
         }
-        items(state.space.shownCategories, key = { it }) { category ->
+        items(state.chipCategories, key = { it }) { category ->
             Choice(categoryLabel(category), state.filter.category == category) { onShowCategory(category) }
         }
     }

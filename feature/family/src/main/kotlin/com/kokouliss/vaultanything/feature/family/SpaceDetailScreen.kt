@@ -16,8 +16,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.text.KeyboardActions
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
@@ -27,11 +25,9 @@ import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
@@ -43,7 +39,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
@@ -56,8 +51,6 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.paneTitle
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.input.ImeAction
-import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.tooling.preview.PreviewLightDark
@@ -67,19 +60,13 @@ import com.kokouliss.vaultanything.core.domain.model.Document
 import com.kokouliss.vaultanything.core.domain.model.DocumentDetails
 import com.kokouliss.vaultanything.core.domain.model.DocumentKind
 import com.kokouliss.vaultanything.core.domain.model.InviteCode
-import com.kokouliss.vaultanything.core.domain.model.MAX_CATEGORIES
-import com.kokouliss.vaultanything.core.domain.model.MAX_CATEGORY_LENGTH
-import com.kokouliss.vaultanything.core.domain.model.MAX_FIELDS
-import com.kokouliss.vaultanything.core.domain.model.MAX_FIELD_LENGTH
 import com.kokouliss.vaultanything.core.domain.model.Member
 import com.kokouliss.vaultanything.core.domain.model.Role as MemberRole
 import com.kokouliss.vaultanything.core.domain.model.Space
-import com.kokouliss.vaultanything.core.domain.model.folded
 import com.kokouliss.vaultanything.core.domain.repository.PinResult
 import com.kokouliss.vaultanything.core.ui.R as CoreR
 import com.kokouliss.vaultanything.core.ui.component.AppIcon
 import com.kokouliss.vaultanything.core.ui.component.AppIcons
-import com.kokouliss.vaultanything.core.ui.component.BUILT_IN_FIELDS
 import com.kokouliss.vaultanything.core.ui.component.BackButton
 import com.kokouliss.vaultanything.core.ui.component.ConfirmDialog
 import com.kokouliss.vaultanything.core.ui.component.Doodle
@@ -101,7 +88,7 @@ import java.io.IOException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 
-private enum class SpaceDialog { None, Rename, Categories, Export, Leave, Delete, ResetCode }
+private enum class SpaceDialog { None, Rename, Export, Leave, Delete, ResetCode }
 
 @Composable
 internal fun SpaceDetailRoute(
@@ -113,6 +100,7 @@ internal fun SpaceDetailRoute(
     notice: String?,
     onNoticeShown: () -> Unit,
     onOpenActivity: () -> Unit,
+    onOpenCategories: () -> Unit,
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val context = LocalContext.current
@@ -181,9 +169,7 @@ internal fun SpaceDetailRoute(
         onShowFavorites = viewModel::showFavorites,
         onSearch = viewModel::search,
         onRenameSpace = viewModel::renameSpace,
-        onSetCategories = viewModel::setCategories,
-        onSetCategoryFields = viewModel::setCategoryFields,
-        onSetHiddenCategories = viewModel::setHiddenCategories,
+        onOpenCategories = onOpenCategories,
         onShareCode = { space ->
             val text = resources.getString(
                 R.string.feature_family_share_text,
@@ -296,9 +282,7 @@ internal fun SpaceDetailScreen(
     onSearch: (String) -> Unit,
     onRenameSpace: (String) -> Unit,
     /** The whole list the space's documents pick their category from. */
-    onSetCategories: (List<String>) -> Unit,
-    onSetCategoryFields: (Map<String, List<String>>) -> Unit,
-    onSetHiddenCategories: (List<String>) -> Unit,
+    onOpenCategories: () -> Unit,
     onShareCode: (Space) -> Unit,
     onResetCode: () -> Unit,
     onInviteEmail: (String) -> Unit,
@@ -346,7 +330,7 @@ internal fun SpaceDetailScreen(
                         IconButton(onClick = { showMembers = true }) {
                             AppIcon(AppIcons.Group, stringResource(R.string.feature_family_members))
                         }
-                        SpaceMenu(ready, onSelect = { dialog = it }, onSetAllLocked = onSetAllLocked, onOpenActivity = onOpenActivity)
+                        SpaceMenu(ready, onSelect = { dialog = it }, onSetAllLocked = onSetAllLocked, onOpenActivity = onOpenActivity, onOpenCategories = onOpenCategories)
                     }
                 },
             )
@@ -421,18 +405,6 @@ internal fun SpaceDetailScreen(
             },
             onDismiss = closeDialog,
         )
-        SpaceDialog.Categories -> CategoriesDialog(
-            initial = ready?.space?.categories.orEmpty(),
-            initialFields = ready?.space?.categoryFields.orEmpty(),
-            initialHidden = ready?.space?.hiddenCategories.orEmpty(),
-            onConfirm = { categories, fields, hidden ->
-                onSetCategories(categories)
-                onSetCategoryFields(fields)
-                onSetHiddenCategories(hidden)
-                closeDialog()
-            },
-            onDismiss = closeDialog,
-        )
         SpaceDialog.Export -> {
             val count = ready?.allDocuments?.size ?: 0
             AlertDialog(
@@ -495,102 +467,14 @@ internal fun SpaceDetailScreen(
     }
 }
 
-/**
- * The space's categories: each can go or be switched off, a new one is typed in, and under each what
- * its documents ask for, as one line of names. Save stores the whole list, the fields of every
- * category and which ones are off.
- */
 @Composable
-private fun CategoriesDialog(
-    initial: List<String>,
-    initialFields: Map<String, List<String>>,
-    initialHidden: List<String>,
-    onConfirm: (categories: List<String>, fields: Map<String, List<String>>, hidden: List<String>) -> Unit,
-    onDismiss: () -> Unit,
+private fun SpaceMenu(
+    state: SpaceDetailUiState.Ready,
+    onSelect: (SpaceDialog) -> Unit,
+    onSetAllLocked: (Boolean) -> Unit,
+    onOpenActivity: () -> Unit,
+    onOpenCategories: () -> Unit,
 ) {
-    var items by rememberSaveable { mutableStateOf(initial) }
-    var hidden by rememberSaveable { mutableStateOf(initialHidden) }
-    // The built-in fields are typed and shown in the phone's language, and stored as their keys.
-    val labels = BUILT_IN_FIELDS.mapValues { stringResource(it.value) }
-    var fieldLines by rememberSaveable { mutableStateOf(initial.associateWith { category -> initialFields[category].orEmpty().joinToString(", ") { labels[it] ?: it } }) }
-    var draft by rememberSaveable { mutableStateOf("") }
-    val name = draft.trim()
-    // shortcut: a duplicate is the same spelling only, so a typed "Health" stands next to the built-in one, until labels are compared.
-    val canAdd = name.isNotEmpty() && name !in items && items.size < MAX_CATEGORIES
-    val add = {
-        if (canAdd) {
-            items = items + name
-            draft = ""
-        }
-    }
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text(stringResource(R.string.feature_family_categories)) },
-        text = {
-            Column(Modifier.verticalScroll(rememberScrollState())) {
-                Text(stringResource(R.string.feature_family_categories_hint), Modifier.padding(bottom = DsSpace.space8), style = MaterialTheme.typography.bodyMedium)
-                items.forEach { category ->
-                    val label = categoryLabel(category)
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text(label, Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis)
-                        val shown = stringResource(R.string.feature_family_show_category, label)
-                        Switch(
-                            checked = category !in hidden,
-                            onCheckedChange = { on -> hidden = if (on) hidden - category else hidden + category },
-                            modifier = Modifier.semantics { contentDescription = shown },
-                        )
-                        IconButton(onClick = { items = items - category }) {
-                            AppIcon(AppIcons.Close, stringResource(R.string.feature_family_remove_category, label))
-                        }
-                    }
-                    OutlinedTextField(
-                        value = fieldLines[category].orEmpty(),
-                        onValueChange = { fieldLines = fieldLines + (category to it) },
-                        label = { Text(stringResource(R.string.feature_family_fields, label)) },
-                        placeholder = { Text(stringResource(R.string.feature_family_fields_example)) },
-                        singleLine = true,
-                        modifier = Modifier.fillMaxWidth().padding(bottom = DsSpace.space8),
-                    )
-                }
-                OutlinedTextField(
-                    value = draft,
-                    onValueChange = { draft = it.take(MAX_CATEGORY_LENGTH) },
-                    label = { Text(stringResource(R.string.feature_family_new_category)) },
-                    singleLine = true,
-                    enabled = items.size < MAX_CATEGORIES,
-                    keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences, imeAction = ImeAction.Done),
-                    keyboardActions = KeyboardActions(onDone = { add() }),
-                    trailingIcon = {
-                        IconButton(onClick = add, enabled = canAdd) {
-                            AppIcon(AppIcons.Add, stringResource(R.string.feature_family_add_category))
-                        }
-                    },
-                    supportingText = if (items.size >= MAX_CATEGORIES) {
-                        { Text(stringResource(R.string.feature_family_categories_full, MAX_CATEGORIES)) }
-                    } else {
-                        null
-                    },
-                    modifier = Modifier.fillMaxWidth().padding(top = DsSpace.space8),
-                )
-            }
-        },
-        confirmButton = {
-            TextButton(onClick = {
-                val keyOf = labels.entries.associate { (key, label) -> label.folded() to key }
-                val fields = items.associateWith { category -> parseFields(fieldLines[category].orEmpty()).map { keyOf[it.folded()] ?: it } }
-                onConfirm(items, fields.filterValues { it.isNotEmpty() }, hidden.filter { it in items })
-            }) { Text(stringResource(CoreR.string.core_ui_save)) }
-        },
-        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(CoreR.string.core_ui_cancel)) } },
-    )
-}
-
-/** The fields typed as one line, separated by commas: trimmed, cut to size, no empty ones and no repeats. */
-private fun parseFields(line: String): List<String> =
-    line.split(',').map { it.trim().take(MAX_FIELD_LENGTH) }.filter { it.isNotEmpty() }.distinctBy { it.folded() }.take(MAX_FIELDS)
-
-@Composable
-private fun SpaceMenu(state: SpaceDetailUiState.Ready, onSelect: (SpaceDialog) -> Unit, onSetAllLocked: (Boolean) -> Unit, onOpenActivity: () -> Unit) {
     var expanded by remember { mutableStateOf(false) }
     val select = { target: SpaceDialog ->
         expanded = false
@@ -613,7 +497,10 @@ private fun SpaceMenu(state: SpaceDetailUiState.Ready, onSelect: (SpaceDialog) -
                 DropdownMenuItem(
                     text = { Text(stringResource(R.string.feature_family_categories)) },
                     leadingIcon = { AppIcon(AppIcons.Folder, null) },
-                    onClick = { select(SpaceDialog.Categories) },
+                    onClick = {
+                        expanded = false
+                        onOpenCategories()
+                    },
                 )
             }
             // Everyone takes their own view home: the documents on show, as files and a list.
@@ -711,9 +598,7 @@ private fun SpaceDetailScreenPreview() {
             onShowFavorites = {},
             onSearch = {},
             onRenameSpace = {},
-            onSetCategories = {},
-            onSetCategoryFields = {},
-            onSetHiddenCategories = {},
+            onOpenCategories = {},
             onShareCode = {},
             onResetCode = {},
             onInviteEmail = {},

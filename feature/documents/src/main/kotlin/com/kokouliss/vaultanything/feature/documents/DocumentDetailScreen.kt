@@ -15,6 +15,8 @@ import android.print.PrintManager
 import android.text.format.Formatter
 import android.widget.Toast
 import androidx.activity.compose.LocalActivity
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -78,11 +80,15 @@ import androidx.compose.ui.unit.dp
 import androidx.core.content.FileProvider
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.print.PrintHelper
+import com.google.mlkit.vision.documentscanner.GmsDocumentScannerOptions
+import com.google.mlkit.vision.documentscanner.GmsDocumentScanningResult
 import com.kokouliss.vaultanything.core.domain.model.Document
 import com.kokouliss.vaultanything.core.domain.model.DocumentDetails
 import com.kokouliss.vaultanything.core.domain.model.DocumentKind
+import com.kokouliss.vaultanything.core.domain.model.MAX_FILE_BYTES
 import com.kokouliss.vaultanything.core.domain.model.SHARE_HOURS
 import com.kokouliss.vaultanything.core.domain.model.Share
+import com.kokouliss.vaultanything.core.domain.repository.AddResult
 import com.kokouliss.vaultanything.core.domain.repository.PinResult
 import com.kokouliss.vaultanything.core.ui.R as CoreR
 import com.kokouliss.vaultanything.core.ui.component.AppIcon
@@ -95,15 +101,16 @@ import com.kokouliss.vaultanything.core.ui.component.LoadingCrossfade
 import com.kokouliss.vaultanything.core.ui.component.PinDialog
 import com.kokouliss.vaultanything.core.ui.component.TextInputDialog
 import com.kokouliss.vaultanything.core.ui.component.canUseDeviceLock
+import com.kokouliss.vaultanything.core.ui.component.categoryLabel
 import com.kokouliss.vaultanything.core.ui.component.confirmWithDeviceLock
 import com.kokouliss.vaultanything.core.ui.component.destructiveMenuItemColors
 import com.kokouliss.vaultanything.core.ui.component.expiryLabel
 import com.kokouliss.vaultanything.core.ui.component.icon
-import com.kokouliss.vaultanything.core.ui.component.categoryLabel
 import com.kokouliss.vaultanything.core.ui.component.pageWidth
 import com.kokouliss.vaultanything.core.ui.component.rememberImageBitmap
 import com.kokouliss.vaultanything.core.ui.component.strap
 import com.kokouliss.vaultanything.core.ui.theme.VaultAnythingTheme
+import ds.tokens.DsSpace
 import java.io.File
 import java.io.FileInputStream
 import java.io.FileOutputStream
@@ -116,7 +123,6 @@ import java.time.format.FormatStyle
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import ds.tokens.DsSpace
 
 /** What is done with the file once it is on the phone. */
 private enum class FileAction { Open, Share, Print }
@@ -178,9 +184,48 @@ internal fun DocumentDetailRoute(
     // The pages to swipe through: the file comes to the phone as the page opens, as it would for Open.
     var file by remember { mutableStateOf<String?>(null) }
     val shownDocument = (uiState as? DocumentDetailUiState.Ready)?.takeIf { !it.isSealed }?.document
-    val hasPages = shownDocument != null && shownDocument.isUploaded &&
-        (shownDocument.mimeType == "application/pdf" || shownDocument.kind == DocumentKind.IMAGE)
-    LaunchedEffect(shownDocument?.id, hasPages) { file = if (hasPages) viewModel.localFile() else null }
+    val hasPages = shownDocument != null && shownDocument.isUploaded && shownDocument.hasPages
+    // The size changes when pages were added or taken out: the file is fetched anew.
+    LaunchedEffect(shownDocument?.id, hasPages, shownDocument?.sizeBytes) { file = if (hasPages) viewModel.localFile() else null }
+
+    var savingPages by remember { mutableStateOf(false) }
+    var showPage by remember { mutableStateOf<Int?>(null) }
+    // Writes the pages anew, those of the document and then [added], kept and ordered as [order] says, and puts the result in its place.
+    val editPages = { added: List<Uri>, order: (List<Int>) -> List<Int>, thenShow: Int? ->
+        val document = shownDocument
+        if (document != null && !savingPages && !fetching) {
+            scope.launch {
+                savingPages = true
+                val current = viewModel.localFile()
+                val pages = File(context.cacheDir, "pages/${document.id}.pdf")
+                val written = current != null && withContext(Dispatchers.IO) {
+                    try {
+                        context.writePages(listOf(Uri.fromFile(File(current))) + added, pages, order)
+                        true
+                    } catch (e: IOException) {
+                        false
+                    }
+                }
+                var result = if (written) viewModel.replaceFile(Uri.fromFile(pages).toString()) else null
+                if (result == AddResult.TooLarge) {
+                    // Too big with the new pages: redrawn coarser, as a big PDF is when it is added.
+                    val smaller = File(context.cacheDir, "pages/${document.id}-small.pdf")
+                    if (withContext(Dispatchers.IO) { context.shrinkPdf(Uri.fromFile(pages), smaller, MAX_FILE_BYTES) }) {
+                        result = viewModel.replaceFile(Uri.fromFile(smaller).toString())
+                    }
+                }
+                savingPages = false
+                when (result) {
+                    is AddResult.Added -> showPage = thenShow
+                    AddResult.TooLarge -> toast(R.string.feature_documents_pages_too_large)
+                    else -> toast(R.string.feature_documents_could_not_save_pages)
+                }
+            }
+        }
+    }
+    val pageScanner = rememberLauncherForActivityResult(ActivityResultContracts.StartIntentSenderForResult()) { result ->
+        GmsDocumentScanningResult.fromActivityResultIntent(result.data)?.pdf?.uri?.let { editPages(listOf(it), { pages -> pages }, Int.MAX_VALUE) }
+    }
 
     DocumentDetailScreen(
         uiState = uiState,
@@ -225,6 +270,11 @@ internal fun DocumentDetailRoute(
                 }
             }
         },
+        savingPages = savingPages,
+        showPage = showPage,
+        onAddPages = { activity?.let { startScan(it, MAX_SCAN_PAGES, GmsDocumentScannerOptions.RESULT_FORMAT_PDF, pageScanner::launch) } },
+        onMovePage = { from, to -> editPages(emptyList(), { pages -> pages.toMutableList().apply { add(to, removeAt(from)) } }, to) },
+        onRemovePage = { index -> editPages(emptyList(), { pages -> pages.filter { it != index } }, index) },
     )
 
     if (askLink) {
@@ -386,10 +436,18 @@ internal fun DocumentDetailScreen(
     onSendLink: (Document, Share) -> Unit,
     onStopLink: (Share) -> Unit,
     onSetKept: (Boolean) -> Unit,
+    /** The pages are being written anew and put up. */
+    savingPages: Boolean = false,
+    /** The page to swipe to once the pages changed. */
+    showPage: Int? = null,
+    onAddPages: () -> Unit = {},
+    onMovePage: (from: Int, to: Int) -> Unit = { _, _ -> },
+    onRemovePage: (Int) -> Unit = {},
 ) {
     val ready = uiState as? DocumentDetailUiState.Ready
     val document = ready?.document
     var confirmDelete by rememberSaveable { mutableStateOf(false) }
+    var removePage by rememberSaveable { mutableStateOf<Int?>(null) }
     val title = document?.title.orEmpty()
 
     Scaffold(
@@ -452,9 +510,17 @@ internal fun DocumentDetailScreen(
                     Modifier.verticalScroll(rememberScrollState()).padding(DsSpace.space16),
                     verticalArrangement = Arrangement.spacedBy(DsSpace.space16),
                 ) {
-                    Preview(document, file)
-                    if (fetching) {
-                        val label = stringResource(R.string.feature_documents_fetching)
+                    val canPage = ready.canEdit && document.hasPages && document.isUploaded
+                    Preview(
+                        document,
+                        file,
+                        showPage = showPage,
+                        onMovePage = onMovePage.takeIf { canPage },
+                        onRemovePage = if (canPage) ({ index: Int -> removePage = index }) else null,
+                        pagesEnabled = !savingPages && !fetching,
+                    )
+                    if (fetching || savingPages) {
+                        val label = stringResource(if (savingPages) R.string.feature_documents_saving_pages else R.string.feature_documents_fetching)
                         LinearProgressIndicator(
                             Modifier.fillMaxWidth().semantics {
                                 contentDescription = label
@@ -487,6 +553,13 @@ internal fun DocumentDetailScreen(
                                 Text(stringResource(R.string.feature_documents_share_link))
                             }
                         }
+                        // More scans onto a picture or a PDF, which becomes one PDF of them all.
+                        if (canPage) {
+                            OutlinedButton(onClick = onAddPages, enabled = !savingPages && !fetching) {
+                                AppIcon(AppIcons.Add, null, Modifier.padding(end = DsSpace.space8))
+                                Text(stringResource(R.string.feature_documents_add_pages))
+                            }
+                        }
                     }
                     Details(ready, isKept)
                     if (shares.isNotEmpty()) Links(shares, onSend = { onSendLink(document, it) }, onStop = onStopLink)
@@ -507,6 +580,19 @@ internal fun DocumentDetailScreen(
             onDismiss = { confirmDelete = false },
         )
     }
+
+    removePage?.let { index ->
+        ConfirmDialog(
+            title = stringResource(R.string.feature_documents_remove_page_confirm_title, index + 1),
+            text = stringResource(R.string.feature_documents_remove_page_confirm_text),
+            confirmLabel = stringResource(CoreR.string.core_ui_delete),
+            onConfirm = {
+                removePage = null
+                onRemovePage(index)
+            },
+            onDismiss = { removePage = null },
+        )
+    }
 }
 
 /**
@@ -514,14 +600,28 @@ internal fun DocumentDetailScreen(
  * picture of its first page, else the icon of its kind on a card. A locked one keeps its strap.
  */
 @Composable
-private fun Preview(document: Document, file: String?) {
+private fun Preview(
+    document: Document,
+    file: String?,
+    showPage: Int?,
+    onMovePage: ((Int, Int) -> Unit)?,
+    onRemovePage: ((Int) -> Unit)?,
+    pagesEnabled: Boolean,
+) {
     val bitmap = rememberImageBitmap(document.thumbnail)
     val strap = MaterialTheme.colorScheme.primary
     ElevatedCard(Modifier.fillMaxWidth().then(if (document.isLocked) Modifier.strap(strap) else Modifier)) {
         Box(Modifier.fillMaxWidth().heightIn(min = DsSpace.sizePreviewMin, max = DsSpace.sizePreviewMax), contentAlignment = Alignment.Center) {
             val pages = file?.let { rememberFilePages(it, isPdf = document.mimeType == "application/pdf") }
             when {
-                pages != null -> PageSwiper(pages, Modifier.fillMaxWidth().height(DsSpace.sizePreviewMax).padding(vertical = DsSpace.space8))
+                pages != null -> PageSwiper(
+                    pages,
+                    Modifier.fillMaxWidth().height(DsSpace.sizePreviewMax).padding(vertical = DsSpace.space8),
+                    showPage = showPage,
+                    onMove = onMovePage,
+                    onRemove = onRemovePage,
+                    enabled = pagesEnabled,
+                )
                 bitmap != null -> Image(
                     bitmap,
                     contentDescription = null,

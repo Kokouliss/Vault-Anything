@@ -32,6 +32,20 @@ exports.cleanUpDocument = europe.firestore
     await Promise.all(shares.docs.map((share) => share.ref.delete()));
   });
 
+// A file written over (pages added to it) comes back without its download tokens, so the links to
+// it would stop. The tokens of the links that still run are put back; a first upload has none.
+exports.keepShareTokens = europe.storage.object().onFinalize(async (object) => {
+  const match = /^spaces\/([^/]+)\/documents\/([^/]+)\/file$/.exec(object.name || '');
+  if (!match) return;
+  const [, spaceId, documentId] = match;
+  const db = getFirestore();
+  const shares = await db.collection('shares').where('spaceId', '==', spaceId).where('documentId', '==', documentId).get();
+  const tokens = shares.docs.map((share) => share.get('token')).filter(Boolean);
+  if (!tokens.length) return;
+  const document = await db.doc(`spaces/${spaceId}/documents/${documentId}`).get();
+  await setTokens(fileOf(spaceId, documentId), document.get('fileName'), (existing) => [...new Set([...existing, ...tokens])]);
+});
+
 // How many days before a document runs out the family hears about it, and once more on the day.
 const REMINDER_DAYS = [30, 7, 0];
 

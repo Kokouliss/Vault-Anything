@@ -553,7 +553,7 @@ test('documents with a wrong shape are rejected', async () => {
   await assertFails(note({ fileName: 'card.pdf' }));
 });
 
-test("a document's words change, its file and owner do not", async () => {
+test("a document's words change, and its file, but not its owner or a link", async () => {
   const edit = (db, path, data) => updateDoc(doc(db, path), data);
   const words = { title: 'Passport (new)', category: 'Travel', tags: ['travel'], favorite: true, expiresDay: 21000, dateDay: 17000, note: 'Renewed', updatedAt: serverTimestamp() };
   await assertSucceeds(edit(owner(), OWNERS_PASSPORT, words));
@@ -564,9 +564,17 @@ test("a document's words change, its file and owner do not", async () => {
   await assertFails(edit(member(), OWNERS_PASSPORT, words));
   await assertFails(edit(kid(), OWNERS_PASSPORT, { favorite: true }));
   await assertFails(edit(owner(), OWNERS_PASSPORT, { ownerId: 'kid' }));
-  await assertFails(edit(owner(), OWNERS_PASSPORT, { fileName: 'other.pdf' }));
   await assertFails(edit(owner(), OWNERS_PASSPORT, { addedById: 'kid' }));
   await assertFails(edit(stranger(), OWNERS_PASSPORT, { favorite: true }));
+  // Pages added: the file changes, and a picture becomes a PDF; a link stays a link, and never becomes a file.
+  const pages = { kind: 'file', fileName: 'passport.pdf', mimeType: 'application/pdf', sizeBytes: 2000, thumbnail: Bytes.fromUint8Array(new Uint8Array(2)), updatedAt: serverTimestamp() };
+  await assertSucceeds(edit(owner(), OWNERS_PASSPORT, pages));
+  await assertSucceeds(edit(owner(), KIDS_REPORT, pages));
+  await assertFails(edit(member(), OWNERS_PASSPORT, pages));
+  await assertFails(edit(owner(), OWNERS_PASSPORT, { kind: 'note', link: deleteField(), fileName: deleteField(), mimeType: deleteField(), sizeBytes: deleteField(), uploaded: deleteField() }));
+  await assertSucceeds(setDoc(doc(owner(), `${DOCUMENTS}/l1`), newLink('owner', 'owner')));
+  await assertFails(edit(owner(), `${DOCUMENTS}/l1`, { link: 'https://other.example.com' }));
+  await assertFails(edit(owner(), `${DOCUMENTS}/l1`, { kind: 'file', link: deleteField(), fileName: 'a.pdf', mimeType: 'application/pdf', sizeBytes: 1, uploaded: true }));
 });
 
 test('a document is deleted by its owner or by an adult over a child', async () => {

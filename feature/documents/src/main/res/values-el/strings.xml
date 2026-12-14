@@ -75,6 +75,15 @@
     <string name="feature_documents_shrinking">Το PDF ξεπερνά τα 25 MB. Το μικραίνω για να χωρέσει…</string>
     <string name="feature_documents_page_of">Σελίδα %1$d από %2$d</string>
     <string name="feature_documents_page_count">%1$d / %2$d</string>
+    <string name="feature_documents_add_pages">Προσθήκη σελίδων</string>
+    <string name="feature_documents_page_earlier">Μετακίνηση της σελίδας πιο μπροστά</string>
+    <string name="feature_documents_page_later">Μετακίνηση της σελίδας πιο πίσω</string>
+    <string name="feature_documents_remove_page">Αφαίρεση αυτής της σελίδας</string>
+    <string name="feature_documents_remove_page_confirm_title">Να αφαιρεθεί η σελίδα %1$d;</string>
+    <string name="feature_documents_remove_page_confirm_text">Βγαίνει από το έγγραφο για όλους στον χώρο. Δεν μπορεί να αναιρεθεί.</string>
+    <string name="feature_documents_saving_pages">Αποθήκευση των σελίδων</string>
+    <string name="feature_documents_could_not_save_pages">Δεν ήταν δυνατή η αποθήκευση των σελίδων. Έλεγξε τη σύνδεσή σου και δοκίμασε ξανά.</string>
+    <string name="feature_documents_pages_too_large">Με αυτές τις σελίδες το έγγραφο ξεπερνά τα 25 MB. Πρόσθεσε λιγότερες κάθε φορά.</string>
     <string name="feature_documents_too_large">Το αρχείο είναι μεγαλύτερο από 25 MB. Διάλεξε ένα μικρότερο.</string>
     <string name="feature_documents_unreadable">Το αρχείο δεν μπόρεσε να διαβαστεί. Διάλεξέ το ξανά.</string>
     <string name="feature_documents_failed">Δεν ήταν δυνατή η αποθήκευση. Έλεγξε τη σύνδεσή σου και δοκίμασε ξανά.</string>

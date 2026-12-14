@@ -49,6 +49,13 @@ interface DocumentRepository {
      */
     suspend fun addFile(spaceId: String, ownerId: String, title: String, sourceUri: String, details: DocumentDetails): AddResult
 
+    /**
+     * Puts the file at [sourceUri] in place of the one [document] has, as when pages were added to
+     * it. Its kind, name, type, size and thumbnail follow the new file. Needs a connection; the old
+     * file stays until the new one is up.
+     */
+    suspend fun replaceFile(document: Document, sourceUri: String): AddResult
+
     suspend fun update(spaceId: String, documentId: String, title: String, details: DocumentDetails)
 
     suspend fun setFavorite(spaceId: String, documentId: String, favorite: Boolean)

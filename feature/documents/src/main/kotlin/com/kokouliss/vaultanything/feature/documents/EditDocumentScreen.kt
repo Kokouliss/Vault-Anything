@@ -104,7 +104,7 @@ import ds.tokens.DsSpace
 private const val MILLIS_PER_DAY = 86_400_000L
 
 /** Pages in one scan. A thicker contract is better kept as the PDF its sender mailed. */
-private const val MAX_SCAN_PAGES = 20
+internal const val MAX_SCAN_PAGES = 20
 
 /** A card has a front and a back. */
 private const val ID_SIDES = 2
@@ -192,7 +192,7 @@ private suspend fun Context.smallerPdf(uri: String, name: String): String? = wit
 }
 
 /** Opens Google's scanner, which finds the edges of up to [pageLimit] pages and hands them back as [format]: one PDF of them all, or a picture each. */
-private fun startScan(activity: Activity, pageLimit: Int, format: Int, onReady: (IntentSenderRequest) -> Unit) {
+internal fun startScan(activity: Activity, pageLimit: Int, format: Int, onReady: (IntentSenderRequest) -> Unit) {
     val options = GmsDocumentScannerOptions.Builder()
         .setGalleryImportAllowed(true)
         .setPageLimit(pageLimit)

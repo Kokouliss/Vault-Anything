@@ -547,6 +547,9 @@ test('documents with a wrong shape are rejected', async () => {
   await assertFails(add({ fields: Object.fromEntries(Array.from({ length: 11 }, (_, i) => [`f${i}`, 'v'])) }));
   await assertSucceeds(setDoc(doc(owner(), `${DOCUMENTS}/fields`), newFile('owner', 'owner', { fields: { amount: '120', payee: 'DEI' } })));
   await assertFails(add({ sizeBytes: 25 * 1024 * 1024 + 1 }));
+  await assertSucceeds(setDoc(doc(owner(), `${DOCUMENTS}/pages`), newFile('owner', 'owner', { pageCount: 3 })));
+  await assertFails(add({ pageCount: 0 }));
+  await assertFails(add({ pageCount: 'three' }));
   await assertFails(add({ thumbnail: Bytes.fromUint8Array(new Uint8Array(60001)) }));
   await assertFails(add({ text: 'x'.repeat(10001) }));
   await assertFails(add({ text: ['words'] }));

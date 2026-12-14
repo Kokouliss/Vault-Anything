@@ -124,6 +124,8 @@ data class Document(
     val fileName: String? = null,
     val mimeType: String? = null,
     val sizeBytes: Long? = null,
+    /** How many pages a PDF has, counted on the phone when the file came in; 1 for a picture; nothing for other files. */
+    val pageCount: Int? = null,
     /** False while the file is still on its way to the server. */
     val isUploaded: Boolean = true,
     /** A small picture of the first page, for pictures and PDFs. */

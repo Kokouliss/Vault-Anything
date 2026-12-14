@@ -89,6 +89,10 @@
     <string name="feature_family_remove_member_confirm_text">%1$s loses access to this space and their documents in it are deleted. The invite code changes so the old one cannot be used to rejoin.</string>
     <string name="feature_family_remove">Remove</string>
 
+    <plurals name="feature_family_pages">
+        <item quantity="one">%d page</item>
+        <item quantity="other">%d pages</item>
+    </plurals>
     <plurals name="feature_family_locked_own">
         <item quantity="one">%d locked document of yours</item>
         <item quantity="other">%d locked documents of yours</item>

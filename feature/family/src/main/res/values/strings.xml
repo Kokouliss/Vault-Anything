@@ -111,6 +111,8 @@
     <string name="feature_family_add_category">Add</string>
     <string name="feature_family_remove_category">Remove %1$s</string>
     <string name="feature_family_categories_full">Up to %1$d categories</string>
+    <string name="feature_family_fields">Fields of %1$s</string>
+    <string name="feature_family_fields_example">Amount, Number</string>
     <string name="feature_family_activity_empty_title">Nothing yet</string>
     <string name="feature_family_activity_empty_body">Who added, opened or deleted a document shows up here, for the adults of the space.</string>
     <string name="feature_family_activity_added">%1$s added %2$s</string>

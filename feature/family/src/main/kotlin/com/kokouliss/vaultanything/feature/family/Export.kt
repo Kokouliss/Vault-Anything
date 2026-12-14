@@ -16,7 +16,7 @@ internal data class ExportResult(val documents: Int, val missingFiles: Int)
 /** The list of every document with its details, inside the zip. Its name carries the format's version, as anything that leaves the app does. */
 internal const val EXPORT_LIST = "documents-v1.csv"
 
-private val EXPORT_COLUMNS = listOf("Title", "Owner", "Category", "Tags", "Date", "Valid until", "Note", "Link", "File", "Added by")
+private val EXPORT_COLUMNS = listOf("Title", "Owner", "Category", "Tags", "Date", "Valid until", "Note", "Fields", "Link", "File", "Added by")
 
 /** What a file name may not hold on a phone or a computer. */
 private val UNSAFE_IN_NAME = Regex("[\\\\/:*?\"<>|\\p{Cntrl}]")
@@ -61,6 +61,7 @@ internal suspend fun exportDocuments(
                 document.details.dateDay?.let { LocalDate.ofEpochDay(it).toString() }.orEmpty(),
                 document.details.expiresDay?.let { LocalDate.ofEpochDay(it).toString() }.orEmpty(),
                 document.details.note.orEmpty(),
+                document.details.fields.entries.joinToString("; ") { (field, value) -> "$field: $value" },
                 document.link.orEmpty(),
                 entry.orEmpty(),
                 document.addedByName,

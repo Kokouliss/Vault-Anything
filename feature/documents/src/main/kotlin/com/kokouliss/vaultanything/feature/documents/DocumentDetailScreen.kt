@@ -102,6 +102,7 @@ import com.kokouliss.vaultanything.core.ui.component.PinDialog
 import com.kokouliss.vaultanything.core.ui.component.TextInputDialog
 import com.kokouliss.vaultanything.core.ui.component.canUseDeviceLock
 import com.kokouliss.vaultanything.core.ui.component.categoryLabel
+import com.kokouliss.vaultanything.core.ui.component.fieldLabel
 import com.kokouliss.vaultanything.core.ui.component.confirmWithDeviceLock
 import com.kokouliss.vaultanything.core.ui.component.destructiveMenuItemColors
 import com.kokouliss.vaultanything.core.ui.component.expiryLabel
@@ -649,6 +650,7 @@ private fun Details(state: DocumentDetailUiState.Ready, isKept: Boolean) {
             }
             document.details.tags.forEach { tag -> AssistChip(onClick = {}, enabled = false, label = { Text(tag) }) }
         }
+        document.details.fields.forEach { (field, value) -> Line("${fieldLabel(field)}: $value") }
         Line(stringResource(R.string.feature_documents_belongs_to, state.ownerName))
         document.details.dateDay?.let { day ->
             Line(stringResource(R.string.feature_documents_dated, LocalDate.ofEpochDay(day).format(DateTimeFormatter.ofLocalizedDate(FormatStyle.LONG))))
@@ -828,7 +830,7 @@ private fun DocumentDetailScreenPreview() {
                     ownerId = "u1",
                     title = "Passport",
                     kind = DocumentKind.FILE,
-                    details = DocumentDetails("identity", listOf("travel", "Panos"), today + 40, "Renew at the police station.", true, dateDay = today - 300),
+                    details = DocumentDetails("identity", listOf("travel", "Panos"), today + 40, "Renew at the police station.", true, dateDay = today - 300, fields = mapOf("number" to "AB1234567", "issued_by" to "Chania")),
                     fileName = "passport.pdf",
                     mimeType = "application/pdf",
                     sizeBytes = 1_234_567,

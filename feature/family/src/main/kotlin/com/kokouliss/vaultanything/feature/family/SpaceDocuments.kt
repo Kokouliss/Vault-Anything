@@ -52,6 +52,7 @@ import com.kokouliss.vaultanything.core.ui.component.DocumentThumbnail
 import com.kokouliss.vaultanything.core.ui.component.PersonStamp
 import com.kokouliss.vaultanything.core.ui.component.SheetCard
 import com.kokouliss.vaultanything.core.ui.component.categoryLabel
+import com.kokouliss.vaultanything.core.ui.component.fieldLabel
 import com.kokouliss.vaultanything.core.ui.component.expiryLabel
 import com.kokouliss.vaultanything.core.ui.component.rings
 import com.kokouliss.vaultanything.core.ui.theme.memberAccent
@@ -270,7 +271,12 @@ private fun DocumentSheet(document: Document, ownerName: String?, owner: Color?,
                     document.daysLeft(today)?.let { expiryLabel(it) },
                     if (document.isUploaded) null else stringResource(R.string.feature_family_uploading),
                 )
-                Text(parts.joinToString(" · "), maxLines = 2, overflow = TextOverflow.Ellipsis)
+                // What the category asked for, on a line of its own: a number, a doctor, an amount.
+                val fields = document.details.fields.map { (field, value) -> "${fieldLabel(field)} $value" }
+                Column {
+                    Text(parts.joinToString(" · "), maxLines = 2, overflow = TextOverflow.Ellipsis)
+                    if (fields.isNotEmpty()) Text(fields.joinToString(" · "), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                }
             },
             trailingContent = if (document.isFavorite || document.isLocked) {
                 {

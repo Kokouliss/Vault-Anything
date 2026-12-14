@@ -356,6 +356,11 @@ test("an adult edits the family's categories; a child does not, and the list has
   await assertFails(set(owner(), 'identity'));
   await assertFails(set(owner(), Array(21).fill('c')));
   await assertFails(updateDoc(doc(member(), SPACE), { categories: ['Pets'], name: 'Renamed' }));
+  // What each category asks for goes with it.
+  await assertSucceeds(updateDoc(doc(member(), SPACE), { categoryFields: { finance: ['amount', 'payee'] } }));
+  await assertSucceeds(updateDoc(doc(member(), SPACE), { categories: ['finance', 'Pets'], categoryFields: { Pets: ['vet'] } }));
+  await assertFails(updateDoc(doc(kid(), SPACE), { categoryFields: { finance: ['amount'] } }));
+  await assertFails(updateDoc(doc(member(), SPACE), { categoryFields: ['amount'] }));
 });
 
 test('the owner hands the space to a member on the way out, who becomes an adult', async () => {
@@ -534,6 +539,9 @@ test('documents with a wrong shape are rejected', async () => {
   await assertFails(add({ favorite: 'yes' }));
   await assertFails(add({ expiresDay: 'soon' }));
   await assertFails(add({ note: 'x'.repeat(1001) }));
+  await assertFails(add({ fields: 'amount' }));
+  await assertFails(add({ fields: Object.fromEntries(Array.from({ length: 11 }, (_, i) => [`f${i}`, 'v'])) }));
+  await assertSucceeds(setDoc(doc(owner(), `${DOCUMENTS}/fields`), newFile('owner', 'owner', { fields: { amount: '120', payee: 'DEI' } })));
   await assertFails(add({ sizeBytes: 25 * 1024 * 1024 + 1 }));
   await assertFails(add({ thumbnail: Bytes.fromUint8Array(new Uint8Array(60001)) }));
   await assertFails(add({ text: 'x'.repeat(10001) }));

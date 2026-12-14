@@ -6,6 +6,7 @@ import com.kokouliss.vaultanything.core.domain.model.DocumentDetails
 import com.kokouliss.vaultanything.core.domain.model.DocumentKind
 import com.kokouliss.vaultanything.core.domain.model.MAX_CATEGORIES
 import com.kokouliss.vaultanything.core.domain.model.MAX_CATEGORY_LENGTH
+import com.kokouliss.vaultanything.core.domain.model.MAX_FIELD_VALUE_LENGTH
 import com.kokouliss.vaultanything.core.domain.model.MAX_NOTE_LENGTH
 import com.kokouliss.vaultanything.core.domain.model.MAX_TITLE_LENGTH
 import com.kokouliss.vaultanything.core.domain.model.Member
@@ -54,6 +55,10 @@ internal data class EditDocumentUiState(
     val categories: List<String> = emptyList(),
     /** Adults may add to the space's list from here. */
     val canAddCategory: Boolean = false,
+    /** What each category asks for, from the space. */
+    val categoryFields: Map<String, List<String>> = emptyMap(),
+    /** What was typed for the fields, by field name. */
+    val fields: Map<String, String> = emptyMap(),
     val tags: String = "",
     val expiresDay: Long? = null,
     /** The day the document is about, when it has one. */
@@ -70,6 +75,9 @@ internal data class EditDocumentUiState(
     /** Set once the document is saved; the screen then leaves. */
     val savedId: String? = null,
 ) {
+    /** The fields to ask for: the category's, and any the document has from before. */
+    val shownFields: List<String> get() = (categoryFields[category].orEmpty() + fields.keys).distinct()
+
     /** The link field explains itself once something is typed that is not a web address. */
     val linkError: Boolean get() = (attachment as? Attachment.Link)?.let { it.text.isNotBlank() && it.normalized == null } == true
 
@@ -110,6 +118,7 @@ internal class EditDocumentViewModel @AssistedInject constructor(
                         owners = owners,
                         ownerId = owner,
                         categories = space.categories,
+                        categoryFields = space.categoryFields,
                         canAddCategory = space.isAdult(user.id),
                         attachment = when {
                             key.sharedUri != null -> Attachment.File(key.sharedUri, "")
@@ -130,8 +139,10 @@ internal class EditDocumentViewModel @AssistedInject constructor(
                         attachment = if (document.kind == DocumentKind.LINK) Attachment.Link(document.link.orEmpty()) else null,
                         existingFileName = document.fileName,
                         categories = space.categories,
+                        categoryFields = space.categoryFields,
                         canAddCategory = space.isAdult(user.id),
                         category = document.details.category,
+                        fields = document.details.fields,
                         tags = document.details.tags.joinToString(", "),
                         expiresDay = document.details.expiresDay,
                         dateDay = document.details.dateDay,
@@ -166,7 +177,11 @@ internal class EditDocumentViewModel @AssistedInject constructor(
 
     fun clearAttachment() = state.update { it.copy(attachment = null) }
 
-    fun setCategory(category: String) = state.update { it.copy(category = category) }
+    /** Another category asks for other things: what was typed for the old one's fields goes. */
+    fun setCategory(category: String) =
+        state.update { it.copy(category = category, fields = it.fields.filterKeys { name -> name in it.categoryFields[category].orEmpty() }) }
+
+    fun setField(name: String, value: String) = state.update { it.copy(fields = it.fields + (name to value.take(MAX_FIELD_VALUE_LENGTH))) }
 
     /** Adds [name] to the family's list, as the space's Categories dialog does, and picks it. */
     fun addCategory(name: String) {
@@ -210,6 +225,7 @@ internal class EditDocumentViewModel @AssistedInject constructor(
             note = form.note.trim().ifBlank { null },
             isFavorite = form.isFavorite,
             dateDay = form.dateDay,
+            fields = form.fields.mapValues { it.value.trim() }.filterValues { it.isNotEmpty() },
         )
         val title = form.title.trim()
         viewModelScope.launch {

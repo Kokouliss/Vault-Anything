@@ -43,6 +43,27 @@ private val BUILT_IN_CATEGORIES = mapOf(
 @Composable
 fun categoryLabel(category: String): String = BUILT_IN_CATEGORIES[category]?.let { stringResource(it) } ?: category
 
+// DEFAULT_CATEGORY_FIELDS in core/domain, each in the phone's language.
+val BUILT_IN_FIELDS = mapOf(
+    "number" to R.string.core_ui_field_number,
+    "issued_by" to R.string.core_ui_field_issued_by,
+    "doctor" to R.string.core_ui_field_doctor,
+    "medication" to R.string.core_ui_field_medication,
+    "dose" to R.string.core_ui_field_dose,
+    "provider" to R.string.core_ui_field_provider,
+    "account_number" to R.string.core_ui_field_account_number,
+    "plate" to R.string.core_ui_field_plate,
+    "insurer" to R.string.core_ui_field_insurer,
+    "school" to R.string.core_ui_field_school,
+    "grade" to R.string.core_ui_field_grade,
+    "amount" to R.string.core_ui_field_amount,
+    "payee" to R.string.core_ui_field_payee,
+)
+
+/** A field a category asks for, as the screens show it: a built-in one in the phone's language, a family's own by its name. */
+@Composable
+fun fieldLabel(field: String): String = BUILT_IN_FIELDS[field]?.let { stringResource(it) } ?: field
+
 /** The icon of a document without a picture of its own: a link, or the kind of file it is. */
 val Document.icon: Int
     @DrawableRes get() = when (kind) {

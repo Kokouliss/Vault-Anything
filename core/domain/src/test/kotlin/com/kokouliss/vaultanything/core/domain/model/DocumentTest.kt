@@ -67,4 +67,11 @@ class DocumentTest {
         assertThat(fileTypeOf("application/octet-stream", "archive.zip")).isEqualTo(FileType.OTHER)
         assertThat(fileTypeOf(null, null)).isEqualTo(FileType.OTHER)
     }
+
+    @Test
+    fun `search finds what a field says`() {
+        val bill = Document("d", "s", "u", "Electricity", DocumentKind.NOTE, DocumentDetails("home", fields = mapOf("account_number" to "4471-22")))
+        assertThat(bill.matches("4471")).isTrue()
+        assertThat(bill.matches("doctor")).isFalse()
+    }
 }

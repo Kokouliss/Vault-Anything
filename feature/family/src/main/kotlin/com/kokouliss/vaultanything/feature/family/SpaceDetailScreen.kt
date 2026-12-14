@@ -3,9 +3,9 @@ package com.kokouliss.vaultanything.feature.family
 import android.content.Intent
 import android.provider.DocumentsContract
 import android.widget.Toast
+import androidx.activity.compose.LocalActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.activity.compose.LocalActivity
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -68,13 +68,17 @@ import com.kokouliss.vaultanything.core.domain.model.DocumentKind
 import com.kokouliss.vaultanything.core.domain.model.InviteCode
 import com.kokouliss.vaultanything.core.domain.model.MAX_CATEGORIES
 import com.kokouliss.vaultanything.core.domain.model.MAX_CATEGORY_LENGTH
+import com.kokouliss.vaultanything.core.domain.model.MAX_FIELDS
+import com.kokouliss.vaultanything.core.domain.model.MAX_FIELD_LENGTH
 import com.kokouliss.vaultanything.core.domain.model.Member
 import com.kokouliss.vaultanything.core.domain.model.Role as MemberRole
 import com.kokouliss.vaultanything.core.domain.model.Space
+import com.kokouliss.vaultanything.core.domain.model.folded
 import com.kokouliss.vaultanything.core.domain.repository.PinResult
 import com.kokouliss.vaultanything.core.ui.R as CoreR
 import com.kokouliss.vaultanything.core.ui.component.AppIcon
 import com.kokouliss.vaultanything.core.ui.component.AppIcons
+import com.kokouliss.vaultanything.core.ui.component.BUILT_IN_FIELDS
 import com.kokouliss.vaultanything.core.ui.component.BackButton
 import com.kokouliss.vaultanything.core.ui.component.ConfirmDialog
 import com.kokouliss.vaultanything.core.ui.component.Doodle
@@ -91,10 +95,10 @@ import com.kokouliss.vaultanything.core.ui.component.destructiveMenuItemColors
 import com.kokouliss.vaultanything.core.ui.component.pageWidth
 import com.kokouliss.vaultanything.core.ui.theme.VaultAnythingTheme
 import com.kokouliss.vaultanything.core.ui.theme.toHex
+import ds.tokens.DsSpace
 import java.io.IOException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
-import ds.tokens.DsSpace
 
 private enum class SpaceDialog { None, Rename, Categories, Export, Leave, Delete, ResetCode }
 
@@ -177,6 +181,7 @@ internal fun SpaceDetailRoute(
         onSearch = viewModel::search,
         onRenameSpace = viewModel::renameSpace,
         onSetCategories = viewModel::setCategories,
+        onSetCategoryFields = viewModel::setCategoryFields,
         onShareCode = { space ->
             val text = resources.getString(
                 R.string.feature_family_share_text,
@@ -290,6 +295,7 @@ internal fun SpaceDetailScreen(
     onRenameSpace: (String) -> Unit,
     /** The whole list the space's documents pick their category from. */
     onSetCategories: (List<String>) -> Unit,
+    onSetCategoryFields: (Map<String, List<String>>) -> Unit,
     onShareCode: (Space) -> Unit,
     onResetCode: () -> Unit,
     onInviteEmail: (String) -> Unit,
@@ -414,8 +420,10 @@ internal fun SpaceDetailScreen(
         )
         SpaceDialog.Categories -> CategoriesDialog(
             initial = ready?.space?.categories.orEmpty(),
-            onConfirm = {
-                onSetCategories(it)
+            initialFields = ready?.space?.categoryFields.orEmpty(),
+            onConfirm = { categories, fields ->
+                onSetCategories(categories)
+                onSetCategoryFields(fields)
                 closeDialog()
             },
             onDismiss = closeDialog,
@@ -482,10 +490,21 @@ internal fun SpaceDetailScreen(
     }
 }
 
-/** The space's categories: each can go, a new one is typed in, and Save stores the whole list. */
+/**
+ * The space's categories: each can go, a new one is typed in, and under each what its documents ask
+ * for, as one line of names. Save stores the whole list and the fields of every category.
+ */
 @Composable
-private fun CategoriesDialog(initial: List<String>, onConfirm: (List<String>) -> Unit, onDismiss: () -> Unit) {
+private fun CategoriesDialog(
+    initial: List<String>,
+    initialFields: Map<String, List<String>>,
+    onConfirm: (categories: List<String>, fields: Map<String, List<String>>) -> Unit,
+    onDismiss: () -> Unit,
+) {
     var items by rememberSaveable { mutableStateOf(initial) }
+    // The built-in fields are typed and shown in the phone's language, and stored as their keys.
+    val labels = BUILT_IN_FIELDS.mapValues { stringResource(it.value) }
+    var fieldLines by rememberSaveable { mutableStateOf(initial.associateWith { category -> initialFields[category].orEmpty().joinToString(", ") { labels[it] ?: it } }) }
     var draft by rememberSaveable { mutableStateOf("") }
     val name = draft.trim()
     // shortcut: a duplicate is the same spelling only, so a typed "Health" stands next to the built-in one, until labels are compared.
@@ -510,6 +529,14 @@ private fun CategoriesDialog(initial: List<String>, onConfirm: (List<String>) ->
                             AppIcon(AppIcons.Close, stringResource(R.string.feature_family_remove_category, label))
                         }
                     }
+                    OutlinedTextField(
+                        value = fieldLines[category].orEmpty(),
+                        onValueChange = { fieldLines = fieldLines + (category to it) },
+                        label = { Text(stringResource(R.string.feature_family_fields, label)) },
+                        placeholder = { Text(stringResource(R.string.feature_family_fields_example)) },
+                        singleLine = true,
+                        modifier = Modifier.fillMaxWidth().padding(bottom = DsSpace.space8),
+                    )
                 }
                 OutlinedTextField(
                     value = draft,
@@ -533,10 +560,20 @@ private fun CategoriesDialog(initial: List<String>, onConfirm: (List<String>) ->
                 )
             }
         },
-        confirmButton = { TextButton(onClick = { onConfirm(items) }) { Text(stringResource(CoreR.string.core_ui_save)) } },
+        confirmButton = {
+            TextButton(onClick = {
+                val keyOf = labels.entries.associate { (key, label) -> label.folded() to key }
+                val fields = items.associateWith { category -> parseFields(fieldLines[category].orEmpty()).map { keyOf[it.folded()] ?: it } }
+                onConfirm(items, fields.filterValues { it.isNotEmpty() })
+            }) { Text(stringResource(CoreR.string.core_ui_save)) }
+        },
         dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(CoreR.string.core_ui_cancel)) } },
     )
 }
+
+/** The fields typed as one line, separated by commas: trimmed, cut to size, no empty ones and no repeats. */
+private fun parseFields(line: String): List<String> =
+    line.split(',').map { it.trim().take(MAX_FIELD_LENGTH) }.filter { it.isNotEmpty() }.distinctBy { it.folded() }.take(MAX_FIELDS)
 
 @Composable
 private fun SpaceMenu(state: SpaceDetailUiState.Ready, onSelect: (SpaceDialog) -> Unit, onSetAllLocked: (Boolean) -> Unit, onOpenActivity: () -> Unit) {
@@ -645,7 +682,7 @@ private fun SpaceDetailScreenPreview() {
                 ),
                 currentUserId = "u1",
                 allDocuments = listOf(
-                    Document("d1", "1", "u1", "Passport", DocumentKind.FILE, DocumentDetails("identity", expiresDay = today + 40, isFavorite = true)),
+                    Document("d1", "1", "u1", "Passport", DocumentKind.FILE, DocumentDetails("identity", expiresDay = today + 40, isFavorite = true, fields = mapOf("number" to "AB1234567"))),
                     Document("d2", "1", "u3", "School report", DocumentKind.IMAGE, DocumentDetails("school", dateDay = today - 12)),
                     Document("d3", "1", "u2", "Insurance portal", DocumentKind.LINK, DocumentDetails("car"), link = "https://example.com"),
                 ),
@@ -661,6 +698,7 @@ private fun SpaceDetailScreenPreview() {
             onSearch = {},
             onRenameSpace = {},
             onSetCategories = {},
+            onSetCategoryFields = {},
             onShareCode = {},
             onResetCode = {},
             onInviteEmail = {},

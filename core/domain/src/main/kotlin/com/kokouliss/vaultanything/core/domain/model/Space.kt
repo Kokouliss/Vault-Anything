@@ -25,8 +25,16 @@ data class Space(
     val invitedEmails: List<String>,
     /** What documents are kept under, in the family's order. The adults edit it; a document keeps its category even when removed here. */
     val categories: List<String> = DEFAULT_CATEGORIES,
+    /**
+     * What a document of each category asks for, by category: at most [MAX_FIELDS] names of up to
+     * [MAX_FIELD_LENGTH] characters, built-in keys or the family's own words. The adults edit it.
+     */
+    val categoryFields: Map<String, List<String>> = DEFAULT_CATEGORY_FIELDS,
 ) {
     fun member(id: String): Member? = members.firstOrNull { it.id == id }
+
+    /** The fields a document of [category] asks for. */
+    fun fieldsOf(category: String): List<String> = categoryFields[category].orEmpty()
 
     fun isAdult(userId: String): Boolean = member(userId)?.role == Role.ADULT
 

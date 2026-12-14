@@ -77,6 +77,7 @@ import com.google.mlkit.vision.documentscanner.GmsDocumentScanning
 import com.google.mlkit.vision.documentscanner.GmsDocumentScanningResult
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.kokouliss.vaultanything.core.domain.model.DEFAULT_CATEGORIES
+import com.kokouliss.vaultanything.core.domain.model.DEFAULT_CATEGORY_FIELDS
 import com.kokouliss.vaultanything.core.domain.model.MAX_CATEGORIES
 import com.kokouliss.vaultanything.core.domain.model.MAX_CATEGORY_LENGTH
 import com.kokouliss.vaultanything.core.domain.model.MAX_FILE_BYTES
@@ -89,6 +90,7 @@ import com.kokouliss.vaultanything.core.ui.component.BackButton
 import com.kokouliss.vaultanything.core.ui.component.LoadingCrossfade
 import com.kokouliss.vaultanything.core.ui.component.TextInputDialog
 import com.kokouliss.vaultanything.core.ui.component.categoryLabel
+import com.kokouliss.vaultanything.core.ui.component.fieldLabel
 import com.kokouliss.vaultanything.core.ui.component.pageWidth
 import com.kokouliss.vaultanything.core.ui.theme.VaultAnythingTheme
 import java.io.File
@@ -169,6 +171,7 @@ internal fun EditDocumentRoute(viewModel: EditDocumentViewModel, onBack: () -> U
         onLinkChange = viewModel::setLink,
         onCategoryChange = viewModel::setCategory,
         onAddCategory = viewModel::addCategory,
+        onFieldChange = viewModel::setField,
         onTagsChange = viewModel::setTags,
         onDateDayChange = viewModel::setDateDay,
         onExpiresDayChange = viewModel::setExpiresDay,
@@ -242,6 +245,7 @@ internal fun EditDocumentScreen(
     onLinkChange: (String) -> Unit,
     onCategoryChange: (String) -> Unit,
     onAddCategory: (String) -> Unit,
+    onFieldChange: (name: String, value: String) -> Unit,
     onTagsChange: (String) -> Unit,
     onDateDayChange: (Long?) -> Unit,
     onExpiresDayChange: (Long?) -> Unit,
@@ -360,6 +364,17 @@ internal fun EditDocumentScreen(
                                 leadingIcon = { AppIcon(AppIcons.Add, null, Modifier.size(DsSpace.sizeIconSm)) },
                             )
                         }
+                    }
+
+                    // What the category asks for: a number, a doctor, an amount.
+                    uiState.shownFields.forEach { field ->
+                        OutlinedTextField(
+                            value = uiState.fields[field].orEmpty(),
+                            onValueChange = { onFieldChange(field, it) },
+                            label = { Text(fieldLabel(field)) },
+                            singleLine = true,
+                            modifier = Modifier.fillMaxWidth(),
+                        )
                     }
 
                     OutlinedTextField(
@@ -572,6 +587,8 @@ private fun EditDocumentScreenPreview() {
                 attachment = Attachment.File("content://x", "passport.pdf"),
                 category = "identity",
                 categories = DEFAULT_CATEGORIES,
+                categoryFields = DEFAULT_CATEGORY_FIELDS,
+                fields = mapOf("number" to "AB1234567"),
                 canAddCategory = true,
                 dateDay = 20_000,
                 ownerId = "u1",
@@ -589,6 +606,7 @@ private fun EditDocumentScreenPreview() {
             onLinkChange = {},
             onCategoryChange = {},
             onAddCategory = {},
+            onFieldChange = { _, _ -> },
             onTagsChange = {},
             onDateDayChange = {},
             onExpiresDayChange = {},

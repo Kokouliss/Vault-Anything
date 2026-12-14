@@ -27,7 +27,7 @@ class ExportTest {
         val passport = folder.newFile("passport.pdf").apply { writeText("pdf bytes") }
         val documents = listOf(
             Document("d1", "s1", "u1", "Passport, Panos", DocumentKind.FILE, DocumentDetails("identity", listOf("travel", "id"), expiresDay = 20_500), fileName = "scan.pdf", addedByName = "Panos"),
-            Document("d2", "s1", "u1", "Passport, Panos", DocumentKind.FILE, DocumentDetails("identity"), fileName = "copy.pdf"),
+            Document("d2", "s1", "u1", "Passport, Panos", DocumentKind.FILE, DocumentDetails("identity", fields = mapOf("number" to "AB1234567", "issued_by" to "Chania")), fileName = "copy.pdf"),
             Document("d3", "s1", "u3", "School portal", DocumentKind.LINK, DocumentDetails("school", note = "Says \"hi\"\nTwice"), link = "https://school.example.com"),
             Document("d4", "s1", "u3", "Lost report", DocumentKind.FILE, DocumentDetails(), fileName = "report.pdf"),
         )
@@ -45,10 +45,11 @@ class ExportTest {
         assertThat(entries.keys).containsExactly("files/Panos/Passport, Panos.pdf", "files/Panos/Passport, Panos (2).pdf", EXPORT_LIST)
         assertThat(entries["files/Panos/Passport, Panos.pdf"]).isEqualTo("pdf bytes")
         val lines = entries.getValue(EXPORT_LIST).removePrefix("\uFEFF").split("\r\n")
-        assertThat(lines[0]).isEqualTo("Title,Owner,Category,Tags,Date,Valid until,Note,Link,File,Added by")
-        assertThat(lines[1]).isEqualTo("\"Passport, Panos\",Panos,identity,\"travel, id\",,2026-02-16,,,\"files/Panos/Passport, Panos.pdf\",Panos")
+        assertThat(lines[0]).isEqualTo("Title,Owner,Category,Tags,Date,Valid until,Note,Fields,Link,File,Added by")
+        assertThat(lines[1]).isEqualTo("\"Passport, Panos\",Panos,identity,\"travel, id\",,2026-02-16,,,,\"files/Panos/Passport, Panos.pdf\",Panos")
+        assertThat(lines[2]).isEqualTo("\"Passport, Panos\",Panos,identity,,,,,number: AB1234567; issued_by: Chania,,\"files/Panos/Passport, Panos (2).pdf\",")
         // A note with quotes and a line break stays one cell; a link has no file; a file that could not be fetched is listed without one.
-        assertThat(lines[3]).isEqualTo("School portal,Nikos,school,,,,\"Says \"\"hi\"\"\nTwice\",https://school.example.com,,")
-        assertThat(lines[4]).isEqualTo("Lost report,Nikos,,,,,,,,")
+        assertThat(lines[3]).isEqualTo("School portal,Nikos,school,,,,\"Says \"\"hi\"\"\nTwice\",,https://school.example.com,,")
+        assertThat(lines[4]).isEqualTo("Lost report,Nikos,,,,,,,,,")
     }
 }

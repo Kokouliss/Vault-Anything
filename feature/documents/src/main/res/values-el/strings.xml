@@ -38,6 +38,8 @@
     <string name="feature_documents_stop_link">Σταμάτημα αυτού του συνδέσμου</string>
     <string name="feature_documents_keep">Διατήρηση σε αυτό το τηλέφωνο</string>
     <string name="feature_documents_move">Μεταφορά σε άλλον χώρο</string>
+    <string name="feature_documents_copy_details">Αντιγραφή στοιχείων</string>
+    <string name="feature_documents_copied">Τα στοιχεία αντιγράφηκαν</string>
     <string name="feature_documents_move_title">Μεταφορά σε</string>
     <string name="feature_documents_move_hint">Το έγγραφο πηγαίνει εκεί μαζί με το αρχείο του. Οι σύνδεσμοι που έγιναν για αυτό παύουν να λειτουργούν.</string>
     <string name="feature_documents_moved">Μεταφέρθηκε σε: %1$s</string>

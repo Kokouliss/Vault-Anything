@@ -111,6 +111,8 @@
     <string name="feature_family_add_category">Προσθήκη</string>
     <string name="feature_family_remove_category">Αφαίρεση: %1$s</string>
     <string name="feature_family_categories_full">Έως %1$d κατηγορίες</string>
+    <string name="feature_family_fields">Πεδία: %1$s</string>
+    <string name="feature_family_fields_example">Ποσό, Αριθμός</string>
     <string name="feature_family_activity_empty_title">Τίποτα ακόμη</string>
     <string name="feature_family_activity_empty_body">Ποιος πρόσθεσε, άνοιξε ή διέγραψε ένα έγγραφο φαίνεται εδώ, για τους ενήλικες του χώρου.</string>
     <string name="feature_family_activity_added">%1$s πρόσθεσε: %2$s</string>

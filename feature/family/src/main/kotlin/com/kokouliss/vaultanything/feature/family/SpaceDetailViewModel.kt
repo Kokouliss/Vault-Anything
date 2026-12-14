@@ -217,6 +217,11 @@ internal class SpaceDetailViewModel @AssistedInject constructor(
         viewModelScope.launch { spaceRepository.setCategories(key.spaceId, categories) }
     }
 
+    /** An adult changes what each category asks for. */
+    fun setCategoryFields(fields: Map<String, List<String>>) {
+        viewModelScope.launch { spaceRepository.setCategoryFields(key.spaceId, fields) }
+    }
+
     /** The screen only enables sending for a valid address; the new invite then shows up in the pending list. */
     fun inviteEmail(input: String) {
         val email = normalizeEmail(input) ?: return

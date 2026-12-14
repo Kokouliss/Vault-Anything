@@ -11,6 +11,23 @@ val DEFAULT_CATEGORIES = listOf("identity", "health", "home", "car", "school", "
 const val MAX_CATEGORIES = 20
 const val MAX_CATEGORY_LENGTH = 30
 
+/**
+ * What each built-in category asks for besides the title, as the keys the database stores, so each
+ * phone shows them in its own language. A family changes any category's list, and gives its own
+ * categories one. The date a document is about is asked of every document already.
+ */
+val DEFAULT_CATEGORY_FIELDS: Map<String, List<String>> = mapOf(
+    "identity" to listOf("number", "issued_by"),
+    "health" to listOf("doctor", "medication", "dose"),
+    "home" to listOf("provider", "account_number"),
+    "car" to listOf("plate", "insurer"),
+    "school" to listOf("school", "grade"),
+    "finance" to listOf("amount", "number", "payee"),
+)
+const val MAX_FIELDS = 10
+const val MAX_FIELD_LENGTH = 30
+const val MAX_FIELD_VALUE_LENGTH = 100
+
 /** What a document holds: a file of any kind, a picture, a web link, or nothing but its details. */
 enum class DocumentKind(val key: String) {
     FILE("file"),
@@ -88,6 +105,8 @@ data class DocumentDetails(
     val isFavorite: Boolean = false,
     /** The day it is about, when that is not the day it was added: the examination, the signing. Days since 1970. */
     val dateDay: Long? = null,
+    /** What its category asks for (see [Space.categoryFields]), by the field's name, as typed. Blank ones are left out. */
+    val fields: Map<String, String> = emptyMap(),
 )
 
 /** One document of one member of a space. */
@@ -152,11 +171,11 @@ fun parseTags(input: String): List<String> = input.split(',', '\n')
     .distinctBy { it.folded() }
     .take(MAX_TAGS)
 
-/** True when [query] is found in the title, the tags, the note, the file name or the words read off it, accents and case aside. */
+/** True when [query] is found in the title, the tags, the note, the fields, the file name or the words read off it, accents and case aside. */
 fun Document.matches(query: String): Boolean {
     val needle = query.folded().trim()
     if (needle.isEmpty()) return true
-    return sequenceOf(title, details.note.orEmpty(), fileName.orEmpty(), details.tags.joinToString(" "), text.orEmpty())
+    return sequenceOf(title, details.note.orEmpty(), fileName.orEmpty(), details.tags.joinToString(" "), details.fields.values.joinToString(" "), text.orEmpty())
         .any { needle in it.folded() }
 }
 

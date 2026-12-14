@@ -11,6 +11,7 @@ import com.google.firebase.firestore.DocumentSnapshot.ServerTimestampBehavior
 import com.kokouliss.vaultanything.core.domain.model.ActivityAction
 import com.kokouliss.vaultanything.core.domain.model.ActivityEntry
 import com.kokouliss.vaultanything.core.domain.model.DEFAULT_CATEGORIES
+import com.kokouliss.vaultanything.core.domain.model.DEFAULT_CATEGORY_FIELDS
 import com.kokouliss.vaultanything.core.domain.model.Document
 import com.kokouliss.vaultanything.core.domain.model.DocumentDetails
 import com.kokouliss.vaultanything.core.domain.model.DocumentKind
@@ -87,6 +88,8 @@ internal object Fields {
     const val EXPIRES_DAY = "expiresDay"
     const val DATE_DAY = "dateDay"
     const val CATEGORIES = "categories"
+    const val CATEGORY_FIELDS = "categoryFields"
+    const val FIELDS = "fields"
     const val NOTE = "note"
     const val LINK = "link"
     const val FILE_NAME = "fileName"
@@ -145,6 +148,9 @@ internal fun DocumentSnapshot.toSpace(): Space? {
         members = members,
         invitedEmails = (get(Fields.INVITED_EMAILS) as? List<*>).orEmpty().filterIsInstance<String>(),
         categories = (get(Fields.CATEGORIES) as? List<*>)?.filterIsInstance<String>()?.distinct() ?: DEFAULT_CATEGORIES,
+        categoryFields = (get(Fields.CATEGORY_FIELDS) as? Map<*, *>)?.entries
+            ?.mapNotNull { (category, fields) -> (category as? String)?.let { it to (fields as? List<*>).orEmpty().filterIsInstance<String>() } }
+            ?.toMap() ?: DEFAULT_CATEGORY_FIELDS,
     )
 }
 
@@ -164,6 +170,8 @@ internal fun DocumentSnapshot.toDocument(spaceId: String): Document? {
             dateDay = getLong(Fields.DATE_DAY),
             note = getString(Fields.NOTE),
             isFavorite = getBoolean(Fields.FAVORITE) == true,
+            fields = (get(Fields.FIELDS) as? Map<*, *>).orEmpty().entries
+                .mapNotNull { (name, value) -> if (name is String && value is String) name to value else null }.toMap(),
         ),
         // Checked again here: the link was written by another member's device and is opened with a tap.
         link = getString(Fields.LINK)?.let(::normalizeLink),
@@ -228,6 +236,7 @@ internal fun DocumentDetails.toMap(): Map<String, Any?> = mapOf(
     Fields.EXPIRES_DAY to expiresDay,
     Fields.DATE_DAY to dateDay,
     Fields.NOTE to note?.takeIf { it.isNotBlank() },
+    Fields.FIELDS to fields,
 )
 
 /**

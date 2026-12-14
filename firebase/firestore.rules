@@ -46,7 +46,7 @@ service cloud.firestore {
     }
 
     function validSpace(space) {
-      return space.keys().hasOnly(['name', 'ownerId', 'memberIds', 'members', 'inviteCode', 'invitedEmails', 'categories', 'createdAt'])
+      return space.keys().hasOnly(['name', 'ownerId', 'memberIds', 'members', 'inviteCode', 'invitedEmails', 'categories', 'categoryFields', 'createdAt'])
         && space.name is string && space.name.size() > 0 && space.name.size() <= 60
         && space.ownerId is string
         && space.memberIds is list
@@ -57,6 +57,8 @@ service cloud.firestore {
         // What documents are kept under; DEFAULT_CATEGORIES in the app when absent. The names
         // inside cannot be checked one by one here; the app cuts each to 30 characters.
         && (!('categories' in space) || (space.categories is list && space.categories.size() <= 20))
+        // What each category asks for, by category; DEFAULT_CATEGORY_FIELDS in the app when absent.
+        && (!('categoryFields' in space) || (space.categoryFields is map && space.categoryFields.size() <= 20))
         // The owner is always an adult.
         && roleOf(space, space.ownerId) == 'adult';
     }
@@ -87,7 +89,7 @@ service cloud.firestore {
     }
 
     function validDocument(document) {
-      return document.keys().hasOnly(['ownerId', 'title', 'kind', 'category', 'tags', 'favorite', 'expiresDay', 'dateDay', 'note',
+      return document.keys().hasOnly(['ownerId', 'title', 'kind', 'category', 'tags', 'favorite', 'expiresDay', 'dateDay', 'note', 'fields',
           'link', 'fileName', 'mimeType', 'sizeBytes', 'uploaded', 'thumbnail', 'text', 'locked', 'addedById', 'addedByName', 'createdAt', 'updatedAt'])
         && document.ownerId is string
         && document.title is string && document.title.size() > 0 && document.title.size() <= 100
@@ -101,6 +103,8 @@ service cloud.firestore {
         && (document.get('expiresDay', null) == null || document.expiresDay is int)
         && (document.get('dateDay', null) == null || document.dateDay is int)
         && (document.get('note', null) == null || (document.note is string && document.note.size() <= 1000))
+        // What its category asks for, by field name. MAX_FIELDS in the app, which cuts each value to 100 characters.
+        && (!('fields' in document) || (document.fields is map && document.fields.size() <= 10))
         && (document.kind == 'link'
           // Web addresses only: other members open the link with a tap.
           ? (document.link is string && document.link.size() <= 2000 && document.link.matches('^https?://.+$')
@@ -277,9 +281,9 @@ service cloud.firestore {
           && membersDiff().removedKeys().size() == 0;
       }
 
-      // An adult changes what documents are kept under, and nothing else (validSpace checks the list).
+      // An adult changes what documents are kept under and what each category asks for, and nothing else (validSpace checks the shape).
       function editsCategories() {
-        return isAdult(resource.data) && changedFields().hasOnly(['categories']);
+        return isAdult(resource.data) && changedFields().hasOnly(['categories', 'categoryFields']);
       }
 
       // The documents of the family. Children see their own; adults see everyone's and manage the children's.

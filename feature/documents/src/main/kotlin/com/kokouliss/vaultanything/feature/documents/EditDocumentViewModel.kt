@@ -59,8 +59,9 @@ internal data class EditDocumentUiState(
     val category: String = "",
     /** The other categories picked after it. */
     val extraCategories: List<String> = emptyList(),
-    /** The space's list to pick from. */
+    /** The space's list to pick from, and which of them sit under which. */
     val categories: List<String> = emptyList(),
+    val categoryParents: Map<String, String> = emptyMap(),
     /** Adults may add to the space's list from here. */
     val canAddCategory: Boolean = false,
     /** What each category asks for, from the space. */
@@ -86,8 +87,10 @@ internal data class EditDocumentUiState(
     /** Every category picked, the main one first. */
     val allCategories: List<String> get() = listOfNotNull(category.takeIf { it.isNotEmpty() }) + extraCategories
 
-    /** The fields to ask for: the category's, and any the document has from before. */
-    val shownFields: List<String> get() = (categoryFields[category].orEmpty() + fields.keys).distinct()
+    /** The fields to ask for: the category's (its parent's when it has none), and any the document has from before. */
+    val shownFields: List<String> get() = (fieldsOf(category) + fields.keys).distinct()
+
+    fun fieldsOf(category: String): List<String> = categoryFields[category] ?: categoryParents[category]?.let { categoryFields[it] }.orEmpty()
 
     /** The link field explains itself once something is typed that is not a web address. */
     val linkError: Boolean get() = (attachment as? Attachment.Link)?.let { it.text.isNotBlank() && it.normalized == null } == true
@@ -132,6 +135,7 @@ internal class EditDocumentViewModel @AssistedInject constructor(
                         owners = owners,
                         ownerId = owner,
                         categories = space.categories,
+                        categoryParents = space.categoryParents,
                         categoryFields = space.categoryFields,
                         canAddCategory = space.isAdult(user.id),
                         attachment = when {
@@ -153,6 +157,7 @@ internal class EditDocumentViewModel @AssistedInject constructor(
                         attachment = if (document.kind == DocumentKind.LINK) Attachment.Link(document.link.orEmpty()) else null,
                         existingFileName = document.fileName,
                         categories = space.categories,
+                        categoryParents = space.categoryParents,
                         categoryFields = space.categoryFields,
                         canAddCategory = space.isAdult(user.id),
                         category = document.details.category,
@@ -214,7 +219,7 @@ internal class EditDocumentViewModel @AssistedInject constructor(
     fun toggleCategory(category: String) = state.update {
         val picked = if (category in it.allCategories) it.allCategories - category else it.allCategories + category
         val main = picked.firstOrNull().orEmpty()
-        it.copy(category = main, extraCategories = picked.drop(1), fields = it.fields.filterKeys { name -> name in it.categoryFields[main].orEmpty() })
+        it.copy(category = main, extraCategories = picked.drop(1), fields = it.fields.filterKeys { name -> name in it.fieldsOf(main) })
     }
 
     fun setField(name: String, value: String) = state.update { it.copy(fields = it.fields + (name to value.take(MAX_FIELD_VALUE_LENGTH))) }

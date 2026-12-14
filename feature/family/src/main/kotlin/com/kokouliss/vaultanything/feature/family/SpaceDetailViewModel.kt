@@ -62,6 +62,9 @@ private val VALUE_ORDER = Comparator<String> { a, b ->
 /** Under categories that are all switched off: out of the list until searched for. */
 private fun Document.isPutAway(hidden: List<String>): Boolean = details.allCategories.let { it.isNotEmpty() && it.all { category -> category in hidden } }
 
+/** Under [category] itself, or under one of its children. */
+private fun Document.isUnder(category: String, space: Space): Boolean = details.allCategories.any { space.isUnder(it, category) }
+
 internal sealed interface SpaceDetailUiState {
     data object Loading : SpaceDetailUiState
 
@@ -99,14 +102,22 @@ internal sealed interface SpaceDetailUiState {
         /** The members whose documents this member may look at: the family for an adult, themselves for a child. */
         val visibleMembers get() = space.visibleMembers(currentUserId)
 
-        /** The chips at the top: the categories that are on and hold at least one document this member sees. */
-        val chipCategories: List<String> get() = space.shownCategories.filter { category -> allDocuments.any { it.details.has(category) } }
+        /** The chips at the top: the top-level categories that are on and hold at least one document this member sees, under them too. */
+        val chipCategories: List<String>
+            get() = space.shownCategories.filter { category -> space.parentOf(category) == null && allDocuments.any { it.isUnder(category, space) } }
+
+        /** The parent of the chosen category, or the chosen one itself when it is top level. */
+        val chosenParent: String? get() = filter.category?.let { space.parentOf(it) ?: it }
+
+        /** The second row: the children of [chosenParent] that are on and hold a document. Empty when there is nothing to narrow to. */
+        val childChips: List<String>
+            get() = chosenParent?.let { parent -> space.childrenOf(parent).filter { it in space.shownCategories && allDocuments.any { document -> document.details.has(it) } } }.orEmpty()
 
         /** The documents the filter leaves, favorites first. A switched-off category is only searched. */
         val documents: List<Document>
             get() = allDocuments.filter { document ->
                 (filter.memberId == null || document.ownerId == filter.memberId) &&
-                    (filter.category == null || document.details.has(filter.category)) &&
+                    (filter.category == null || document.isUnder(filter.category, space)) &&
                     (filter.query.isNotEmpty() || !document.isPutAway(space.hiddenCategories)) &&
                     (!filter.favoritesOnly || document.isFavorite) &&
                     document.matches(filter.query)
@@ -195,7 +206,7 @@ internal class SpaceDetailViewModel @AssistedInject constructor(
             val shown = content.documents.filter { !it.isLocked || it.ownerId in content.unlocked || (it.ownerId == user.id && !content.hasPin) }
             val all = (shown + content.lockedOfOthers).distinctBy { it.id }
             // A member who left takes their filter with them, and so does a category taken off the list, switched off or emptied.
-            val category = filter.category?.takeIf { category -> category in space.shownCategories && all.any { it.details.has(category) } }
+            val category = filter.category?.takeIf { category -> category in space.shownCategories && all.any { it.isUnder(category, space) } }
             val kept = filter.copy(
                 memberId = filter.memberId?.takeIf { space.member(it) != null },
                 category = category,

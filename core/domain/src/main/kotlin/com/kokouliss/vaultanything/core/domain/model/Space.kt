@@ -35,14 +35,26 @@ data class Space(
      * out of the list until searched for. They are still [categories], so a document can keep one.
      */
     val hiddenCategories: List<String> = emptyList(),
+    /**
+     * Which category sits under which, child to parent, one level deep: "dentist" under "health".
+     * A parent's chip covers its children's documents. The adults edit it.
+     */
+    val categoryParents: Map<String, String> = emptyMap(),
 ) {
     fun member(id: String): Member? = members.firstOrNull { it.id == id }
 
     /** The categories the space page offers as chips. */
     val shownCategories: List<String> get() = categories.filter { it !in hiddenCategories }
 
-    /** The fields a document of [category] asks for. */
-    fun fieldsOf(category: String): List<String> = categoryFields[category].orEmpty()
+    fun parentOf(category: String): String? = categoryParents[category]
+
+    fun childrenOf(parent: String): List<String> = categories.filter { categoryParents[it] == parent }
+
+    /** Whether [category] is [under], or sits under it. */
+    fun isUnder(category: String, under: String): Boolean = category == under || categoryParents[category] == under
+
+    /** The fields a document of [category] asks for: its own, or its parent's when it has none of its own. */
+    fun fieldsOf(category: String): List<String> = categoryFields[category] ?: categoryParents[category]?.let { categoryFields[it] }.orEmpty()
 
     fun isAdult(userId: String): Boolean = member(userId)?.role == Role.ADULT
 

@@ -32,9 +32,10 @@ import kotlinx.coroutines.flow.distinctUntilChangedBy
 // Document layout. firebase/firestore.rules and firebase/storage.rules validate the same names; change them together.
 //
 // spaces/{spaceId}                         name, ownerId, memberIds[], members{uid: {name, role, birthDay?, color?}}, inviteCode,
-//                                          invitedEmails[], categories[]?, categoryFields{}?, hiddenCategories[]?, createdAt.
-//                                          categories: what documents are kept under, edited by the adults; absent means
+//                                          invitedEmails[], categories[]?, categoryFields{}?, hiddenCategories[]?, categoryParents{}?,
+//                                          createdAt. categories: what documents are kept under, edited by the adults; absent means
 //                                          DEFAULT_CATEGORIES in core/domain. hiddenCategories: switched off, out of the list.
+//                                          categoryParents: child to parent, one level deep.
 //                                          role is "adult" or "child". The owner is always an adult. birthDay (days since 1970) is set
 //                                          by an adult; comeOfAge in firebase/functions makes the child an adult on their 18th birthday.
 //                                          color ("#rrggbb") is the member's own pick, the same as users/{uid}.color; absent means the
@@ -96,6 +97,7 @@ internal object Fields {
     const val CATEGORIES = "categories"
     const val CATEGORY_FIELDS = "categoryFields"
     const val HIDDEN_CATEGORIES = "hiddenCategories"
+    const val CATEGORY_PARENTS = "categoryParents"
     const val FIELDS = "fields"
     const val NOTE = "note"
     const val LINK = "link"
@@ -160,6 +162,8 @@ internal fun DocumentSnapshot.toSpace(): Space? {
             ?.mapNotNull { (category, fields) -> (category as? String)?.let { it to (fields as? List<*>).orEmpty().filterIsInstance<String>() } }
             ?.toMap() ?: DEFAULT_CATEGORY_FIELDS,
         hiddenCategories = (get(Fields.HIDDEN_CATEGORIES) as? List<*>).orEmpty().filterIsInstance<String>(),
+        categoryParents = (get(Fields.CATEGORY_PARENTS) as? Map<*, *>).orEmpty().entries
+            .mapNotNull { (child, parent) -> if (child is String && parent is String) child to parent else null }.toMap(),
     )
 }
 

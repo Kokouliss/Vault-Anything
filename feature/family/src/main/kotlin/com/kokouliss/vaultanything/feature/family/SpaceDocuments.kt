@@ -285,7 +285,10 @@ private fun SearchStrip(query: String, onSearch: (String) -> Unit) {
     )
 }
 
-/** What kind of document: everything, the favourites, then the categories in use, as chips at the top of the page. */
+/**
+ * What kind of document: everything, the favourites, then the categories in use, as chips at the top
+ * of the page. A chosen category with children gets a second row: all of it, then each child.
+ */
 @Composable
 private fun Categories(state: SpaceDetailUiState.Ready, onShowCategory: (String?) -> Unit, onShowFavorites: () -> Unit) {
     LazyRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(DsSpace.space8)) {
@@ -296,7 +299,16 @@ private fun Categories(state: SpaceDetailUiState.Ready, onShowCategory: (String?
             }, onClick = onShowFavorites)
         }
         items(state.chipCategories, key = { it }) { category ->
-            Choice(categoryLabel(category), state.filter.category == category) { onShowCategory(category) }
+            Choice(categoryLabel(category), state.chosenParent == category) { onShowCategory(if (state.chosenParent == category) null else category) }
+        }
+    }
+    val parent = state.chosenParent
+    if (parent != null && state.childChips.isNotEmpty()) {
+        LazyRow(Modifier.fillMaxWidth().padding(top = DsSpace.space8), horizontalArrangement = Arrangement.spacedBy(DsSpace.space8)) {
+            item { Choice(stringResource(R.string.feature_family_all_of, categoryLabel(parent)), state.filter.category == parent) { onShowCategory(parent) } }
+            items(state.childChips, key = { it }) { child ->
+                Choice(categoryLabel(child), state.filter.category == child) { onShowCategory(child) }
+            }
         }
     }
 }

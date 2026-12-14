@@ -4,6 +4,8 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.kokouliss.vaultanything.core.domain.model.Document
 import com.kokouliss.vaultanything.core.domain.model.DocumentSort
+import com.kokouliss.vaultanything.core.domain.model.DocumentType
+import com.kokouliss.vaultanything.core.domain.model.isOf
 import com.kokouliss.vaultanything.core.domain.model.Role
 import com.kokouliss.vaultanything.core.domain.model.Space
 import com.kokouliss.vaultanything.core.domain.model.expiringSoon
@@ -50,6 +52,8 @@ internal data class DocumentFilter(
     val groupDescending: Boolean = false,
     /** The order of the list; favourites always come first. */
     val sort: DocumentSort = DocumentSort.NEWEST,
+    /** One kind of document, or every kind. */
+    val type: DocumentType? = null,
 )
 
 /** The documents whose field grouped by says [value], or those without it when null. */
@@ -123,8 +127,12 @@ internal sealed interface SpaceDetailUiState {
                     (filter.category == null || document.isUnder(filter.category, space)) &&
                     (filter.query.isNotEmpty() || !document.isPutAway(space.hiddenCategories)) &&
                     (!filter.favoritesOnly || document.isFavorite) &&
+                    (filter.type == null || document.isOf(filter.type)) &&
                     document.matches(filter.query)
             }.sortedForDisplay(filter.sort)
+
+        /** The kinds of document this member has, to narrow the list to one; the chip is offered from two kinds on. */
+        val types: List<DocumentType> get() = DocumentType.entries.filter { type -> allDocuments.any { it.isOf(type) } }
 
         /** The fields the chosen category asks for, to group its documents by. None without a category. */
         val groupFields: List<String> get() = filter.category?.let { space.fieldsOf(it) }.orEmpty()
@@ -240,6 +248,8 @@ internal class SpaceDetailViewModel @AssistedInject constructor(
     fun setGroupDescending(descending: Boolean) = filter.update { it.copy(groupDescending = descending) }
 
     fun sortBy(sort: DocumentSort) = filter.update { it.copy(sort = sort) }
+
+    fun showType(type: DocumentType?) = filter.update { it.copy(type = type) }
 
     fun showFavorites() = filter.update { it.copy(category = null, favoritesOnly = true) }
 

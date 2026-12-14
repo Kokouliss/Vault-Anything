@@ -122,6 +122,15 @@
     <string name="feature_family_sort_oldest">Oldest first</string>
     <string name="feature_family_sort_name">Name A to Z</string>
     <string name="feature_family_sort_name_desc">Name Z to A</string>
+    <string name="feature_family_type">Type</string>
+    <string name="feature_family_type_all">All types</string>
+    <string name="feature_family_type_pdf">PDFs</string>
+    <string name="feature_family_type_picture">Pictures</string>
+    <string name="feature_family_type_office">Office files</string>
+    <string name="feature_family_type_text">Text files</string>
+    <string name="feature_family_type_other">Other files</string>
+    <string name="feature_family_type_link">Links</string>
+    <string name="feature_family_type_note">Notes</string>
     <string name="feature_family_group_by">Group by</string>
     <string name="feature_family_group_by_field">By %1$s</string>
     <string name="feature_family_group_none">No grouping</string>

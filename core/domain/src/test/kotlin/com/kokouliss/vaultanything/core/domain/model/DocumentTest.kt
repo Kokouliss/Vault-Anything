@@ -69,6 +69,10 @@ class DocumentTest {
         assertThat(fileTypeOf(null, "notes.txt")).isEqualTo(FileType.TEXT)
         assertThat(fileTypeOf("application/octet-stream", "archive.zip")).isEqualTo(FileType.OTHER)
         assertThat(fileTypeOf(null, null)).isEqualTo(FileType.OTHER)
+        val sheet = Document("d", "s", "u", "Budget", DocumentKind.FILE, DocumentDetails(), fileName = "budget.xlsx")
+        assertThat(sheet.isOf(DocumentType.OFFICE)).isTrue()
+        assertThat(sheet.isOf(DocumentType.PDF)).isFalse()
+        assertThat(Document("i", "s", "u", "Photo", DocumentKind.IMAGE, DocumentDetails()).isOf(DocumentType.PICTURE)).isTrue()
     }
 
     @Test

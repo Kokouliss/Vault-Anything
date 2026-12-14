@@ -71,6 +71,19 @@ private val EXTENSION_TYPES = mapOf(
     "txt" to FileType.TEXT, "md" to FileType.TEXT,
 )
 
+/** What a list can be narrowed to: the kinds and file types as a person sees them. */
+enum class DocumentType { PDF, PICTURE, OFFICE, TEXT, OTHER, LINK, NOTE }
+
+fun Document.isOf(type: DocumentType): Boolean = when (type) {
+    DocumentType.LINK -> kind == DocumentKind.LINK
+    DocumentType.NOTE -> kind == DocumentKind.NOTE
+    DocumentType.PICTURE -> kind == DocumentKind.IMAGE || (kind == DocumentKind.FILE && fileTypeOf(mimeType, fileName) == FileType.PICTURE)
+    DocumentType.PDF -> kind == DocumentKind.FILE && fileTypeOf(mimeType, fileName) == FileType.PDF
+    DocumentType.OFFICE -> kind == DocumentKind.FILE && fileTypeOf(mimeType, fileName) in setOf(FileType.WORD, FileType.SHEET, FileType.SLIDES)
+    DocumentType.TEXT -> kind == DocumentKind.FILE && fileTypeOf(mimeType, fileName) == FileType.TEXT
+    DocumentType.OTHER -> kind == DocumentKind.FILE && fileTypeOf(mimeType, fileName) == FileType.OTHER
+}
+
 /** The type of a file from what the picker said it is, or from its name's extension when the type says nothing. */
 fun fileTypeOf(mimeType: String?, fileName: String?): FileType {
     val mime = mimeType.orEmpty().lowercase()

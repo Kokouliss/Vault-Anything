@@ -88,6 +88,22 @@ class EditDocumentViewModelTest {
     }
 
     @Test
+    fun `several picked files are saved as one document each, with the details shared`() = runTest {
+        val viewModel = viewModel(EditDocumentKey("s1"))
+        viewModel.setFiles(listOf("content://files/1" to "bill-march.pdf", "content://files/2" to "bill-april.pdf", "content://files/3" to "IMG_1.jpg"))
+        viewModel.setFileTitle(0, "Bill, March")
+        viewModel.removeFile(2)
+        viewModel.setCategory("finance")
+        assertThat(viewModel.uiState.value.canSave).isTrue()
+
+        viewModel.save()
+
+        assertThat(viewModel.uiState.value.savedId).isEqualTo("new")
+        assertThat(documents.added.map { it.title }).containsExactly("Bill, March", "bill-april").inOrder()
+        assertThat(documents.added.map { it.details.category }).containsExactly("finance", "finance")
+    }
+
+    @Test
     fun `a link is stored normalized`() = runTest {
         val viewModel = viewModel(EditDocumentKey("s1"))
         viewModel.setTitle("Tax portal")

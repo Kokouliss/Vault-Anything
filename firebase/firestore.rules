@@ -91,7 +91,7 @@ service cloud.firestore {
     }
 
     function validDocument(document) {
-      return document.keys().hasOnly(['ownerId', 'title', 'kind', 'category', 'extraCategories', 'tags', 'favorite', 'expiresDay', 'dateDay', 'note', 'fields',
+      return document.keys().hasOnly(['ownerId', 'title', 'kind', 'category', 'extraCategories', 'tags', 'favorite', 'expiresDay', 'dateDay', 'note', 'fields', 'tasks',
           'link', 'fileName', 'mimeType', 'sizeBytes', 'pageCount', 'uploaded', 'thumbnail', 'text', 'locked', 'addedById', 'addedByName', 'createdAt', 'updatedAt'])
         && document.ownerId is string
         && document.title is string && document.title.size() > 0 && document.title.size() <= 100
@@ -109,6 +109,8 @@ service cloud.firestore {
         && (document.get('note', null) == null || (document.note is string && document.note.size() <= 1000))
         // What its category asks for, by field name. MAX_FIELDS in the app, which cuts each value to 100 characters.
         && (!('fields' in document) || (document.fields is map && document.fields.size() <= 10))
+        // Things to do about it, as {text, done}; MAX_TASKS in the app, which cuts each text to 100 characters.
+        && (!('tasks' in document) || (document.tasks is list && document.tasks.size() <= 20))
         && (document.kind == 'link'
           // Web addresses only: other members open the link with a tap.
           ? (document.link is string && document.link.size() <= 2000 && document.link.matches('^https?://.+$')

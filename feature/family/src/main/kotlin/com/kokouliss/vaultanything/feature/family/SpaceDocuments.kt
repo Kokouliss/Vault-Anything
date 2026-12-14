@@ -269,6 +269,7 @@ private fun DocumentSheet(document: Document, ownerName: String?, owner: Color?,
                     document.details.allCategories.takeIf { it.isNotEmpty() }?.map { categoryLabel(it) }?.joinToString(", "),
                     // Early in the line: two lines is all it gets, and the end is cut.
                     document.pageCount?.takeIf { it > 1 }?.let { pluralStringResource(R.plurals.feature_family_pages, it, it) },
+                    document.details.tasks.takeIf { it.isNotEmpty() }?.let { stringResource(R.string.feature_family_tasks_done, it.count { task -> task.isDone }, it.size) },
                     document.details.dateDay?.let { LocalDate.ofEpochDay(it).format(DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM)) },
                     document.daysLeft(today)?.let { expiryLabel(it) },
                     if (document.isUploaded) null else stringResource(R.string.feature_family_uploading),

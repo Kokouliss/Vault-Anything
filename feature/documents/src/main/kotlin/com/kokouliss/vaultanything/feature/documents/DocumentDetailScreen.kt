@@ -89,6 +89,18 @@ import com.kokouliss.vaultanything.core.domain.model.MAX_FILE_BYTES
 import com.kokouliss.vaultanything.core.domain.model.SHARE_HOURS
 import com.kokouliss.vaultanything.core.domain.model.Share
 import com.kokouliss.vaultanything.core.domain.model.Space
+import com.kokouliss.vaultanything.core.domain.model.Task
+import com.kokouliss.vaultanything.core.domain.model.MAX_TASKS
+import com.kokouliss.vaultanything.core.domain.model.MAX_TASK_LENGTH
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.material3.Checkbox
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.foundation.layout.Row
+import androidx.compose.ui.text.input.KeyboardCapitalization
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.ui.text.style.TextDecoration
 import com.kokouliss.vaultanything.core.domain.repository.AddResult
 import com.kokouliss.vaultanything.core.domain.repository.PinResult
 import com.kokouliss.vaultanything.core.ui.R as CoreR
@@ -265,6 +277,7 @@ internal fun DocumentDetailRoute(
         onSendLink = sendLink,
         onStopLink = { viewModel.unshare(it.id) },
         onMove = if (targetSpaces.isEmpty()) null else ({ askMove = true }),
+        onTasksChange = viewModel::setTasks,
         onSetKept = { kept ->
             if (!fetching) {
                 scope.launch {
@@ -466,6 +479,7 @@ internal fun DocumentDetailScreen(
     onSetKept: (Boolean) -> Unit,
     /** Null when there is no other space to move it to. */
     onMove: (() -> Unit)? = null,
+    onTasksChange: (List<Task>) -> Unit = {},
     /** The pages are being written anew and put up. */
     savingPages: Boolean = false,
     /** The page to swipe to once the pages changed. */
@@ -593,6 +607,9 @@ internal fun DocumentDetailScreen(
                         }
                     }
                     Details(ready, isKept)
+                    if (document.details.tasks.isNotEmpty() || ready.canEdit) {
+                        Checklist(document.details.tasks, onChange = if (ready.canEdit) onTasksChange else null)
+                    }
                     if (shares.isNotEmpty()) Links(shares, onSend = { onSendLink(document, it) }, onStop = onStopLink)
                 }
             }
@@ -706,6 +723,68 @@ private fun Details(state: DocumentDetailUiState.Ready, isKept: Boolean) {
         }
         Line(stringResource(R.string.feature_documents_added_by, document.addedByName))
         if (isKept) Line(stringResource(R.string.feature_documents_kept))
+    }
+}
+
+/**
+ * Things to do about the document, each ticked off in place. [onChange] is null for someone who
+ * only looks: the boxes then do nothing, and there is no field to add one.
+ */
+@Composable
+private fun Checklist(tasks: List<Task>, onChange: ((List<Task>) -> Unit)?) {
+    var draft by rememberSaveable { mutableStateOf("") }
+    val text = draft.trim()
+    val canAdd = onChange != null && text.isNotEmpty() && tasks.size < MAX_TASKS
+    val add = {
+        if (canAdd) {
+            onChange?.invoke(tasks + Task(text))
+            draft = ""
+        }
+    }
+    Column {
+        Text(
+            stringResource(R.string.feature_documents_checklist),
+            Modifier.padding(top = DsSpace.space8).semantics { heading() },
+            style = MaterialTheme.typography.titleMedium,
+        )
+        tasks.forEachIndexed { index, task ->
+            val set = { done: Boolean -> onChange?.invoke(tasks.mapIndexed { i, t -> if (i == index) t.copy(isDone = done) else t }) }
+            Row(
+                Modifier
+                    .fillMaxWidth()
+                    .toggleable(value = task.isDone, enabled = onChange != null, role = Role.Checkbox, onValueChange = { set(it) }),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Checkbox(checked = task.isDone, onCheckedChange = null, enabled = onChange != null)
+                Text(
+                    task.text,
+                    Modifier.weight(1f).padding(horizontal = DsSpace.space8),
+                    style = MaterialTheme.typography.bodyLarge,
+                    textDecoration = if (task.isDone) TextDecoration.LineThrough else null,
+                )
+                if (onChange != null) {
+                    IconButton(onClick = { onChange(tasks.filterIndexed { i, _ -> i != index }) }) {
+                        AppIcon(AppIcons.Close, stringResource(R.string.feature_documents_remove_task, task.text))
+                    }
+                }
+            }
+        }
+        if (onChange != null && tasks.size < MAX_TASKS) {
+            OutlinedTextField(
+                value = draft,
+                onValueChange = { draft = it.take(MAX_TASK_LENGTH) },
+                label = { Text(stringResource(R.string.feature_documents_add_task)) },
+                singleLine = true,
+                keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences, imeAction = ImeAction.Done),
+                keyboardActions = KeyboardActions(onDone = { add() }),
+                trailingIcon = {
+                    IconButton(onClick = add, enabled = canAdd) {
+                        AppIcon(AppIcons.Add, stringResource(R.string.feature_documents_add_task))
+                    }
+                },
+                modifier = Modifier.fillMaxWidth(),
+            )
+        }
     }
 }
 
@@ -892,7 +971,11 @@ private fun DocumentDetailScreenPreview() {
                     ownerId = "u1",
                     title = "Passport",
                     kind = DocumentKind.FILE,
-                    details = DocumentDetails("identity", listOf("travel", "Panos"), today + 40, "Renew at the police station.", true, dateDay = today - 300, fields = mapOf("number" to "AB1234567", "issued_by" to "Chania")),
+                    details = DocumentDetails(
+                        "identity", listOf("travel", "Panos"), today + 40, "Renew at the police station.", true, dateDay = today - 300,
+                        fields = mapOf("number" to "AB1234567", "issued_by" to "Chania"),
+                        tasks = listOf(Task("Book the appointment", isDone = true), Task("Bring two photos")),
+                    ),
                     fileName = "passport.pdf",
                     mimeType = "application/pdf",
                     sizeBytes = 1_234_567,

@@ -22,6 +22,7 @@ import com.kokouliss.vaultanything.core.domain.model.Member
 import com.kokouliss.vaultanything.core.domain.model.Role
 import com.kokouliss.vaultanything.core.domain.model.Share
 import com.kokouliss.vaultanything.core.domain.model.Space
+import com.kokouliss.vaultanything.core.domain.model.Task as DocumentTask
 import com.kokouliss.vaultanything.core.domain.model.normalizeLink
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.Flow
@@ -85,6 +86,9 @@ internal object Fields {
     const val KIND = "kind"
     const val CATEGORY = "category"
     const val EXTRA_CATEGORIES = "extraCategories"
+    const val TASKS = "tasks"
+    const val TASK_TEXT = "text"
+    const val TASK_DONE = "done"
     const val TAGS = "tags"
     const val FAVORITE = "favorite"
     const val EXPIRES_DAY = "expiresDay"
@@ -178,6 +182,8 @@ internal fun DocumentSnapshot.toDocument(spaceId: String): Document? {
             fields = (get(Fields.FIELDS) as? Map<*, *>).orEmpty().entries
                 .mapNotNull { (name, value) -> if (name is String && value is String) name to value else null }.toMap(),
             extraCategories = (get(Fields.EXTRA_CATEGORIES) as? List<*>).orEmpty().filterIsInstance<String>(),
+            tasks = (get(Fields.TASKS) as? List<*>).orEmpty().filterIsInstance<Map<*, *>>()
+                .mapNotNull { task -> (task[Fields.TASK_TEXT] as? String)?.let { DocumentTask(it, task[Fields.TASK_DONE] == true) } },
         ),
         // Checked again here: the link was written by another member's device and is opened with a tap.
         link = getString(Fields.LINK)?.let(::normalizeLink),
@@ -245,6 +251,7 @@ internal fun DocumentDetails.toMap(): Map<String, Any?> = mapOf(
     Fields.NOTE to note?.takeIf { it.isNotBlank() },
     Fields.FIELDS to fields,
     Fields.EXTRA_CATEGORIES to extraCategories,
+    Fields.TASKS to tasks.map { mapOf(Fields.TASK_TEXT to it.text, Fields.TASK_DONE to it.isDone) },
 )
 
 /**

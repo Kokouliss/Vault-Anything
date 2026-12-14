@@ -4,6 +4,7 @@ import app.cash.turbine.test
 import com.google.common.truth.Truth.assertThat
 import com.kokouliss.vaultanything.core.domain.model.Document
 import com.kokouliss.vaultanything.core.domain.model.DocumentDetails
+import com.kokouliss.vaultanything.core.domain.model.Task
 import com.kokouliss.vaultanything.core.domain.model.DocumentKind
 import com.kokouliss.vaultanything.core.domain.model.Member
 import com.kokouliss.vaultanything.core.domain.model.Role
@@ -109,6 +110,14 @@ class DocumentDetailViewModelTest {
 
         documents.documents.value = listOf(Document("d3", "s1", "u3", "Diary", DocumentKind.FILE, DocumentDetails(), isLocked = true))
         viewModel("d3", panos).targetSpaces.test { assertThat(expectMostRecentItem()).isEmpty() }
+    }
+
+    @Test
+    fun `a task ticked off is written with the rest of the details`() = runTest {
+        val viewModel = viewModel("d1", User("u1", "Panos", null))
+        viewModel.uiState.test { expectMostRecentItem() }
+        viewModel.setTasks(listOf(Task("Pay the fee", isDone = true), Task("Sign")))
+        assertThat(documents.updated.single().second.tasks).containsExactly(Task("Pay the fee", true), Task("Sign")).inOrder()
     }
 
     @Test

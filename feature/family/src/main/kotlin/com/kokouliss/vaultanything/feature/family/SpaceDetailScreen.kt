@@ -696,7 +696,7 @@ private fun SpaceDetailScreenPreview() {
                 ),
                 currentUserId = "u1",
                 allDocuments = listOf(
-                    Document("d1", "1", "u1", "Passport", DocumentKind.FILE, DocumentDetails("identity", expiresDay = today + 40, isFavorite = true, fields = mapOf("number" to "AB1234567"))),
+                    Document("d1", "1", "u1", "Passport", DocumentKind.FILE, DocumentDetails("identity", expiresDay = today + 40, isFavorite = true, fields = mapOf("number" to "AB1234567")), pageCount = 3),
                     Document("d2", "1", "u3", "School report", DocumentKind.IMAGE, DocumentDetails("school", dateDay = today - 12)),
                     Document("d3", "1", "u2", "Insurance portal", DocumentKind.LINK, DocumentDetails("car"), link = "https://example.com"),
                 ),

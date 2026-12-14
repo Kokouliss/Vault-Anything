@@ -48,6 +48,19 @@ internal class Thumbnails @Inject constructor(
 
     private fun renderFirstPage(uri: Uri): Bitmap? = context.renderPdfPages(uri, maxPages = 1, longestPx = MAX_PX).firstOrNull()
 
+    /** Blocking. How many pages a PDF has, 1 for a picture, null for anything else or a PDF that cannot be opened. */
+    fun pageCount(uri: Uri, mimeType: String?): Int? = try {
+        when {
+            mimeType?.startsWith("image/") == true -> 1
+            mimeType == "application/pdf" -> context.contentResolver.openFileDescriptor(uri, "r")?.use { PdfRenderer(it).use { renderer -> renderer.pageCount } }
+            else -> null
+        }
+    } catch (e: IOException) {
+        null
+    } catch (e: SecurityException) {
+        null
+    }
+
     private companion object {
         const val MAX_PX = 240
         const val QUALITY = 70

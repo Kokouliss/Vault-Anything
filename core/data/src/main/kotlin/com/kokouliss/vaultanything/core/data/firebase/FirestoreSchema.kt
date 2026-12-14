@@ -41,7 +41,7 @@ import kotlinx.coroutines.flow.distinctUntilChangedBy
 // invites/{inviteCode}                     spaceId
 // spaces/{spaceId}/documents/{documentId}  ownerId: whose document it is; title, kind (file|image|link|note), category (a name, or ""), tags[],
 //                                          favorite, expiresDay?, dateDay? (the day it is about), note?, link?, fileName?, mimeType?,
-//                                          sizeBytes?, uploaded?, thumbnail? (JPEG bytes),
+//                                          sizeBytes?, pageCount? (a PDF's pages, 1 for a picture), uploaded?, thumbnail? (JPEG bytes),
 //                                          text?, locked, addedById, addedByName, createdAt, updatedAt
 //                                          locked: behind the owner's PIN. Other adults see it only with an unlock (below).
 // spaces/{spaceId}/activity/{entryId}      at, actorId, actorName, action (added|opened|deleted|shared|pin_reset|grew_up|emergency),
@@ -97,6 +97,7 @@ internal object Fields {
     const val FILE_NAME = "fileName"
     const val MIME_TYPE = "mimeType"
     const val SIZE_BYTES = "sizeBytes"
+    const val PAGE_COUNT = "pageCount"
     const val UPLOADED = "uploaded"
     const val THUMBNAIL = "thumbnail"
     const val TEXT = "text"
@@ -181,6 +182,7 @@ internal fun DocumentSnapshot.toDocument(spaceId: String): Document? {
         fileName = getString(Fields.FILE_NAME),
         mimeType = getString(Fields.MIME_TYPE),
         sizeBytes = getLong(Fields.SIZE_BYTES),
+        pageCount = getLong(Fields.PAGE_COUNT)?.toInt(),
         // A link has no file to wait for.
         isUploaded = getBoolean(Fields.UPLOADED) != false,
         thumbnail = getBlob(Fields.THUMBNAIL)?.let { ImageData(it.toBytes()) },

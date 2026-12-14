@@ -89,6 +89,10 @@
     <string name="feature_family_remove_member_confirm_text">%1$s χάνει την πρόσβαση σε αυτόν τον χώρο και τα έγγραφά του μέσα σε αυτόν διαγράφονται. Ο κωδικός πρόσκλησης αλλάζει, ώστε ο παλιός να μην μπορεί να χρησιμοποιηθεί ξανά.</string>
     <string name="feature_family_remove">Αφαίρεση</string>
 
+    <plurals name="feature_family_pages">
+        <item quantity="one">%d σελίδα</item>
+        <item quantity="other">%d σελίδες</item>
+    </plurals>
     <plurals name="feature_family_locked_own">
         <item quantity="one">%d κλειδωμένο έγγραφό σου</item>
         <item quantity="other">%d κλειδωμένα έγγραφά σου</item>

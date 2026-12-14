@@ -267,6 +267,8 @@ private fun DocumentSheet(document: Document, ownerName: String?, owner: Color?,
                 val parts = listOfNotNull(
                     ownerName,
                     document.details.category.takeIf { it.isNotEmpty() }?.let { categoryLabel(it) },
+                    // Early in the line: two lines is all it gets, and the end is cut.
+                    document.pageCount?.takeIf { it > 1 }?.let { pluralStringResource(R.plurals.feature_family_pages, it, it) },
                     document.details.dateDay?.let { LocalDate.ofEpochDay(it).format(DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM)) },
                     document.daysLeft(today)?.let { expiryLabel(it) },
                     if (document.isUploaded) null else stringResource(R.string.feature_family_uploading),

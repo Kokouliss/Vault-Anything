@@ -114,11 +114,13 @@ internal class FirestoreDocumentRepository @Inject constructor(
         if (picked.sizeBytes > MAX_FILE_BYTES) return AddResult.TooLarge
         val kind = if (picked.mimeType.startsWith("image/")) DocumentKind.IMAGE else DocumentKind.FILE
         val thumbnail = withContext(ioDispatcher) { thumbnails.of(uri, picked.mimeType) }
+        val pages = withContext(ioDispatcher) { thumbnails.pageCount(uri, picked.mimeType) }
         val document = documents(spaceId).document()
         val record = newDocument(ownerId, title, kind, details) + buildMap {
             put(Fields.FILE_NAME, picked.name)
             put(Fields.MIME_TYPE, picked.mimeType)
             put(Fields.SIZE_BYTES, picked.sizeBytes)
+            pages?.let { put(Fields.PAGE_COUNT, it) }
             put(Fields.UPLOADED, false)
             thumbnail?.let { put(Fields.THUMBNAIL, Blob.fromBytes(it)) }
         }
@@ -159,8 +161,9 @@ internal class FirestoreDocumentRepository @Inject constructor(
         val name = document.fileName.orEmpty().substringBeforeLast('.').ifBlank { "document" } +
             (MimeTypeMap.getSingleton().getExtensionFromMimeType(picked.mimeType)?.let { ".$it" } ?: "")
         val thumbnail = withContext(ioDispatcher) { thumbnails.of(uri, picked.mimeType) }
+        val pages = withContext(ioDispatcher) { thumbnails.pageCount(uri, picked.mimeType) }
         val record = documents(document.spaceId).document(document.id)
-        val replaced = document.copy(kind = kind, fileName = name, mimeType = picked.mimeType, sizeBytes = picked.sizeBytes)
+        val replaced = document.copy(kind = kind, fileName = name, mimeType = picked.mimeType, sizeBytes = picked.sizeBytes, pageCount = pages)
         return applicationScope.async {
             try {
                 // The file first: the old one is served until the new one is whole, and the record then says what it is.
@@ -181,6 +184,7 @@ internal class FirestoreDocumentRepository @Inject constructor(
                         Fields.FILE_NAME to name,
                         Fields.MIME_TYPE to picked.mimeType,
                         Fields.SIZE_BYTES to picked.sizeBytes,
+                        Fields.PAGE_COUNT to (pages ?: FieldValue.delete()),
                         Fields.THUMBNAIL to (thumbnail?.let { Blob.fromBytes(it) } ?: FieldValue.delete()),
                         Fields.TEXT to FieldValue.delete(),
                         Fields.UPDATED_AT to FieldValue.serverTimestamp(),

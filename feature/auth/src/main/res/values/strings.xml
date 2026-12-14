@@ -48,6 +48,9 @@
     <string name="feature_auth_sheet_details">Details on sheets</string>
     <string name="feature_auth_full">Full</string>
     <string name="feature_auth_one_line">One line</string>
+    <string name="feature_auth_pdf_pages">PDF pages</string>
+    <string name="feature_auth_pdf_in_app">Shown in the app</string>
+    <string name="feature_auth_pdf_outside">Opened in another app</string>
     <string name="feature_auth_picture_small">Small, 1200 px</string>
     <string name="feature_auth_picture_medium">Medium, 2000 px</string>
     <string name="feature_auth_picture_large">Large, 3000 px</string>

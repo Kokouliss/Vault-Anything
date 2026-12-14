@@ -162,6 +162,7 @@ internal fun DocumentDetailRoute(
     val scope = rememberCoroutineScope()
     var fetching by remember { mutableStateOf(false) }
     var askLink by rememberSaveable { mutableStateOf(false) }
+    var askShare by rememberSaveable { mutableStateOf(false) }
     var askPin by rememberSaveable { mutableStateOf(false) }
     var pinResult by remember { mutableStateOf<PinResult?>(null) }
     var checkingPin by remember { mutableStateOf(false) }
@@ -180,7 +181,9 @@ internal fun DocumentDetailRoute(
     }
 
     val toast = { message: Int -> Toast.makeText(context, message, Toast.LENGTH_SHORT).show() }
-    val withFile = { document: Document, action: FileAction ->
+    // The details going out beside a locked PDF, once its password is typed.
+    var passwordText by remember { mutableStateOf<String?>(null) }
+    val withFile = { document: Document, action: FileAction, text: String? ->
         when {
             document.kind == DocumentKind.LINK -> context.act(action, Uri.parse(document.link), "text/plain", document.title, toast)
             !document.isUploaded -> toast(R.string.feature_documents_still_uploading)
@@ -193,12 +196,13 @@ internal fun DocumentDetailRoute(
                     toast(R.string.feature_documents_could_not_fetch)
                 } else if (action == FileAction.Share && document.isLocked && document.mimeType == "application/pdf") {
                     // What is locked here stays locked out there: the copy leaves with a password on it.
+                    passwordText = text
                     passwordFor = document to File(path)
                 } else if (action == FileAction.Crop) {
                     cropFile = File(path)
                 } else {
                     val uri = FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", File(path))
-                    context.act(action, uri, document.mimeType ?: "application/octet-stream", document.title, toast, File(path))
+                    context.act(action, uri, document.mimeType ?: "application/octet-stream", document.title, toast, File(path), text)
                 }
             }
         }
@@ -284,10 +288,17 @@ internal fun DocumentDetailRoute(
             // A document just locked goes back behind the list's "locked documents" row.
             if (locked) onBack()
         },
-        onOpen = { withFile(it, FileAction.Open) },
-        onCrop = { withFile(it, FileAction.Crop) },
-        onShare = { withFile(it, FileAction.Share) },
-        onPrint = { withFile(it, FileAction.Print) },
+        onOpen = { withFile(it, FileAction.Open, null) },
+        onCrop = { withFile(it, FileAction.Crop, null) },
+        // A file asks what goes: the file, the file with its details, or the details alone. A note has only details.
+        onShare = { document ->
+            when (document.kind) {
+                DocumentKind.LINK -> withFile(document, FileAction.Share, null)
+                DocumentKind.NOTE -> context.act(FileAction.Share, Uri.EMPTY, "text/plain", document.title, toast, text = context.detailsText(document))
+                else -> askShare = true
+            }
+        },
+        onPrint = { withFile(it, FileAction.Print, null) },
         onShareLink = { askLink = true },
         onSendLink = sendLink,
         onStopLink = { viewModel.unshare(it.id) },
@@ -318,6 +329,22 @@ internal fun DocumentDetailRoute(
         onMovePage = { from, to -> editPages(emptyList(), { pages -> pages.toMutableList().apply { add(to, removeAt(from)) } }, to) },
         onRemovePage = { index -> editPages(emptyList(), { pages -> pages.filter { it != index } }, index) },
     )
+
+    if (askShare) {
+        ShareDialog(
+            onPick = { choice ->
+                askShare = false
+                shownDocument?.let { document ->
+                    when (choice) {
+                        ShareChoice.FILE -> withFile(document, FileAction.Share, null)
+                        ShareChoice.FILE_AND_DETAILS -> withFile(document, FileAction.Share, context.detailsText(document))
+                        ShareChoice.DETAILS -> context.act(FileAction.Share, Uri.EMPTY, "text/plain", document.title, toast, text = context.detailsText(document))
+                    }
+                }
+            },
+            onDismiss = { askShare = false },
+        )
+    }
 
     cropFile?.let { file ->
         CropDialog(
@@ -404,7 +431,7 @@ internal fun DocumentDetailRoute(
                         toast(R.string.feature_documents_could_not_protect)
                     } else {
                         val uri = FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", protected)
-                        context.act(FileAction.Share, uri, "application/pdf", document.title, toast, protected)
+                        context.act(FileAction.Share, uri, "application/pdf", document.title, toast, protected, passwordText)
                     }
                 }
             },
@@ -430,8 +457,11 @@ internal fun DocumentDetailRoute(
     }
 }
 
-/** Hands [uri] to another app, or to the printer. [file] is the same thing as a path, for printing a PDF. */
-private fun Context.act(action: FileAction, uri: Uri, mimeType: String, title: String, toast: (Int) -> Unit, file: File? = null) {
+/**
+ * Hands [uri] to another app, or to the printer. [file] is the same thing as a path, for printing a
+ * PDF. [text] goes along with a share: the details beside the file, or alone when there is no file.
+ */
+private fun Context.act(action: FileAction, uri: Uri, mimeType: String, title: String, toast: (Int) -> Unit, file: File? = null, text: String? = null) {
     try {
         when (action) {
             FileAction.Open -> startActivity(
@@ -445,9 +475,10 @@ private fun Context.act(action: FileAction, uri: Uri, mimeType: String, title: S
             FileAction.Share -> {
                 val send = Intent(Intent.ACTION_SEND).setType(mimeType).putExtra(Intent.EXTRA_SUBJECT, title)
                 if (mimeType == "text/plain") {
-                    send.putExtra(Intent.EXTRA_TEXT, uri.toString())
+                    send.putExtra(Intent.EXTRA_TEXT, text ?: uri.toString())
                 } else {
                     send.putExtra(Intent.EXTRA_STREAM, uri).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                    if (text != null) send.putExtra(Intent.EXTRA_TEXT, text)
                 }
                 startActivity(Intent.createChooser(send, title))
             }
@@ -619,9 +650,9 @@ internal fun DocumentDetailScreen(
                         )
                     }
                     // Wraps, so all three fit at a large font.
-                    // A document with nothing but details has nothing to open or send yet.
-                    if (document.kind != DocumentKind.NOTE) FlowRow(horizontalArrangement = Arrangement.spacedBy(DsSpace.space8), verticalArrangement = Arrangement.spacedBy(DsSpace.space8)) {
-                        Button(onClick = { onOpen(document) }) {
+                    // A document with nothing but details has nothing to open; its details still go out as text.
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(DsSpace.space8), verticalArrangement = Arrangement.spacedBy(DsSpace.space8)) {
+                        if (document.kind != DocumentKind.NOTE) Button(onClick = { onOpen(document) }) {
                             AppIcon(AppIcons.OpenInNew, null, Modifier.padding(end = DsSpace.space8))
                             Text(stringResource(R.string.feature_documents_open))
                         }
@@ -886,6 +917,34 @@ private fun MoveDialog(spaces: List<Space>, onPick: (Space) -> Unit, onDismiss: 
                     )
                 }
                 Text(stringResource(R.string.feature_documents_move_hint), style = MaterialTheme.typography.bodySmall)
+            }
+        },
+        confirmButton = {},
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(CoreR.string.core_ui_cancel)) } },
+    )
+}
+
+/** What a share of a file takes along. */
+private enum class ShareChoice(val label: Int) {
+    FILE(R.string.feature_documents_share_file),
+    FILE_AND_DETAILS(R.string.feature_documents_share_file_details),
+    DETAILS(R.string.feature_documents_share_details),
+}
+
+@Composable
+private fun ShareDialog(onPick: (ShareChoice) -> Unit, onDismiss: () -> Unit) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.feature_documents_share_what)) },
+        text = {
+            Column {
+                ShareChoice.entries.forEach { choice ->
+                    ListItem(
+                        colors = ListItemDefaults.colors(containerColor = Color.Transparent),
+                        headlineContent = { Text(stringResource(choice.label)) },
+                        modifier = Modifier.clickable(role = Role.Button) { onPick(choice) },
+                    )
+                }
             }
         },
         confirmButton = {},

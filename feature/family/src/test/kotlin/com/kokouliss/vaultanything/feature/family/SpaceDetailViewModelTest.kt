@@ -10,6 +10,7 @@ import com.kokouliss.vaultanything.core.domain.model.Role
 import com.kokouliss.vaultanything.core.domain.model.Share
 import com.kokouliss.vaultanything.core.domain.model.DEFAULT_CATEGORIES
 import com.kokouliss.vaultanything.core.domain.model.DocumentSort
+import com.kokouliss.vaultanything.core.domain.model.DocumentType
 import com.kokouliss.vaultanything.core.domain.model.Space
 import com.kokouliss.vaultanything.core.domain.model.User
 import com.kokouliss.vaultanything.core.domain.repository.AddResult
@@ -175,6 +176,18 @@ class SpaceDetailViewModelTest {
             assertThat(dentist.chosenParent).isEqualTo("health")
             // A child without fields of its own asks for its parent's.
             assertThat(dentist.groupFields).containsExactly("doctor", "medication", "dose").inOrder()
+        }
+    }
+
+    @Test
+    fun `the list narrows to one kind of document, from the kinds this member has`() = runTest {
+        val viewModel = viewModel(User("u1", "Panos", null))
+        viewModel.uiState.test {
+            assertThat((expectMostRecentItem() as SpaceDetailUiState.Ready).types).containsExactly(DocumentType.PICTURE, DocumentType.OTHER).inOrder()
+            viewModel.showType(DocumentType.PICTURE)
+            assertThat((expectMostRecentItem() as SpaceDetailUiState.Ready).documents).containsExactly(report)
+            viewModel.showType(null)
+            assertThat((expectMostRecentItem() as SpaceDetailUiState.Ready).documents).hasSize(2)
         }
     }
 

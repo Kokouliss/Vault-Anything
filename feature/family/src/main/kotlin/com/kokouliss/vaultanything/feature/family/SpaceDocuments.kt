@@ -55,6 +55,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.kokouliss.vaultanything.core.domain.model.Document
 import com.kokouliss.vaultanything.core.domain.model.DocumentSort
+import com.kokouliss.vaultanything.core.domain.model.DocumentType
 import com.kokouliss.vaultanything.core.ui.R as CoreR
 import com.kokouliss.vaultanything.core.ui.component.AppIcon
 import com.kokouliss.vaultanything.core.ui.component.AppIcons
@@ -94,6 +95,7 @@ internal fun Documents(
     onGroupBy: (String?) -> Unit = {},
     onGroupDescending: (Boolean) -> Unit = {},
     onSort: (DocumentSort) -> Unit = {},
+    onShowType: (DocumentType?) -> Unit = {},
 ) {
     val members = state.visibleMembers
     val names = members.associate { it.id to it.name }
@@ -130,6 +132,7 @@ internal fun Documents(
                         Categories(state, onShowCategory, onShowFavorites)
                         FlowRow(horizontalArrangement = Arrangement.spacedBy(DsSpace.space8), verticalArrangement = Arrangement.spacedBy(DsSpace.space8)) {
                             SortBy(state.filter.sort, onSort)
+                            if (state.types.size > 1) TypeChip(state.filter.type, state.types, onShowType)
                             if (state.groupFields.isNotEmpty()) GroupBy(state, onGroupBy, onGroupDescending)
                         }
                     }
@@ -186,37 +189,77 @@ internal fun Documents(
 private fun GroupBy(state: SpaceDetailUiState.Ready, onGroupBy: (String?) -> Unit, onGroupDescending: (Boolean) -> Unit) {
     var expanded by remember { mutableStateOf(false) }
     val field = state.filter.groupBy
-    Row(horizontalArrangement = Arrangement.spacedBy(DsSpace.space8), verticalAlignment = Alignment.CenterVertically) {
-        Box {
-            AssistChip(
-                onClick = { expanded = true },
-                label = { Text(if (field == null) stringResource(R.string.feature_family_group_by) else stringResource(R.string.feature_family_group_by_field, fieldLabel(field))) },
-                trailingIcon = { AppIcon(AppIcons.ArrowDropDown, null, Modifier.size(DsSpace.sizeIconSm)) },
+    Box {
+        AssistChip(
+            onClick = { expanded = true },
+            label = { Text(if (field == null) stringResource(R.string.feature_family_group_by) else stringResource(R.string.feature_family_group_by_field, fieldLabel(field))) },
+            trailingIcon = { AppIcon(AppIcons.ArrowDropDown, null, Modifier.size(DsSpace.sizeIconSm)) },
+        )
+        DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
+            DropdownMenuItem(
+                text = { Text(stringResource(R.string.feature_family_group_none)) },
+                onClick = {
+                    expanded = false
+                    onGroupBy(null)
+                },
             )
-            DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
+            state.groupFields.forEach { candidate ->
                 DropdownMenuItem(
-                    text = { Text(stringResource(R.string.feature_family_group_none)) },
+                    text = { Text(fieldLabel(candidate)) },
                     onClick = {
                         expanded = false
-                        onGroupBy(null)
+                        onGroupBy(candidate)
                     },
                 )
-                state.groupFields.forEach { candidate ->
-                    DropdownMenuItem(
-                        text = { Text(fieldLabel(candidate)) },
-                        onClick = {
-                            expanded = false
-                            onGroupBy(candidate)
-                        },
-                    )
-                }
             }
         }
-        if (field != null) {
-            Choice(stringResource(R.string.feature_family_descending), state.filter.groupDescending) { onGroupDescending(!state.filter.groupDescending) }
+    }
+    if (field != null) {
+        Choice(stringResource(R.string.feature_family_descending), state.filter.groupDescending) { onGroupDescending(!state.filter.groupDescending) }
+    }
+}
+
+/** One kind of document or every kind: a chip that says which, with a menu of the kinds this member has. */
+@Composable
+private fun TypeChip(type: DocumentType?, types: List<DocumentType>, onShowType: (DocumentType?) -> Unit) {
+    var expanded by remember { mutableStateOf(false) }
+    Box {
+        AssistChip(
+            onClick = { expanded = true },
+            label = { Text(stringResource(type?.label ?: R.string.feature_family_type)) },
+            trailingIcon = { AppIcon(AppIcons.ArrowDropDown, null, Modifier.size(DsSpace.sizeIconSm)) },
+        )
+        DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
+            DropdownMenuItem(
+                text = { Text(stringResource(R.string.feature_family_type_all)) },
+                onClick = {
+                    expanded = false
+                    onShowType(null)
+                },
+            )
+            types.forEach { candidate ->
+                DropdownMenuItem(
+                    text = { Text(stringResource(candidate.label)) },
+                    onClick = {
+                        expanded = false
+                        onShowType(candidate)
+                    },
+                )
+            }
         }
     }
 }
+
+private val DocumentType.label: Int
+    get() = when (this) {
+        DocumentType.PDF -> R.string.feature_family_type_pdf
+        DocumentType.PICTURE -> R.string.feature_family_type_picture
+        DocumentType.OFFICE -> R.string.feature_family_type_office
+        DocumentType.TEXT -> R.string.feature_family_type_text
+        DocumentType.OTHER -> R.string.feature_family_type_other
+        DocumentType.LINK -> R.string.feature_family_type_link
+        DocumentType.NOTE -> R.string.feature_family_type_note
+    }
 
 /** The order of the list: a chip that says it when it is not the usual one, with a menu of the four. */
 @Composable

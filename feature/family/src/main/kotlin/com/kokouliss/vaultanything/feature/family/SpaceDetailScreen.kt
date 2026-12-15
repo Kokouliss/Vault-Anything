@@ -58,6 +58,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.kokouliss.vaultanything.core.domain.model.Document
 import com.kokouliss.vaultanything.core.domain.model.DocumentSort
+import com.kokouliss.vaultanything.core.domain.model.DocumentType
 import com.kokouliss.vaultanything.core.domain.model.DocumentDetails
 import com.kokouliss.vaultanything.core.domain.model.DocumentKind
 import com.kokouliss.vaultanything.core.domain.model.InviteCode
@@ -171,6 +172,7 @@ internal fun SpaceDetailRoute(
         onGroupBy = viewModel::groupBy,
         onGroupDescending = viewModel::setGroupDescending,
         onSort = viewModel::sortBy,
+        onShowType = viewModel::showType,
         onShowFavorites = viewModel::showFavorites,
         onSearch = viewModel::search,
         onRenameSpace = viewModel::renameSpace,
@@ -286,6 +288,7 @@ internal fun SpaceDetailScreen(
     onGroupBy: (String?) -> Unit,
     onGroupDescending: (Boolean) -> Unit,
     onSort: (DocumentSort) -> Unit,
+    onShowType: (DocumentType?) -> Unit,
     onShowFavorites: () -> Unit,
     onSearch: (String) -> Unit,
     onRenameSpace: (String) -> Unit,
@@ -378,7 +381,7 @@ internal fun SpaceDetailScreen(
                         }
                     }
                 } else {
-                    Documents(ready, onOpenDocument, onShowMember, onShowCategory, onShowFavorites, onSearch, onUnlock, timeline = showTimeline, onGroupBy = onGroupBy, onGroupDescending = onGroupDescending, onSort = onSort)
+                    Documents(ready, onOpenDocument, onShowMember, onShowCategory, onShowFavorites, onSearch, onUnlock, timeline = showTimeline, onGroupBy = onGroupBy, onGroupDescending = onGroupDescending, onSort = onSort, onShowType = onShowType)
                 }
             }
         }
@@ -600,6 +603,7 @@ private fun SpaceGroupedPreview() {
             onGroupBy = {},
             onGroupDescending = {},
             onSort = {},
+            onShowType = {},
             onShowFavorites = {},
             onSearch = {},
             onRenameSpace = {},
@@ -655,6 +659,7 @@ private fun SpaceDetailScreenPreview() {
             onGroupBy = {},
             onGroupDescending = {},
             onSort = {},
+            onShowType = {},
             onShowFavorites = {},
             onSearch = {},
             onRenameSpace = {},

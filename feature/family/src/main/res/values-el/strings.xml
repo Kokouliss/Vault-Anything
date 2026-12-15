@@ -122,6 +122,15 @@
     <string name="feature_family_sort_oldest">Παλαιότερα πρώτα</string>
     <string name="feature_family_sort_name">Όνομα Α έως Ω</string>
     <string name="feature_family_sort_name_desc">Όνομα Ω έως Α</string>
+    <string name="feature_family_type">Τύπος</string>
+    <string name="feature_family_type_all">Όλοι οι τύποι</string>
+    <string name="feature_family_type_pdf">PDF</string>
+    <string name="feature_family_type_picture">Εικόνες</string>
+    <string name="feature_family_type_office">Αρχεία Office</string>
+    <string name="feature_family_type_text">Αρχεία κειμένου</string>
+    <string name="feature_family_type_other">Άλλα αρχεία</string>
+    <string name="feature_family_type_link">Σύνδεσμοι</string>
+    <string name="feature_family_type_note">Σημειώσεις</string>
     <string name="feature_family_group_by">Ομαδοποίηση</string>
     <string name="feature_family_group_by_field">Ανά %1$s</string>
     <string name="feature_family_group_none">Χωρίς ομαδοποίηση</string>

@@ -42,6 +42,12 @@
     <string name="feature_auth_language">Language</string>
     <string name="feature_auth_picture_size">Picture size</string>
     <string name="feature_auth_picture_size_hint">Photos and pictures from the gallery are made this big when they are added. Scans and PDFs stay as they are.</string>
+    <string name="feature_auth_sheet_dates">Dates on sheets</string>
+    <string name="feature_auth_shown">Shown</string>
+    <string name="feature_auth_hidden">Hidden</string>
+    <string name="feature_auth_sheet_details">Details on sheets</string>
+    <string name="feature_auth_full">Full</string>
+    <string name="feature_auth_one_line">One line</string>
     <string name="feature_auth_picture_small">Small, 1200 px</string>
     <string name="feature_auth_picture_medium">Medium, 2000 px</string>
     <string name="feature_auth_picture_large">Large, 3000 px</string>

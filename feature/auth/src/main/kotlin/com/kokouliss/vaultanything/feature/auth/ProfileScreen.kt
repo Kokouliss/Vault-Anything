@@ -71,6 +71,9 @@ import com.kokouliss.vaultanything.core.ui.component.PinDialog
 import com.kokouliss.vaultanything.core.ui.component.TextInputDialog
 import com.kokouliss.vaultanything.core.ui.component.pageWidth
 import com.kokouliss.vaultanything.core.ui.settings.PictureSize
+import com.kokouliss.vaultanything.core.ui.settings.SheetSettings
+import com.kokouliss.vaultanything.core.ui.settings.saveSheetSettings
+import com.kokouliss.vaultanything.core.ui.settings.sheetSettings
 import com.kokouliss.vaultanything.core.ui.settings.pictureSize
 import com.kokouliss.vaultanything.core.ui.settings.savePictureSize
 import com.kokouliss.vaultanything.core.ui.theme.VaultAnythingTheme
@@ -128,6 +131,7 @@ internal fun ProfileRoute(
     // does not restart the activity.
     var nightMode by remember { mutableIntStateOf(AppCompatDelegate.getDefaultNightMode()) }
     var pictures by remember { mutableStateOf(pictureSize(context)) }
+    var sheets by remember { mutableStateOf(sheetSettings(context)) }
     ProfileScreen(
         user = user,
         // Not observed: choosing a language restarts the activity, which reads this again.
@@ -144,6 +148,11 @@ internal fun ProfileRoute(
         onPictureSizeChange = { size ->
             pictures = size
             savePictureSize(context, size)
+        },
+        sheets = sheets,
+        onSheetsChange = { settings ->
+            sheets = settings
+            saveSheetSettings(context, settings)
         },
         color = color,
         onColorChange = viewModel::setColor,
@@ -189,6 +198,8 @@ internal fun ProfileScreen(
     onNightModeChange: (Int) -> Unit,
     pictureSize: PictureSize,
     onPictureSizeChange: (PictureSize) -> Unit,
+    sheets: SheetSettings,
+    onSheetsChange: (SheetSettings) -> Unit,
     color: String?,
     onColorChange: (String?) -> Unit,
     onSignOut: () -> Unit,
@@ -285,6 +296,19 @@ internal fun ProfileScreen(
                 selected = pictureSize,
                 onSelect = onPictureSizeChange,
                 hint = stringResource(R.string.feature_auth_picture_size_hint),
+            )
+            // How the sheets on a space page read.
+            ChoiceRow(
+                title = stringResource(R.string.feature_auth_sheet_dates),
+                options = listOf(true to stringResource(R.string.feature_auth_shown), false to stringResource(R.string.feature_auth_hidden)),
+                selected = sheets.showDates,
+                onSelect = { onSheetsChange(sheets.copy(showDates = it)) },
+            )
+            ChoiceRow(
+                title = stringResource(R.string.feature_auth_sheet_details),
+                options = listOf(false to stringResource(R.string.feature_auth_full), true to stringResource(R.string.feature_auth_one_line)),
+                selected = sheets.short,
+                onSelect = { onSheetsChange(sheets.copy(short = it)) },
             )
             HorizontalDivider(Modifier.padding(top = DsSpace.space8))
 
@@ -741,6 +765,8 @@ private fun ProfileScreenPreview() {
             onNightModeChange = {},
             pictureSize = PictureSize.DEFAULT,
             onPictureSizeChange = {},
+            sheets = SheetSettings(),
+            onSheetsChange = {},
             color = null,
             onColorChange = {},
             onSignOut = {},

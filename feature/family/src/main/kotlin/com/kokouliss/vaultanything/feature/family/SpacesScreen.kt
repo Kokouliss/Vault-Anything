@@ -59,6 +59,7 @@ import androidx.compose.ui.semantics.paneTitle
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
@@ -95,6 +96,7 @@ import com.kokouliss.vaultanything.core.ui.settings.recentDocuments
 import com.kokouliss.vaultanything.core.ui.theme.VaultAnythingTheme
 import com.kokouliss.vaultanything.core.ui.theme.memberAccent
 import com.kokouliss.vaultanything.core.ui.theme.pressboardColors
+import com.kokouliss.vaultanything.core.ui.theme.toHex
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.launch
 import ds.tokens.DsSpace
@@ -489,29 +491,39 @@ private fun InvitationCard(space: Space, onAccept: () -> Unit, onDecline: () -> 
 @PreviewLightDark
 @Composable
 private fun SpacesScreenPreview() {
+    VaultAnythingTheme { PreviewHome() }
+}
+
+/** The same home on the phone of a person who picked a colour: the dossiers take it, as the buttons do. */
+@PreviewLightDark
+@Composable
+private fun SpacesColouredPreview() {
+    VaultAnythingTheme(color = Color.hsv(190f, 0.8f, 1f).toHex()) { PreviewHome() }
+}
+
+@Composable
+private fun PreviewHome() {
     val family = Space("1", "Family", "u1", "ABCD2345", listOf(Member("u1", "Panos", Role.ADULT), Member("u2", "Maria", Role.ADULT)), emptyList())
-    VaultAnythingTheme {
-        SpacesScreen(
-            uiState = SpacesUiState.Ready(
-                userName = "Panos",
-                spaces = listOf(family),
-                invitations = listOf(family.copy(id = "2", name = "Flatmates")),
-                join = JoinState.Idle,
-            ),
-            snackbarHostState = SnackbarHostState(),
-            onOpenSpace = {},
-            recent = listOf(Document("d1", "1", "u2", "Passport", DocumentKind.FILE, DocumentDetails("identity"))),
-            documentCounts = mapOf("1" to 12),
-            onCreateSpace = {},
-            onJoinWithCode = {},
-            onJoinShown = {},
-            onScanCode = {},
-            onAcceptInvitation = {},
-            onDeclineInvitation = {},
-            onOpenProfile = {},
-            onRetry = {},
-        )
-    }
+    SpacesScreen(
+        uiState = SpacesUiState.Ready(
+            userName = "Panos",
+            spaces = listOf(family),
+            invitations = listOf(family.copy(id = "2", name = "Flatmates")),
+            join = JoinState.Idle,
+        ),
+        snackbarHostState = SnackbarHostState(),
+        onOpenSpace = {},
+        recent = listOf(Document("d1", "1", "u2", "Passport", DocumentKind.FILE, DocumentDetails("identity"))),
+        documentCounts = mapOf("1" to 12),
+        onCreateSpace = {},
+        onJoinWithCode = {},
+        onJoinShown = {},
+        onScanCode = {},
+        onAcceptInvitation = {},
+        onDeclineInvitation = {},
+        onOpenProfile = {},
+        onRetry = {},
+    )
 }
 
 /** A first start: no space yet, the dossier drawing and the three ways in. */

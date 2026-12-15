@@ -47,6 +47,9 @@
     <string name="feature_documents_kept_done">Διατηρήθηκε σε αυτό το τηλέφωνο</string>
     <string name="feature_documents_unkept_done">Αφαιρέθηκε από αυτό το τηλέφωνο</string>
     <string name="feature_documents_note">Σημείωση</string>
+    <string name="feature_documents_checklist">Λίστα εργασιών</string>
+    <string name="feature_documents_add_task">Προσθήκη εργασίας</string>
+    <string name="feature_documents_remove_task">Αφαίρεση: %1$s</string>
 
     <string name="feature_documents_add_title">Προσθήκη εγγράφου</string>
     <string name="feature_documents_edit_title">Επεξεργασία εγγράφου</string>

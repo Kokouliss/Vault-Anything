@@ -5,6 +5,7 @@ import androidx.lifecycle.viewModelScope
 import com.kokouliss.vaultanything.core.domain.model.Document
 import com.kokouliss.vaultanything.core.domain.model.Share
 import com.kokouliss.vaultanything.core.domain.model.Space
+import com.kokouliss.vaultanything.core.domain.model.Task
 import com.kokouliss.vaultanything.core.domain.repository.ActivityRepository
 import com.kokouliss.vaultanything.core.domain.repository.AuthRepository
 import com.kokouliss.vaultanything.core.domain.repository.AddResult
@@ -136,6 +137,12 @@ internal class DocumentDetailViewModel @AssistedInject constructor(
         val done = documentRepository.setKept(ready.first().document, kept)
         if (done) keptState.value = kept
         return done
+    }
+
+    /** The checklist as it now stands: a task ticked, added or taken off. */
+    fun setTasks(tasks: List<Task>) {
+        val document = document ?: return
+        viewModelScope.launch { documentRepository.update(key.spaceId, key.documentId, document.title, document.details.copy(tasks = tasks)) }
     }
 
     fun setFavorite(favorite: Boolean) {

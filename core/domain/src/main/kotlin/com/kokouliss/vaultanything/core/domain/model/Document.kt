@@ -94,6 +94,12 @@ const val MAX_TEXT_LENGTH = 10_000
 /** The largest file the app uploads. firebase/storage.rules refuses bigger ones as well. */
 const val MAX_FILE_BYTES = 25L * 1024 * 1024
 
+/** One thing to do about a document, ticked off when done. */
+data class Task(val text: String, val isDone: Boolean = false)
+
+const val MAX_TASKS = 20
+const val MAX_TASK_LENGTH = 100
+
 /** The details a person fills in besides the title and the file itself. */
 data class DocumentDetails(
     /** One of the space's categories (see [Space.categories]), or empty for none. The main one: its fields are asked for. */
@@ -109,6 +115,8 @@ data class DocumentDetails(
     val fields: Map<String, String> = emptyMap(),
     /** The other categories it is also under, after [category]. */
     val extraCategories: List<String> = emptyList(),
+    /** Things to do about it, at most [MAX_TASKS], ticked off on its page. */
+    val tasks: List<Task> = emptyList(),
 ) {
     /** Every category it is under, the main one first. */
     val allCategories: List<String> get() = listOfNotNull(category.takeIf { it.isNotEmpty() }) + extraCategories

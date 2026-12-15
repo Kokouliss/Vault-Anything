@@ -17,6 +17,9 @@
     <string name="feature_documents_added_by">Added by %1$s</string>
     <string name="feature_documents_expires_on">Valid until %1$s</string>
     <string name="feature_documents_note">Note</string>
+    <string name="feature_documents_checklist">Checklist</string>
+    <string name="feature_documents_add_task">Add a task</string>
+    <string name="feature_documents_remove_task">Remove %1$s</string>
     <string name="feature_documents_lock">Lock</string>
     <string name="feature_documents_remove_lock">Remove lock</string>
     <string name="feature_documents_locked_title">Locked</string>

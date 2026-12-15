@@ -2,8 +2,8 @@ package com.kokouliss.vaultanything.core.ui.theme
 
 import android.animation.ValueAnimator
 import androidx.compose.animation.ContentTransform
-import androidx.compose.animation.core.FiniteAnimationSpec
 import androidx.compose.animation.core.CubicBezierEasing
+import androidx.compose.animation.core.FiniteAnimationSpec
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.core.withInfiniteAnimationFrameMillis
@@ -16,6 +16,8 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.LongState
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.ui.platform.LocalContext
+import com.kokouliss.vaultanything.core.ui.settings.animationsOff
 
 /** How things move. The same figures as `motion` in `opendesigner/state.json`; change them there first. */
 object Motion {
@@ -52,10 +54,13 @@ fun pageChange(forward: Boolean, slide: Boolean = true): ContentTransform {
     return slideInHorizontally(tween(Motion.LONG, easing = Motion.Enter)) { if (forward) it / 8 else -it / 8 } + fade.targetContentEnter togetherWith fade.initialContentExit
 }
 
-/** True when the phone is set to remove animations. Motion that never ends stays still then. */
-// shortcut: read once per screen, so a change in the phone's settings shows on the next screen opened.
+/** True when the phone, or this app's own setting, is set to remove animations. Motion that never ends stays still then. */
+// shortcut: read once per screen, so a change in either setting shows on the next screen opened.
 @Composable
-fun rememberReducedMotion(): Boolean = remember { !ValueAnimator.areAnimatorsEnabled() }
+fun rememberReducedMotion(): Boolean {
+    val context = LocalContext.current
+    return remember { !ValueAnimator.areAnimatorsEnabled() || animationsOff(context) }
+}
 
 /** The time of the frame being drawn, for motion that never ends. Stays 0 while [moving] is false. */
 @Composable

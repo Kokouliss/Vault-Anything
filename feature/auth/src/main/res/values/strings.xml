@@ -39,6 +39,9 @@
     <string name="feature_auth_appearance">Appearance</string>
     <string name="feature_auth_appearance_light">Light</string>
     <string name="feature_auth_appearance_dark">Dark</string>
+    <string name="feature_auth_animations">Animations</string>
+    <string name="feature_auth_animations_phone">As the phone has them</string>
+    <string name="feature_auth_animations_off">Off</string>
     <string name="feature_auth_language">Language</string>
     <string name="feature_auth_picture_size">Picture size</string>
     <string name="feature_auth_picture_size_hint">Photos and pictures from the gallery are made this big when they are added. Scans and PDFs stay as they are.</string>

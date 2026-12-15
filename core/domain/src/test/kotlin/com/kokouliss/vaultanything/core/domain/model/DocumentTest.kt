@@ -69,9 +69,11 @@ class DocumentTest {
     }
 
     @Test
-    fun `search finds what a field says`() {
-        val bill = Document("d", "s", "u", "Electricity", DocumentKind.NOTE, DocumentDetails("home", fields = mapOf("account_number" to "4471-22")))
+    fun `search finds what a field says, and the categories by name`() {
+        val bill = Document("d", "s", "u", "Electricity", DocumentKind.NOTE, DocumentDetails("home", fields = mapOf("account_number" to "4471-22"), extraCategories = listOf("Λογαριασμοί")))
         assertThat(bill.matches("4471")).isTrue()
+        assertThat(bill.matches("home")).isTrue()
+        assertThat(bill.matches("λογαριασμοι")).isTrue()
         assertThat(bill.matches("doctor")).isFalse()
     }
 }

@@ -71,6 +71,8 @@ object AppIcons {
     val Receipt = R.drawable.core_ui_ic_receipt
     val Flag = R.drawable.core_ui_ic_flag
     val GridView = R.drawable.core_ui_ic_grid_view
+    val Crop = R.drawable.core_ui_ic_crop
+    val RotateRight = R.drawable.core_ui_ic_rotate_right
 }
 
 /** Pass null as [contentDescription] only when the icon sits next to text that says the same. */

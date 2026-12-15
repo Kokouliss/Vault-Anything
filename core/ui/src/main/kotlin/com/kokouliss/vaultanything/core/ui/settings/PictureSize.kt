@@ -23,6 +23,7 @@ enum class PictureSize(val key: String, val maxPx: Int, val quality: Int) {
 
 private const val PREFERENCES = "pictures"
 private const val KEY_SIZE = "size"
+private const val KEY_AUTO_CROP = "auto_crop"
 
 /** The size chosen on this phone. */
 fun pictureSize(context: Context): PictureSize =
@@ -30,4 +31,11 @@ fun pictureSize(context: Context): PictureSize =
 
 fun savePictureSize(context: Context, size: PictureSize) {
     context.getSharedPreferences(PREFERENCES, Context.MODE_PRIVATE).edit { putString(KEY_SIZE, size.key) }
+}
+
+/** Whether the crop screen opens by itself once a photo is taken or one picture is picked. Chosen under Settings. */
+fun autoCrop(context: Context): Boolean = context.getSharedPreferences(PREFERENCES, Context.MODE_PRIVATE).getBoolean(KEY_AUTO_CROP, true)
+
+fun saveAutoCrop(context: Context, auto: Boolean) {
+    context.getSharedPreferences(PREFERENCES, Context.MODE_PRIVATE).edit { putBoolean(KEY_AUTO_CROP, auto) }
 }

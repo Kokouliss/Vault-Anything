@@ -74,8 +74,10 @@ import com.kokouliss.vaultanything.core.ui.settings.PictureSize
 import com.kokouliss.vaultanything.core.ui.settings.SheetSettings
 import com.kokouliss.vaultanything.core.ui.settings.saveSheetSettings
 import com.kokouliss.vaultanything.core.ui.settings.sheetSettings
+import com.kokouliss.vaultanything.core.ui.settings.autoCrop
 import com.kokouliss.vaultanything.core.ui.settings.pdfOutside
 import com.kokouliss.vaultanything.core.ui.settings.pictureSize
+import com.kokouliss.vaultanything.core.ui.settings.saveAutoCrop
 import com.kokouliss.vaultanything.core.ui.settings.savePdfOutside
 import com.kokouliss.vaultanything.core.ui.settings.savePictureSize
 import com.kokouliss.vaultanything.core.ui.theme.VaultAnythingTheme
@@ -135,6 +137,7 @@ internal fun ProfileRoute(
     var pictures by remember { mutableStateOf(pictureSize(context)) }
     var sheets by remember { mutableStateOf(sheetSettings(context)) }
     var pdfsOutside by remember { mutableStateOf(pdfOutside(context)) }
+    var cropsByItself by remember { mutableStateOf(autoCrop(context)) }
     ProfileScreen(
         user = user,
         // Not observed: choosing a language restarts the activity, which reads this again.
@@ -161,6 +164,11 @@ internal fun ProfileRoute(
         onPdfOutsideChange = { outside ->
             pdfsOutside = outside
             savePdfOutside(context, outside)
+        },
+        autoCrop = cropsByItself,
+        onAutoCropChange = { auto ->
+            cropsByItself = auto
+            saveAutoCrop(context, auto)
         },
         color = color,
         onColorChange = viewModel::setColor,
@@ -210,6 +218,8 @@ internal fun ProfileScreen(
     onSheetsChange: (SheetSettings) -> Unit,
     pdfOutside: Boolean,
     onPdfOutsideChange: (Boolean) -> Unit,
+    autoCrop: Boolean,
+    onAutoCropChange: (Boolean) -> Unit,
     color: String?,
     onColorChange: (String?) -> Unit,
     onSignOut: () -> Unit,
@@ -306,6 +316,13 @@ internal fun ProfileScreen(
                 selected = pictureSize,
                 onSelect = onPictureSizeChange,
                 hint = stringResource(R.string.feature_auth_picture_size_hint),
+            )
+            // The crop screen after a photo or one picked picture: by itself, or only on Crop.
+            ChoiceRow(
+                title = stringResource(R.string.feature_auth_auto_crop),
+                options = listOf(true to stringResource(R.string.feature_auth_auto_crop_on), false to stringResource(R.string.feature_auth_auto_crop_off)),
+                selected = autoCrop,
+                onSelect = onAutoCropChange,
             )
             // How the sheets on a space page read.
             ChoiceRow(
@@ -786,6 +803,8 @@ private fun ProfileScreenPreview() {
             onSheetsChange = {},
             pdfOutside = false,
             onPdfOutsideChange = {},
+            autoCrop = true,
+            onAutoCropChange = {},
             color = null,
             onColorChange = {},
             onSignOut = {},

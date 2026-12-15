@@ -43,6 +43,12 @@
     <string name="feature_documents_keep">Keep on this phone</string>
     <string name="feature_documents_move">Move to another space</string>
     <string name="feature_documents_copy_details">Copy details</string>
+    <string name="feature_documents_crop">Crop</string>
+    <string name="feature_documents_crop_title">Crop the picture</string>
+    <string name="feature_documents_crop_frame">Crop frame: drag a corner to move it</string>
+    <string name="feature_documents_rotate">Rotate</string>
+    <string name="feature_documents_reset">Reset</string>
+    <string name="feature_documents_use_crop">Use this</string>
     <string name="feature_documents_copied">Details copied</string>
     <string name="feature_documents_move_title">Move to</string>
     <string name="feature_documents_move_hint">The document goes there with its file. Links made to it stop working.</string>

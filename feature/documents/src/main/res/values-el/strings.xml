@@ -39,6 +39,12 @@
     <string name="feature_documents_keep">Διατήρηση σε αυτό το τηλέφωνο</string>
     <string name="feature_documents_move">Μεταφορά σε άλλον χώρο</string>
     <string name="feature_documents_copy_details">Αντιγραφή στοιχείων</string>
+    <string name="feature_documents_crop">Περικοπή</string>
+    <string name="feature_documents_crop_title">Περικοπή της εικόνας</string>
+    <string name="feature_documents_crop_frame">Πλαίσιο περικοπής: σύρετε μια γωνία για να τη μετακινήσετε</string>
+    <string name="feature_documents_rotate">Περιστροφή</string>
+    <string name="feature_documents_reset">Επαναφορά</string>
+    <string name="feature_documents_use_crop">Χρήση αυτής</string>
     <string name="feature_documents_copied">Τα στοιχεία αντιγράφηκαν</string>
     <string name="feature_documents_move_title">Μεταφορά σε</string>
     <string name="feature_documents_move_hint">Το έγγραφο πηγαίνει εκεί μαζί με το αρχείο του. Οι σύνδεσμοι που έγιναν για αυτό παύουν να λειτουργούν.</string>

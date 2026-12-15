@@ -144,7 +144,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 /** What is done with the file once it is on the phone. */
-private enum class FileAction { Open, Share, Print }
+private enum class FileAction { Open, Share, Print, Crop }
 
 @Composable
 internal fun DocumentDetailRoute(
@@ -167,6 +167,8 @@ internal fun DocumentDetailRoute(
     var checkingPin by remember { mutableStateOf(false) }
     // A locked PDF on its way out: the document and its file on this phone, waiting for a password.
     var passwordFor by remember { mutableStateOf<Pair<Document, File>?>(null) }
+    // A picture on this phone being cropped: the cut takes the file's place.
+    var cropFile by remember { mutableStateOf<File?>(null) }
     val targetSpaces by viewModel.targetSpaces.collectAsStateWithLifecycle()
     var askMove by rememberSaveable { mutableStateOf(false) }
     var protecting by remember { mutableStateOf(false) }
@@ -192,6 +194,8 @@ internal fun DocumentDetailRoute(
                 } else if (action == FileAction.Share && document.isLocked && document.mimeType == "application/pdf") {
                     // What is locked here stays locked out there: the copy leaves with a password on it.
                     passwordFor = document to File(path)
+                } else if (action == FileAction.Crop) {
+                    cropFile = File(path)
                 } else {
                     val uri = FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", File(path))
                     context.act(action, uri, document.mimeType ?: "application/octet-stream", document.title, toast, File(path))
@@ -281,6 +285,7 @@ internal fun DocumentDetailRoute(
             if (locked) onBack()
         },
         onOpen = { withFile(it, FileAction.Open) },
+        onCrop = { withFile(it, FileAction.Crop) },
         onShare = { withFile(it, FileAction.Share) },
         onPrint = { withFile(it, FileAction.Print) },
         onShareLink = { askLink = true },
@@ -313,6 +318,23 @@ internal fun DocumentDetailRoute(
         onMovePage = { from, to -> editPages(emptyList(), { pages -> pages.toMutableList().apply { add(to, removeAt(from)) } }, to) },
         onRemovePage = { index -> editPages(emptyList(), { pages -> pages.filter { it != index } }, index) },
     )
+
+    cropFile?.let { file ->
+        CropDialog(
+            uri = Uri.fromFile(file),
+            name = file.name,
+            onDone = { cut ->
+                cropFile = null
+                scope.launch {
+                    savingPages = true
+                    val result = viewModel.replaceFile(cut.toString())
+                    savingPages = false
+                    if (result !is AddResult.Added) toast(R.string.feature_documents_could_not_save_pages)
+                }
+            },
+            onDismiss = { cropFile = null },
+        )
+    }
 
     if (askMove) {
         MoveDialog(
@@ -429,6 +451,7 @@ private fun Context.act(action: FileAction, uri: Uri, mimeType: String, title: S
                 }
                 startActivity(Intent.createChooser(send, title))
             }
+            FileAction.Crop -> Unit
             FileAction.Print -> when {
                 mimeType.startsWith("image/") -> PrintHelper(this).apply { scaleMode = PrintHelper.SCALE_MODE_FIT }.printBitmap(title, uri)
                 file != null -> (getSystemService(Context.PRINT_SERVICE) as PrintManager).print(title, PdfPrintAdapter(title, file), null)
@@ -490,6 +513,7 @@ internal fun DocumentDetailScreen(
     onUnlock: () -> Unit,
     onSetLocked: (Boolean) -> Unit,
     onOpen: (Document) -> Unit,
+    onCrop: (Document) -> Unit = {},
     onShare: (Document) -> Unit,
     onPrint: (Document) -> Unit,
     onShareLink: () -> Unit,
@@ -624,6 +648,13 @@ internal fun DocumentDetailScreen(
                             OutlinedButton(onClick = onAddPages, enabled = !savingPages && !fetching) {
                                 AppIcon(AppIcons.Add, null, Modifier.padding(end = DsSpace.space8))
                                 Text(stringResource(R.string.feature_documents_add_pages))
+                            }
+                        }
+                        // A picture pulled straight or turned; the pages of a PDF stay as scanned.
+                        if (canPage && document.kind == DocumentKind.IMAGE) {
+                            OutlinedButton(onClick = { onCrop(document) }, enabled = !savingPages && !fetching) {
+                                AppIcon(AppIcons.Crop, null, Modifier.padding(end = DsSpace.space8))
+                                Text(stringResource(R.string.feature_documents_crop))
                             }
                         }
                     }

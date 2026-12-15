@@ -63,6 +63,12 @@
     <string name="feature_auth_grace_half_minute">30 δευτερόλεπτα απουσίας</string>
     <string name="feature_auth_grace_five_minutes">5 λεπτά απουσίας</string>
     <string name="feature_auth_grace_half_hour">30 λεπτά απουσίας</string>
+    <string name="feature_auth_forget_files">Καθαρισμός αντιγράφων του τηλεφώνου</string>
+    <string name="feature_auth_forget_files_hint">Αρχεία που λήφθηκαν ή κρατήθηκαν εδώ. Όλα μένουν στο cloud της οικογένειας.</string>
+    <string name="feature_auth_forget_files_title">Καθαρισμός των αντιγράφων του τηλεφώνου;</string>
+    <string name="feature_auth_forget_files_text">Τα έγγραφα που λήφθηκαν ή κρατήθηκαν σε αυτό το τηλέφωνο αφαιρούνται από αυτό, όπως και σαρώσεις και περικοπές που δεν αποθηκεύτηκαν ακόμη. Μένουν στο cloud της οικογένειας και επιστρέφουν όταν ανοιχτούν.</string>
+    <string name="feature_auth_forget_files_confirm">Καθαρισμός</string>
+    <string name="feature_auth_forget_files_done">Τα αντίγραφα του τηλεφώνου καθαρίστηκαν.</string>
     <string name="feature_auth_picture_small">Μικρό, 1200 px</string>
     <string name="feature_auth_picture_medium">Μεσαίο, 2000 px</string>
     <string name="feature_auth_picture_large">Μεγάλο, 3000 px</string>

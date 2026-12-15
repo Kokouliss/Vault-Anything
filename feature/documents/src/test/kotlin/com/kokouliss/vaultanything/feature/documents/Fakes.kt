@@ -154,6 +154,8 @@ internal class FakeDocumentRepository : DocumentRepository {
 
     override suspend fun isKept(document: Document) = document.id in kept
 
+    override suspend fun forgetFiles() = Unit
+
     override suspend fun setKept(document: Document, kept: Boolean): Boolean {
         if (kept) this.kept += document.id else this.kept -= document.id
         return true

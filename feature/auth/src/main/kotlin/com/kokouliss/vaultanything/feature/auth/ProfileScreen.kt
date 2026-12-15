@@ -1,5 +1,6 @@
 package com.kokouliss.vaultanything.feature.auth
 
+import android.widget.Toast
 import androidx.activity.compose.LocalActivity
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.compose.foundation.clickable
@@ -200,6 +201,12 @@ internal fun ProfileRoute(
         color = color,
         onColorChange = viewModel::setColor,
         onSignOut = viewModel::signOut,
+        onForgetFiles = {
+            scope.launch {
+                viewModel.forgetFiles()
+                Toast.makeText(context, R.string.feature_auth_forget_files_done, Toast.LENGTH_SHORT).show()
+            }
+        },
         deleteState = deleteState,
         onDeleteAccount = {
             scope.launch {
@@ -256,6 +263,7 @@ internal fun ProfileScreen(
     color: String?,
     onColorChange: (String?) -> Unit,
     onSignOut: () -> Unit,
+    onForgetFiles: () -> Unit = {},
     deleteState: DeleteState,
     onDeleteAccount: () -> Unit,
     onDeleteWithPassword: (String) -> Unit,
@@ -279,6 +287,7 @@ internal fun ProfileScreen(
 ) {
     val title = stringResource(R.string.feature_auth_profile_title)
     var confirmSignOut by rememberSaveable { mutableStateOf(false) }
+    var confirmForget by rememberSaveable { mutableStateOf(false) }
     var confirmDelete by rememberSaveable { mutableStateOf(false) }
     var askPassword by rememberSaveable { mutableStateOf(false) }
     var pickingColor by rememberSaveable { mutableStateOf(false) }
@@ -407,6 +416,13 @@ internal fun ProfileScreen(
             EmergencySection(emergency, trusting, adults, names, onSetEmergency, onRemoveEmergency, onAskEmergency, onOpenEmergency)
             HorizontalDivider(Modifier.padding(top = DsSpace.space8))
 
+            // The phone's copies go; the family's cloud keeps everything.
+            ListItem(
+                leadingContent = { AppIcon(AppIcons.CloudOff, null) },
+                headlineContent = { Text(stringResource(R.string.feature_auth_forget_files)) },
+                supportingContent = { Text(stringResource(R.string.feature_auth_forget_files_hint)) },
+                modifier = Modifier.clickable(role = Role.Button, onClick = { confirmForget = true }),
+            )
             ListItem(
                 leadingContent = { AppIcon(AppIcons.Logout, null) },
                 headlineContent = { Text(stringResource(R.string.feature_auth_sign_out)) },
@@ -494,6 +510,18 @@ internal fun ProfileScreen(
                 pickingColor = false
             },
             onDismiss = { pickingColor = false },
+        )
+    }
+    if (confirmForget) {
+        ConfirmDialog(
+            title = stringResource(R.string.feature_auth_forget_files_title),
+            text = stringResource(R.string.feature_auth_forget_files_text),
+            confirmLabel = stringResource(R.string.feature_auth_forget_files_confirm),
+            onConfirm = {
+                confirmForget = false
+                onForgetFiles()
+            },
+            onDismiss = { confirmForget = false },
         )
     }
     if (confirmSignOut) {

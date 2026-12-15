@@ -101,4 +101,7 @@ interface DocumentRepository {
 
     /** Keeps the file of [document] on this phone, or lets it go. False when it could not be fetched. */
     suspend fun setKept(document: Document, kept: Boolean): Boolean
+
+    /** Removes every file fetched, kept or made on this phone. The documents stay in the cloud and come back when opened. */
+    suspend fun forgetFiles()
 }

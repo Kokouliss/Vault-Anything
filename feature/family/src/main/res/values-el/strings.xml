@@ -117,6 +117,11 @@
     <string name="feature_family_icon">Εικονίδιο</string>
     <string name="feature_family_under">Κάτω από %1$s</string>
     <string name="feature_family_top_level">Πρώτο επίπεδο</string>
+    <string name="feature_family_sort">Ταξινόμηση</string>
+    <string name="feature_family_sort_newest">Νεότερα πρώτα</string>
+    <string name="feature_family_sort_oldest">Παλαιότερα πρώτα</string>
+    <string name="feature_family_sort_name">Όνομα Α έως Ω</string>
+    <string name="feature_family_sort_name_desc">Όνομα Ω έως Α</string>
     <string name="feature_family_group_by">Ομαδοποίηση</string>
     <string name="feature_family_group_by_field">Ανά %1$s</string>
     <string name="feature_family_group_none">Χωρίς ομαδοποίηση</string>

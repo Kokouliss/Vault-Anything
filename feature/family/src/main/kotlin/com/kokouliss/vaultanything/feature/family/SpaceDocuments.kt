@@ -4,6 +4,8 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -52,6 +54,7 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.kokouliss.vaultanything.core.domain.model.Document
+import com.kokouliss.vaultanything.core.domain.model.DocumentSort
 import com.kokouliss.vaultanything.core.ui.R as CoreR
 import com.kokouliss.vaultanything.core.ui.component.AppIcon
 import com.kokouliss.vaultanything.core.ui.component.AppIcons
@@ -77,6 +80,7 @@ import ds.tokens.DsSpace
  * The open dossier: the search on the inside of its cover, a divider per person, and the ringed page
  * with the documents on it, as sheets or, with [timeline], in one line by date.
  */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun Documents(
     state: SpaceDetailUiState.Ready,
@@ -89,6 +93,7 @@ internal fun Documents(
     timeline: Boolean = false,
     onGroupBy: (String?) -> Unit = {},
     onGroupDescending: (Boolean) -> Unit = {},
+    onSort: (DocumentSort) -> Unit = {},
 ) {
     val members = state.visibleMembers
     val names = members.associate { it.id to it.name }
@@ -123,7 +128,10 @@ internal fun Documents(
                 item("categories") {
                     Column(verticalArrangement = Arrangement.spacedBy(DsSpace.space8)) {
                         Categories(state, onShowCategory, onShowFavorites)
-                        if (state.groupFields.isNotEmpty()) GroupBy(state, onGroupBy, onGroupDescending)
+                        FlowRow(horizontalArrangement = Arrangement.spacedBy(DsSpace.space8), verticalArrangement = Arrangement.spacedBy(DsSpace.space8)) {
+                            SortBy(state.filter.sort, onSort)
+                            if (state.groupFields.isNotEmpty()) GroupBy(state, onGroupBy, onGroupDescending)
+                        }
                     }
                 }
                 if (state.expiring.isNotEmpty()) {
@@ -209,6 +217,38 @@ private fun GroupBy(state: SpaceDetailUiState.Ready, onGroupBy: (String?) -> Uni
         }
     }
 }
+
+/** The order of the list: a chip that says it when it is not the usual one, with a menu of the four. */
+@Composable
+private fun SortBy(sort: DocumentSort, onSort: (DocumentSort) -> Unit) {
+    var expanded by remember { mutableStateOf(false) }
+    Box {
+        AssistChip(
+            onClick = { expanded = true },
+            label = { Text(if (sort == DocumentSort.NEWEST) stringResource(R.string.feature_family_sort) else stringResource(sort.label)) },
+            trailingIcon = { AppIcon(AppIcons.ArrowDropDown, null, Modifier.size(DsSpace.sizeIconSm)) },
+        )
+        DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
+            DocumentSort.entries.forEach { candidate ->
+                DropdownMenuItem(
+                    text = { Text(stringResource(candidate.label)) },
+                    onClick = {
+                        expanded = false
+                        onSort(candidate)
+                    },
+                )
+            }
+        }
+    }
+}
+
+private val DocumentSort.label: Int
+    get() = when (this) {
+        DocumentSort.NEWEST -> R.string.feature_family_sort_newest
+        DocumentSort.OLDEST -> R.string.feature_family_sort_oldest
+        DocumentSort.NAME -> R.string.feature_family_sort_name
+        DocumentSort.NAME_DESC -> R.string.feature_family_sort_name_desc
+    }
 
 /** A heading over a run of documents, on the page's colour so it can stay at the top while they scroll under it. */
 @Composable

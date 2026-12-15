@@ -10,8 +10,11 @@ class DocumentTest {
 
     @Test
     fun `favorites come first, then the newest change`() {
-        val shown = listOf(document("old", updated = 1), document("new", updated = 3), document("star", favorite = true, updated = 2)).sortedForDisplay()
-        assertThat(shown.map { it.id }).containsExactly("star", "new", "old").inOrder()
+        val all = listOf(document("old", updated = 1), document("new", updated = 3), document("star", favorite = true, updated = 2))
+        assertThat(all.sortedForDisplay().map { it.id }).containsExactly("star", "new", "old").inOrder()
+        assertThat(all.sortedForDisplay(DocumentSort.OLDEST).map { it.id }).containsExactly("star", "old", "new").inOrder()
+        assertThat(all.sortedForDisplay(DocumentSort.NAME).map { it.id }).containsExactly("star", "new", "old").inOrder()
+        assertThat(all.sortedForDisplay(DocumentSort.NAME_DESC).map { it.id }).containsExactly("star", "old", "new").inOrder()
     }
 
     @Test

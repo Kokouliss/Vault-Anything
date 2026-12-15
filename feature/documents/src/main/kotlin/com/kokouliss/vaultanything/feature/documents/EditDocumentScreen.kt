@@ -91,6 +91,9 @@ import com.kokouliss.vaultanything.core.ui.component.LoadingCrossfade
 import com.kokouliss.vaultanything.core.ui.component.TextInputDialog
 import com.kokouliss.vaultanything.core.ui.component.categoryIcon
 import com.kokouliss.vaultanything.core.ui.component.categoryLabel
+import com.kokouliss.vaultanything.core.ui.component.markName
+import com.kokouliss.vaultanything.core.ui.theme.markColor
+import com.kokouliss.vaultanything.core.domain.model.MARKS
 import com.kokouliss.vaultanything.core.domain.model.iconKeyOf
 import com.kokouliss.vaultanything.core.ui.component.fieldLabel
 import com.kokouliss.vaultanything.core.ui.component.pageWidth
@@ -186,6 +189,7 @@ internal fun EditDocumentRoute(viewModel: EditDocumentViewModel, onBack: () -> U
         onExpiresDayChange = viewModel::setExpiresDay,
         onNoteChange = viewModel::setNote,
         onFavoriteChange = viewModel::setFavorite,
+        onMarkChange = viewModel::setMark,
         onOwnerChange = viewModel::setOwner,
         onSave = {
             viewModel.save(
@@ -262,6 +266,7 @@ internal fun EditDocumentScreen(
     onExpiresDayChange: (Long?) -> Unit,
     onNoteChange: (String) -> Unit,
     onFavoriteChange: (Boolean) -> Unit,
+    onMarkChange: (String?) -> Unit,
     onOwnerChange: (String) -> Unit,
     onSave: () -> Unit,
 ) {
@@ -436,6 +441,20 @@ internal fun EditDocumentScreen(
                     ) {
                         Text(favoriteLabel, Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge)
                         Switch(checked = uiState.isFavorite, onCheckedChange = null)
+                    }
+
+                    // A small colour flag on its sheet, one of six, or none.
+                    SectionTitle(stringResource(R.string.feature_documents_mark_label))
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(DsSpace.space8), verticalArrangement = Arrangement.spacedBy(DsSpace.space8)) {
+                        FilterChip(selected = uiState.mark == null, onClick = { onMarkChange(null) }, label = { Text(stringResource(R.string.feature_documents_mark_none)) })
+                        MARKS.forEach { mark ->
+                            FilterChip(
+                                selected = uiState.mark == mark,
+                                onClick = { onMarkChange(mark) },
+                                label = { Text(markName(mark)) },
+                                leadingIcon = { AppIcon(AppIcons.Flag, null, Modifier.size(DsSpace.sizeIconSm), markColor(mark)) },
+                            )
+                        }
                     }
                 }
             }
@@ -657,6 +676,7 @@ private fun EditDocumentScreenPreview() {
             onExpiresDayChange = {},
             onNoteChange = {},
             onFavoriteChange = {},
+            onMarkChange = {},
             onOwnerChange = {},
             onSave = {},
         )
@@ -704,6 +724,7 @@ private fun EditDocumentFilesPreview() {
             onExpiresDayChange = {},
             onNoteChange = {},
             onFavoriteChange = {},
+            onMarkChange = {},
             onOwnerChange = {},
             onSave = {},
         )

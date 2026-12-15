@@ -64,6 +64,8 @@ import com.kokouliss.vaultanything.core.ui.component.categoryLabel
 import com.kokouliss.vaultanything.core.ui.component.fieldLabel
 import com.kokouliss.vaultanything.core.ui.component.expiryLabel
 import com.kokouliss.vaultanything.core.ui.component.rings
+import com.kokouliss.vaultanything.core.ui.component.markName
+import com.kokouliss.vaultanything.core.ui.theme.markColor
 import com.kokouliss.vaultanything.core.ui.theme.memberAccent
 import com.kokouliss.vaultanything.core.ui.theme.pressboardColors
 import java.time.LocalDate
@@ -374,11 +376,12 @@ private fun DocumentSheet(document: Document, ownerName: String?, owner: Color?,
                     if (fields.isNotEmpty()) Text(fields.joinToString(" · "), maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
             },
-            trailingContent = if (document.isFavorite || document.isLocked) {
+            trailingContent = if (document.isFavorite || document.isLocked || document.details.mark != null) {
                 {
                     Row {
                         if (document.isLocked) AppIcon(AppIcons.Lock, lockedLabel, tint = MaterialTheme.colorScheme.onSurfaceVariant)
                         if (document.isFavorite) AppIcon(AppIcons.Star, favoriteLabel, tint = MaterialTheme.colorScheme.primary)
+                        document.details.mark?.let { AppIcon(AppIcons.Flag, markName(it), tint = markColor(it)) }
                     }
                 }
             } else {

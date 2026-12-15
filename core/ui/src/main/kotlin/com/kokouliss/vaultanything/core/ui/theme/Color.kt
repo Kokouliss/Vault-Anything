@@ -204,6 +204,14 @@ fun Color.toHex(): String = "#%06x".format(toArgb() and 0xFFFFFF)
 @Composable
 fun memberAccent(color: String?): Accent = accentFor(color, isNight())
 
+/** The colour of each mark (MARKS in core/domain): six hues, built here so no hex literal is kept, then shaded like a member's pick. */
+private val MARK_COLORS: Map<String, String> = listOf("red" to 0f, "orange" to 28f, "gold" to 50f, "green" to 125f, "blue" to 215f, "purple" to 275f)
+    .associate { (mark, hue) -> mark to Color.hsv(hue, 0.75f, 0.85f).toHex() }
+
+/** A mark's flag colour by day or at night; a mark this build does not know shows the app's mauve. */
+@Composable
+fun markColor(mark: String): Color = memberAccent(MARK_COLORS[mark]).primary
+
 /** The pressboard of a dossier, by day or at night. */
 @Composable
 fun pressboardColors(): Pressboard = if (isNight()) NightPressboard else DayPressboard

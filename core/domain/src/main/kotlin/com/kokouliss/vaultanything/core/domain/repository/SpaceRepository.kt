@@ -50,6 +50,9 @@ interface SpaceRepository {
     /** Adults only. The categories switched off, the whole list at once. */
     suspend fun setHiddenCategories(spaceId: String, hidden: List<String>)
 
+    /** Adults only. Which category sits under which, child to parent, the whole map at once. */
+    suspend fun setCategoryParents(spaceId: String, parents: Map<String, String>)
+
     /** Owner only. Also resets the invite code so the removed person cannot rejoin with the old one. */
     suspend fun removeMember(space: Space, memberId: String)
 

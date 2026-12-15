@@ -362,10 +362,12 @@ internal fun EditDocumentScreen(
                         // A category the family took off its list stays on the document until it is dropped here.
                         val shown = uiState.categories + uiState.allCategories.filter { it !in uiState.categories }
                         shown.forEach { category ->
+                            // A child chip says its parent too: "Health › Dentist".
+                            val label = uiState.categoryParents[category]?.let { "${categoryLabel(it)} › ${categoryLabel(category)}" } ?: categoryLabel(category)
                             FilterChip(
                                 selected = category in uiState.allCategories,
                                 onClick = { onCategoryChange(category) },
-                                label = { Text(categoryLabel(category)) },
+                                label = { Text(label) },
                             )
                         }
                         // The family's list is the adults' to grow; the built-in ones are only its start.

@@ -70,6 +70,7 @@ internal class FakeSpaceRepository(initial: Space? = null) : SpaceRepository {
     override suspend fun setCategories(spaceId: String, categories: List<String>) = Unit
     override suspend fun setCategoryFields(spaceId: String, fields: Map<String, List<String>>) = Unit
     override suspend fun setHiddenCategories(spaceId: String, hidden: List<String>) = Unit
+    override suspend fun setCategoryParents(spaceId: String, parents: Map<String, String>) = Unit
     override suspend fun leaveSpace(spaceId: String) = Unit
     override suspend fun deleteSpace(space: Space) = Unit
 }

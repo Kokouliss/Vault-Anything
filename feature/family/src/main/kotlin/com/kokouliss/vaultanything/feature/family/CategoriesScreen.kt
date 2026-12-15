@@ -11,6 +11,9 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AssistChip
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
@@ -85,12 +88,13 @@ internal class CategoriesViewModel @AssistedInject constructor(
     val space: StateFlow<Space?> = spaceRepository.observeSpace(key.spaceId)
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
-    /** An adult saves the whole page at once: the list in order, what each asks for, and which are off. */
-    fun save(categories: List<String>, fields: Map<String, List<String>>, hidden: List<String>) {
+    /** An adult saves the whole page at once: the list in order, what each asks for, which are off, and which sit under which. */
+    fun save(categories: List<String>, fields: Map<String, List<String>>, hidden: List<String>, parents: Map<String, String>) {
         viewModelScope.launch {
             spaceRepository.setCategories(key.spaceId, categories)
             spaceRepository.setCategoryFields(key.spaceId, fields)
             spaceRepository.setHiddenCategories(key.spaceId, hidden)
+            spaceRepository.setCategoryParents(key.spaceId, parents)
         }
     }
 
@@ -111,8 +115,9 @@ internal fun CategoriesRoute(viewModel: CategoriesViewModel, onBack: () -> Unit)
                 initial = loaded.categories,
                 initialFields = loaded.categoryFields,
                 initialHidden = loaded.hiddenCategories,
-                onSave = { categories, fields, hidden ->
-                    viewModel.save(categories, fields, hidden)
+                initialParents = loaded.categoryParents,
+                onSave = { categories, fields, hidden, parents ->
+                    viewModel.save(categories, fields, hidden, parents)
                     onBack()
                 },
                 onBack = onBack,
@@ -123,19 +128,21 @@ internal fun CategoriesRoute(viewModel: CategoriesViewModel, onBack: () -> Unit)
 
 /**
  * The space's categories, one block each: a handle to drag it into place, a switch to turn it off, a
- * cross to take it off the list, and under it what its documents ask for as one line of names. A new
- * one is typed in at the end. Save stores everything at once.
+ * cross to take it off the list, under it what its documents ask for as one line of names, and which
+ * category it sits under, one level deep. A new one is typed in at the end. Save stores everything at once.
  */
 @Composable
 internal fun CategoriesScreen(
     initial: List<String>,
     initialFields: Map<String, List<String>>,
     initialHidden: List<String>,
-    onSave: (categories: List<String>, fields: Map<String, List<String>>, hidden: List<String>) -> Unit,
+    initialParents: Map<String, String>,
+    onSave: (categories: List<String>, fields: Map<String, List<String>>, hidden: List<String>, parents: Map<String, String>) -> Unit,
     onBack: () -> Unit,
 ) {
     var items by rememberSaveable { mutableStateOf(initial) }
     var hidden by rememberSaveable { mutableStateOf(initialHidden) }
+    var parents by rememberSaveable { mutableStateOf(initialParents) }
     // The built-in fields are typed and shown in the phone's language, and stored as their keys.
     val labels = BUILT_IN_FIELDS.mapValues { stringResource(it.value) }
     var fieldLines by rememberSaveable { mutableStateOf(initial.associateWith { category -> initialFields[category].orEmpty().joinToString(", ") { labels[it] ?: it } }) }
@@ -174,7 +181,9 @@ internal fun CategoriesScreen(
                     TextButton(onClick = {
                         val keyOf = labels.entries.associate { (key, label) -> label.folded() to key }
                         val fields = items.associateWith { category -> parseFields(fieldLines[category].orEmpty()).map { keyOf[it.folded()] ?: it } }
-                        onSave(items, fields.filterValues { it.isNotEmpty() }, hidden.filter { it in items })
+                        // A parent is on the list and top level itself; whatever no longer holds is dropped.
+                        val kept = parents.filterKeys { it in items }.filterValues { it in items }.filter { (child, parent) -> child != parent }
+                        onSave(items, fields.filterValues { it.isNotEmpty() }, hidden.filter { it in items }, kept.filterValues { it !in kept.keys })
                     }) { Text(stringResource(CoreR.string.core_ui_save)) }
                 },
             )
@@ -255,7 +264,15 @@ internal fun CategoriesScreen(
                             label = { Text(stringResource(R.string.feature_family_fields, label)) },
                             placeholder = { Text(stringResource(R.string.feature_family_fields_example)) },
                             singleLine = true,
-                            modifier = Modifier.fillMaxWidth().padding(bottom = DsSpace.space8),
+                            modifier = Modifier.fillMaxWidth(),
+                        )
+                        // Only a top-level category without children of its own can go under another, and only under a top-level one.
+                        val candidates = items.filter { it != category && parents[it] == null && parents.values.none { parent -> parent == category } }
+                        ParentChip(
+                            parent = parents[category],
+                            candidates = candidates,
+                            onPick = { parent -> parents = if (parent == null) parents - category else parents + (category to parent) },
+                            modifier = Modifier.padding(bottom = DsSpace.space8),
                         )
                     }
                 }
@@ -284,6 +301,38 @@ internal fun CategoriesScreen(
     }
 }
 
+/** Which category this one sits under: a chip that says so, with a menu of the ones it could go under. */
+@Composable
+private fun ParentChip(parent: String?, candidates: List<String>, onPick: (String?) -> Unit, modifier: Modifier = Modifier) {
+    var expanded by remember { mutableStateOf(false) }
+    Box(modifier) {
+        AssistChip(
+            onClick = { expanded = true },
+            enabled = parent != null || candidates.isNotEmpty(),
+            label = { Text(if (parent == null) stringResource(R.string.feature_family_top_level) else stringResource(R.string.feature_family_under, categoryLabel(parent))) },
+            trailingIcon = { AppIcon(AppIcons.ArrowDropDown, null, Modifier.size(DsSpace.sizeIconSm)) },
+        )
+        DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
+            DropdownMenuItem(
+                text = { Text(stringResource(R.string.feature_family_top_level)) },
+                onClick = {
+                    expanded = false
+                    onPick(null)
+                },
+            )
+            candidates.forEach { candidate ->
+                DropdownMenuItem(
+                    text = { Text(stringResource(R.string.feature_family_under, categoryLabel(candidate))) },
+                    onClick = {
+                        expanded = false
+                        onPick(candidate)
+                    },
+                )
+            }
+        }
+    }
+}
+
 /** The fields typed as one line, separated by commas: trimmed, cut to size, no empty ones and no repeats. */
 private fun parseFields(line: String): List<String> =
     line.split(',').map { it.trim().take(MAX_FIELD_LENGTH) }.filter { it.isNotEmpty() }.distinctBy { it.folded() }.take(MAX_FIELDS)
@@ -297,7 +346,8 @@ private fun CategoriesScreenPreview() {
             initial = DEFAULT_CATEGORIES,
             initialFields = DEFAULT_CATEGORY_FIELDS,
             initialHidden = listOf("school"),
-            onSave = { _, _, _ -> },
+            initialParents = mapOf("car" to "home"),
+            onSave = { _, _, _, _ -> },
             onBack = {},
         )
     }

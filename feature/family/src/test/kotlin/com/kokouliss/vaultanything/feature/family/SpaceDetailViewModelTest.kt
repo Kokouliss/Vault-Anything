@@ -8,6 +8,7 @@ import com.kokouliss.vaultanything.core.domain.model.DocumentKind
 import com.kokouliss.vaultanything.core.domain.model.Member
 import com.kokouliss.vaultanything.core.domain.model.Role
 import com.kokouliss.vaultanything.core.domain.model.Share
+import com.kokouliss.vaultanything.core.domain.model.DEFAULT_CATEGORIES
 import com.kokouliss.vaultanything.core.domain.model.Space
 import com.kokouliss.vaultanything.core.domain.model.User
 import com.kokouliss.vaultanything.core.domain.repository.AddResult
@@ -145,6 +146,34 @@ class SpaceDetailViewModelTest {
             // Another category asks for other fields: the grouping goes.
             viewModel.showCategory("identity")
             assertThat((expectMostRecentItem() as SpaceDetailUiState.Ready).filter.groupBy).isNull()
+        }
+    }
+
+    @Test
+    fun `a parent's chip covers its children, and a second row narrows to one child`() = runTest {
+        spaces.spaces.value = listOf(family.copy(categories = DEFAULT_CATEGORIES + "dentist", categoryParents = mapOf("dentist" to "health")))
+        documents.documents.value = listOf(
+            passport,
+            Document("h1", "s1", "u1", "Blood test", DocumentKind.FILE, DocumentDetails("health")),
+            Document("h2", "s1", "u1", "Filling", DocumentKind.FILE, DocumentDetails("dentist")),
+        )
+        val viewModel = viewModel(User("u1", "Panos", null))
+        viewModel.uiState.test {
+            val top = expectMostRecentItem() as SpaceDetailUiState.Ready
+            assertThat(top.chipCategories).containsExactly("identity", "health").inOrder()
+            assertThat(top.childChips).isEmpty()
+
+            viewModel.showCategory("health")
+            val health = expectMostRecentItem() as SpaceDetailUiState.Ready
+            assertThat(health.documents.map { it.id }).containsExactly("h1", "h2")
+            assertThat(health.childChips).containsExactly("dentist")
+
+            viewModel.showCategory("dentist")
+            val dentist = expectMostRecentItem() as SpaceDetailUiState.Ready
+            assertThat(dentist.documents.map { it.id }).containsExactly("h2")
+            assertThat(dentist.chosenParent).isEqualTo("health")
+            // A child without fields of its own asks for its parent's.
+            assertThat(dentist.groupFields).containsExactly("doctor", "medication", "dose").inOrder()
         }
     }
 

@@ -7,6 +7,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Shapes
 import androidx.compose.material3.Typography
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.text.ExperimentalTextApi
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.Font
@@ -66,8 +67,9 @@ private val AppShapes = Shapes(
 )
 
 /**
- * The document box look, with the accent in the signed-in person's [color] (`#rrggbb`; null is the
- * app's mauve). Always these colours: the wallpaper colours of Android 12 would replace the box's own.
+ * The document box look, with the accent and the dossiers in the signed-in person's [color] (`#rrggbb`;
+ * null is the app's mauve and the wine). Always these colours: the wallpaper colours of Android 12 would
+ * replace the box's own.
  */
 @Composable
 fun VaultAnythingTheme(
@@ -77,18 +79,20 @@ fun VaultAnythingTheme(
 ) {
     val base = if (darkTheme) DarkColors else LightColors
     val accent = accentFor(color, darkTheme)
-    MaterialTheme(
-        colorScheme = base.copy(
-            primary = accent.primary,
-            onPrimary = accent.onPrimary,
-            primaryContainer = accent.container,
-            onPrimaryContainer = accent.onContainer,
-            inversePrimary = accentFor(color, !darkTheme).primary,
-        ),
-        typography = AppTypography,
-        shapes = AppShapes,
-        content = content,
-    )
+    CompositionLocalProvider(LocalPressboard provides pressboardFor(color, darkTheme)) {
+        MaterialTheme(
+            colorScheme = base.copy(
+                primary = accent.primary,
+                onPrimary = accent.onPrimary,
+                primaryContainer = accent.container,
+                onPrimaryContainer = accent.onContainer,
+                inversePrimary = accentFor(color, !darkTheme).primary,
+            ),
+            typography = AppTypography,
+            shapes = AppShapes,
+            content = content,
+        )
+    }
 }
 
 /** Figures of one width, for prices and totals that change while you look: the digits stay in place. */

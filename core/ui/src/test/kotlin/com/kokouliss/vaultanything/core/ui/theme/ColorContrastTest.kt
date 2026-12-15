@@ -2,6 +2,7 @@ package com.kokouliss.vaultanything.core.ui.theme
 
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
+import kotlin.math.abs
 import kotlin.test.assertTrue
 import org.junit.Test
 
@@ -86,8 +87,9 @@ class ColorContrastTest {
                     assertTrue(contrast(accent.primary, paper) >= 4.5f, "$where: the accent on $paper is ${contrast(accent.primary, paper)}")
                 }
                 assertTrue(contrast(accent.primary, colors.surfaceVariant) >= 3f, "$where: the accent on a folder is ${contrast(accent.primary, colors.surfaceVariant)}")
-                val board = if (night) NightPressboard else DayPressboard
+                val board = pressboardFor(pick.toHex(), night)
                 assertTrue(contrast(board.cover, accent.container) >= 1.3f, "$where: a note against the cover is ${contrast(board.cover, accent.container)}")
+                assertTrue(contrast(board.cover, colors.background) >= 1.8f, "$where: the cover on the table is ${contrast(board.cover, colors.background)}")
             }
         }
     }
@@ -100,6 +102,20 @@ class ColorContrastTest {
         }
         // A broken value, say from an older build, falls back the same way.
         assertTrue(accentFor("green", false) == accentFor(null, false))
+    }
+
+    @Test
+    fun aPickedColourGivesADossierAsDeepAsTheWine() {
+        for (night in listOf(false, true)) {
+            val wine = pressboardFor(null, night)
+            assertTrue(wine == (if (night) NightPressboard else DayPressboard) && pressboardFor("green", night) == wine)
+            for (pick in picks) {
+                val board = pressboardFor(pick.toHex(), night)
+                assertTrue(abs(board.cover.luminance() - wine.cover.luminance()) < 0.002f, "${pick.toHex()}: cover ${board.cover.luminance()}")
+                assertTrue(abs(board.spine.luminance() - wine.spine.luminance()) < 0.002f, "${pick.toHex()}: spine ${board.spine.luminance()}")
+                assertTrue(board.elastic == wine.elastic)
+            }
+        }
     }
 
     @Test

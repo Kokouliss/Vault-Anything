@@ -61,7 +61,7 @@ class ExportTest {
     fun `a restore adds the listed documents back with their details and files, as yours`() = runTest {
         val passport = folder.newFile("passport.pdf").apply { writeText("pdf bytes") }
         val documents = listOf(
-            Document("d1", "s1", "u1", "Passport", DocumentKind.FILE, DocumentDetails("identity", listOf("travel"), expiresDay = 20_500, isFavorite = true, mark = "red", fields = mapOf("number" to "AB1"), extraCategories = listOf("home"), tasks = listOf(Task("Book", true))), fileName = "scan.pdf"),
+            Document("d1", "s1", "u1", "Passport", DocumentKind.FILE, DocumentDetails("identity", listOf("travel"), expiresDay = 20_500, isFavorite = true, fields = mapOf("number" to "AB1"), extraCategories = listOf("home"), tasks = listOf(Task("Book", true))), fileName = "scan.pdf"),
             Document("d2", "s1", "u3", "School portal", DocumentKind.LINK, DocumentDetails("school", note = "Says hi"), link = "https://school.example.com"),
             Document("d3", "s1", "u3", "Lost report", DocumentKind.FILE, DocumentDetails(dateDay = 20_000), fileName = "report.pdf"),
         )

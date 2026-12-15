@@ -93,8 +93,6 @@
     <string name="feature_documents_clear_date">Remove the document\'s date</string>
     <string name="feature_documents_note_label">Note</string>
     <string name="feature_documents_favorite_label">Favorite</string>
-    <string name="feature_documents_mark_label">Flag</string>
-    <string name="feature_documents_mark_none">None</string>
     <string name="feature_documents_uploading">Saving</string>
     <string name="feature_documents_shrinking">The PDF is over 25 MB. Making it smaller so it fits…</string>
     <string name="feature_documents_page_of">Page %1$d of %2$d</string>

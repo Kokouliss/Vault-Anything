@@ -116,8 +116,6 @@ class ImageData(val bytes: ByteArray) {
 const val MAX_TITLE_LENGTH = 100
 const val MAX_NOTE_LENGTH = 1000
 
-/** The marks a document can carry, as a small colour flag on its sheet; MARK_COLORS in core/ui draws them. */
-val MARKS = listOf("red", "orange", "gold", "green", "blue", "purple")
 const val MAX_TAGS = 10
 const val MAX_TAG_LENGTH = 30
 const val MAX_LINK_LENGTH = 2000
@@ -150,8 +148,6 @@ data class DocumentDetails(
     val extraCategories: List<String> = emptyList(),
     /** Things to do about it, at most [MAX_TASKS], ticked off on its page. */
     val tasks: List<Task> = emptyList(),
-    /** One of [MARKS], shown as a small colour flag on its sheet, or none. */
-    val mark: String? = null,
 ) {
     /** Every category it is under, the main one first. */
     val allCategories: List<String> get() = listOfNotNull(category.takeIf { it.isNotEmpty() }) + extraCategories

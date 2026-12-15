@@ -556,8 +556,6 @@ test('documents with a wrong shape are rejected', async () => {
   await assertFails(add({ favorite: 'yes' }));
   await assertFails(add({ expiresDay: 'soon' }));
   await assertFails(add({ note: 'x'.repeat(1001) }));
-  await assertSucceeds(setDoc(doc(owner(), `${DOCUMENTS}/flagged`), newFile('owner', 'owner', { mark: 'green' })));
-  await assertFails(add({ mark: '#00ff00' }));
   await assertFails(add({ fields: 'amount' }));
   await assertFails(add({ fields: Object.fromEntries(Array.from({ length: 11 }, (_, i) => [`f${i}`, 'v'])) }));
   await assertSucceeds(setDoc(doc(owner(), `${DOCUMENTS}/fields`), newFile('owner', 'owner', { fields: { amount: '120', payee: 'DEI' } })));

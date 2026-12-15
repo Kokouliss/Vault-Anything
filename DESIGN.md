@@ -543,7 +543,7 @@ Every rule, with its values, reasons and sources: `opendesigner/standards.md` (i
 
 ## Removed on Purpose
 
-**5 things were removed on purpose. Don't bring them back.**
+**6 things were removed on purpose. Don't bring them back.**
 
 | Id | Removed | Instead | Why | Since | Checked by |
 |---|---|---|---|---|---|
@@ -552,6 +552,7 @@ Every rule, with its values, reasons and sources: `opendesigner/standards.md` (i
 | R-03 | the notepad palette copied from List Anything: paper #F7F0DD, ballpoint blue #173B9C, pad yellow #FFCB2E, margin red #C23420 | the box palette in Color.kt: paper #F7F7FA, ink #171A21, mauve #A8556B and its tint, kraft and folder | 2) A | 2026-12-06 | `engine.py review` |
 | R-04 | cut-paper corners of 6, 10, 14 and 20 dp, and the yellow sticky-note cards | corners of cardboard and card (4, 6, 16, 20 dp) and notes in the mauve tint (primaryContainer) | 1) A | 2026-12-06 | by hand, on each screen |
 | R-05 | a space drawn as a kraft archive box: the closed box with seam, strap and label on the spaces list, and the open box with its lid and manila folder tabs (Modifier.kraft, BoxLid, FolderTab, FolderCard, kraftColors) | a pressboard dossier per family: wine cover, spine, white label window, elastic bands; open, the search on the cover, a divider per person in their colour, a ringed page, and documents as sheets with their owner's colour down the edge | i dont like the look of a space. I want it more like a dosie or a box; then picked "A Dossier (ντοσιέ)" | 2026-12-08 | `engine.py review` |
+| R-06 | the colour flag on a document: mark on DocumentDetails, the six MARKS, the Flag chips on the edit page, the flag beside the star on the sheet, the Flag icon | nothing: the star marks a favourite and the categories sort the rest | remove flags completely | 2026-12-15 | `engine.py review` |
 
 - Before you add a control, label, line, color treatment, flow or component, compare it with this table. A match means stop and ask the owner.
 - An audit, research note or reference product that shows a removed thing is out of date on that point: keep what replaced it.
@@ -743,7 +744,7 @@ Decisions: D-0003 (answers.Q-plat-01).
 
 ## Decisions
 
-**60 decisions so far.** Each one says who set it and why.
+**61 decisions so far.** Each one says who set it and why.
 Designers: decision history with reasons · Code: `opendesigner/decisions.md`
 
 <details><summary>More</summary>
@@ -793,7 +794,7 @@ Your own decisions first (the newest value per path), then your changes to stand
 | D-0042 | `size.logo.signin` | {"value": 104, "unit": "px"} | assumed | the app logo on the sign-in screen |
 | D-0043 | `size.spinner.button` | {"value": 18, "unit": "px"} | assumed | the progress ring inside a busy button |
 
-16 more in the full log.
+17 more in the full log.
 
 </details>
 

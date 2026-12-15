@@ -35,7 +35,6 @@ internal data class ExportedDocument(
     val validUntil: Long? = null,
     val note: String? = null,
     val favorite: Boolean = false,
-    val mark: String? = null,
     val fields: Map<String, String> = emptyMap(),
     val tasks: List<ExportedTask> = emptyList(),
     val link: String? = null,
@@ -52,7 +51,6 @@ internal data class ExportedDocument(
             fields = fields,
             extraCategories = categories.drop(1),
             tasks = tasks.map { Task(it.text, it.done) },
-            mark = mark,
         )
 }
 
@@ -60,7 +58,7 @@ internal data class ExportedDocument(
 internal data class ExportedTask(val text: String, val done: Boolean = false)
 
 private fun Document.exported(owner: String, file: String?) = ExportedDocument(
-    title, kind.key, owner, details.allCategories, details.tags, details.dateDay, details.expiresDay, details.note, details.isFavorite, details.mark, details.fields,
+    title, kind.key, owner, details.allCategories, details.tags, details.dateDay, details.expiresDay, details.note, details.isFavorite, details.fields,
     details.tasks.map { ExportedTask(it.text, it.isDone) }, link, file,
 )
 

@@ -71,7 +71,6 @@ object AppIcons {
     val Flight = R.drawable.core_ui_ic_flight
     val Shield = R.drawable.core_ui_ic_verified_user
     val Receipt = R.drawable.core_ui_ic_receipt
-    val Flag = R.drawable.core_ui_ic_flag
     val GridView = R.drawable.core_ui_ic_grid_view
     val Crop = R.drawable.core_ui_ic_crop
     val RotateRight = R.drawable.core_ui_ic_rotate_right

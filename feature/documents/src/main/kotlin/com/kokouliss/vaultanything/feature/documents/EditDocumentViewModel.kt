@@ -75,8 +75,6 @@ internal data class EditDocumentUiState(
     val dateDay: Long? = null,
     val note: String = "",
     val isFavorite: Boolean = false,
-    /** One of MARKS, or none. */
-    val mark: String? = null,
     /** Whose document it will be, and who it could belong to. One choice means no picker. */
     val ownerId: String = "",
     val owners: List<Member> = emptyList(),
@@ -173,7 +171,6 @@ internal class EditDocumentViewModel @AssistedInject constructor(
                         dateDay = document.details.dateDay,
                         note = document.details.note.orEmpty(),
                         isFavorite = document.isFavorite,
-                        mark = document.details.mark,
                     )
                 }
             }
@@ -254,8 +251,6 @@ internal class EditDocumentViewModel @AssistedInject constructor(
 
     fun setFavorite(favorite: Boolean) = state.update { it.copy(isFavorite = favorite) }
 
-    fun setMark(mark: String?) = state.update { it.copy(mark = mark) }
-
     fun setOwner(ownerId: String) = state.update { it.copy(ownerId = ownerId) }
 
     /**
@@ -274,7 +269,6 @@ internal class EditDocumentViewModel @AssistedInject constructor(
             expiresDay = form.expiresDay,
             note = form.note.trim().ifBlank { null },
             isFavorite = form.isFavorite,
-            mark = form.mark,
             dateDay = form.dateDay,
             fields = form.fields.mapValues { it.value.trim() }.filterValues { it.isNotEmpty() },
         )

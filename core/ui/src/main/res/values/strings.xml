@@ -42,12 +42,6 @@
     <string name="core_ui_icon_star">Star</string>
     <string name="core_ui_icon_calendar">Calendar</string>
     <string name="core_ui_icon_mail">Mail</string>
-    <string name="core_ui_mark_red">Red flag</string>
-    <string name="core_ui_mark_orange">Orange flag</string>
-    <string name="core_ui_mark_gold">Gold flag</string>
-    <string name="core_ui_mark_green">Green flag</string>
-    <string name="core_ui_mark_blue">Blue flag</string>
-    <string name="core_ui_mark_purple">Purple flag</string>
     <string name="core_ui_field_number">Number</string>
     <string name="core_ui_field_issued_by">Issued by</string>
     <string name="core_ui_field_doctor">Doctor</string>

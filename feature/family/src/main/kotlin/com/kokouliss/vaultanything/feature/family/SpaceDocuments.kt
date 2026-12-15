@@ -71,10 +71,8 @@ import com.kokouliss.vaultanything.core.ui.component.categoryLabel
 import com.kokouliss.vaultanything.core.ui.component.fieldLabel
 import com.kokouliss.vaultanything.core.ui.component.expiryLabel
 import com.kokouliss.vaultanything.core.ui.component.rings
-import com.kokouliss.vaultanything.core.ui.component.markName
 import com.kokouliss.vaultanything.core.ui.settings.ListStyle
 import com.kokouliss.vaultanything.core.ui.settings.SheetSettings
-import com.kokouliss.vaultanything.core.ui.theme.markColor
 import com.kokouliss.vaultanything.core.ui.theme.memberAccent
 import com.kokouliss.vaultanything.core.ui.theme.pressboardColors
 import java.time.LocalDate
@@ -478,10 +476,9 @@ private fun DocumentSheet(
         Row {
             if (document.isLocked) AppIcon(AppIcons.Lock, lockedLabel, tint = MaterialTheme.colorScheme.onSurfaceVariant)
             if (document.isFavorite) AppIcon(AppIcons.Star, favoriteLabel, tint = MaterialTheme.colorScheme.primary)
-            document.details.mark?.let { AppIcon(AppIcons.Flag, markName(it), tint = markColor(it)) }
         }
     }
-    val hasMarks = document.isFavorite || document.isLocked || document.details.mark != null
+    val hasMarks = document.isFavorite || document.isLocked
     SheetCard(modifier.fillMaxWidth().semantics { selected = isSelected }, owner = owner, strapped = document.isLocked, onClick = onClick, onLongClick = onLongClick) {
         when (settings.style) {
             // The thumbnail on top, the title under it, the marks under that: a half-width column is too

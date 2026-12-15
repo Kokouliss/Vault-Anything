@@ -716,7 +716,7 @@
   "taste": {},
   "research": {},
   "hashes": {
-    "DESIGN.md": "3fd28ff0b8f151c2",
+    "DESIGN.md": "2a983dbbc7ad5f00",
     "PRODUCT.md": "8aa51627be990584"
   },
   "exports": {
@@ -3027,6 +3027,16 @@
       "pattern": "kraftColors|BoxLid|FolderTab|FolderCard|Modifier\\.kraft|\\.kraft\\(",
       "status": "removed",
       "decision": "D-0057"
+    },
+    {
+      "id": "R-06",
+      "what": "the colour flag on a document: mark on DocumentDetails, the six MARKS, the Flag chips on the edit page, the flag beside the star on the sheet, the Flag icon",
+      "instead": "nothing: the star marks a favourite and the categories sort the rest",
+      "why": "remove flags completely",
+      "date": "2026-12-15",
+      "pattern": "markColor|markName|\\bMARKS\\b|AppIcons\\.Flag|details\\.mark\\b",
+      "status": "removed",
+      "decision": "D-0061"
     }
   ],
   "checkins": {

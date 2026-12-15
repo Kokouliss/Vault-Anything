@@ -69,7 +69,9 @@ class MainActivity : AppCompatActivity() {
                 val viewModel: AppViewModel = hiltViewModel()
                 val color by viewModel.color.collectAsStateWithLifecycle()
                 VaultAnythingTheme(color = color) {
-                    VaultAnythingApp(launch = launch, onLaunchHandled = { launch = Launch() }, opened = savedInstanceState == null, viewModel = viewModel)
+                    LockedWhenAway {
+                        VaultAnythingApp(launch = launch, onLaunchHandled = { launch = Launch() }, opened = savedInstanceState == null, viewModel = viewModel)
+                    }
                 }
             } else {
                 VaultAnythingTheme { SetupNeededScreen() }

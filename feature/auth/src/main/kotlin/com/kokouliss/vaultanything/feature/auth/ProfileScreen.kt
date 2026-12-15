@@ -60,33 +60,39 @@ import com.kokouliss.vaultanything.core.domain.repository.PinResult
 import com.kokouliss.vaultanything.core.domain.repository.UNLOCK_MINUTES
 import com.kokouliss.vaultanything.core.ui.R as CoreR
 import com.kokouliss.vaultanything.core.ui.component.AnyKindWordmark
-import com.kokouliss.vaultanything.core.ui.component.ChoiceRow
 import com.kokouliss.vaultanything.core.ui.component.AppIcon
 import com.kokouliss.vaultanything.core.ui.component.AppIcons
 import com.kokouliss.vaultanything.core.ui.component.BackButton
+import com.kokouliss.vaultanything.core.ui.component.ChoiceRow
 import com.kokouliss.vaultanything.core.ui.component.ConfirmDialog
 import com.kokouliss.vaultanything.core.ui.component.InitialAvatar
 import com.kokouliss.vaultanything.core.ui.component.PersonStamp
 import com.kokouliss.vaultanything.core.ui.component.PinDialog
 import com.kokouliss.vaultanything.core.ui.component.TextInputDialog
+import com.kokouliss.vaultanything.core.ui.component.canUseDeviceLock
 import com.kokouliss.vaultanything.core.ui.component.pageWidth
+import com.kokouliss.vaultanything.core.ui.settings.LockGrace
 import com.kokouliss.vaultanything.core.ui.settings.PictureSize
 import com.kokouliss.vaultanything.core.ui.settings.SheetSettings
-import com.kokouliss.vaultanything.core.ui.settings.saveSheetSettings
-import com.kokouliss.vaultanything.core.ui.settings.sheetSettings
+import com.kokouliss.vaultanything.core.ui.settings.appLock
 import com.kokouliss.vaultanything.core.ui.settings.autoCrop
+import com.kokouliss.vaultanything.core.ui.settings.lockGrace
 import com.kokouliss.vaultanything.core.ui.settings.pdfOutside
 import com.kokouliss.vaultanything.core.ui.settings.pictureSize
+import com.kokouliss.vaultanything.core.ui.settings.saveAppLock
 import com.kokouliss.vaultanything.core.ui.settings.saveAutoCrop
+import com.kokouliss.vaultanything.core.ui.settings.saveLockGrace
 import com.kokouliss.vaultanything.core.ui.settings.savePdfOutside
 import com.kokouliss.vaultanything.core.ui.settings.savePictureSize
+import com.kokouliss.vaultanything.core.ui.settings.saveSheetSettings
+import com.kokouliss.vaultanything.core.ui.settings.sheetSettings
 import com.kokouliss.vaultanything.core.ui.theme.VaultAnythingTheme
+import ds.tokens.DsSpace
 import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
 import kotlinx.coroutines.launch
-import ds.tokens.DsSpace
 
 /**
  * Language tag to the language's own name, which is not translated. Keep in step with the
@@ -98,6 +104,13 @@ private val Languages = listOf("en" to "English", "el" to "Ελληνικά")
 private const val SYSTEM_LANGUAGE = ""
 
 /** How big a photo is kept, from Settings; the label says the pixels. */
+private val LockGraces = listOf(
+    LockGrace.RIGHT_AWAY to R.string.feature_auth_grace_now,
+    LockGrace.HALF_MINUTE to R.string.feature_auth_grace_half_minute,
+    LockGrace.FIVE_MINUTES to R.string.feature_auth_grace_five_minutes,
+    LockGrace.HALF_HOUR to R.string.feature_auth_grace_half_hour,
+)
+
 private val PictureSizes = listOf(
     PictureSize.SMALL to R.string.feature_auth_picture_small,
     PictureSize.MEDIUM to R.string.feature_auth_picture_medium,
@@ -138,6 +151,9 @@ internal fun ProfileRoute(
     var sheets by remember { mutableStateOf(sheetSettings(context)) }
     var pdfsOutside by remember { mutableStateOf(pdfOutside(context)) }
     var cropsByItself by remember { mutableStateOf(autoCrop(context)) }
+    var locksApp by remember { mutableStateOf(appLock(context)) }
+    var grace by remember { mutableStateOf(lockGrace(context)) }
+    val canLock = remember { canUseDeviceLock(context) }
     ProfileScreen(
         user = user,
         // Not observed: choosing a language restarts the activity, which reads this again.
@@ -169,6 +185,17 @@ internal fun ProfileRoute(
         onAutoCropChange = { auto ->
             cropsByItself = auto
             saveAutoCrop(context, auto)
+        },
+        appLock = locksApp,
+        canUseDeviceLock = canLock,
+        onAppLockChange = { on ->
+            locksApp = on
+            saveAppLock(context, on)
+        },
+        lockGrace = grace,
+        onLockGraceChange = { chosen ->
+            grace = chosen
+            saveLockGrace(context, chosen)
         },
         color = color,
         onColorChange = viewModel::setColor,
@@ -220,6 +247,12 @@ internal fun ProfileScreen(
     onPdfOutsideChange: (Boolean) -> Unit,
     autoCrop: Boolean,
     onAutoCropChange: (Boolean) -> Unit,
+    appLock: Boolean,
+    /** Whether the phone has a lock of its own to ask for; without one the app cannot lock. */
+    canUseDeviceLock: Boolean,
+    onAppLockChange: (Boolean) -> Unit,
+    lockGrace: LockGrace,
+    onLockGraceChange: (LockGrace) -> Unit,
     color: String?,
     onColorChange: (String?) -> Unit,
     onSignOut: () -> Unit,
@@ -344,6 +377,26 @@ internal fun ProfileScreen(
                 selected = pdfOutside,
                 onSelect = onPdfOutsideChange,
             )
+            HorizontalDivider(Modifier.padding(top = DsSpace.space8))
+
+            SectionTitle(stringResource(R.string.feature_auth_lock_section))
+            // The whole app behind the phone's own lock. Only an option on a phone that has one.
+            ChoiceRow(
+                title = stringResource(R.string.feature_auth_app_lock),
+                options = listOf(false to stringResource(R.string.feature_auth_app_lock_off)) +
+                    if (canUseDeviceLock) listOf(true to stringResource(R.string.feature_auth_app_lock_on)) else emptyList(),
+                selected = appLock && canUseDeviceLock,
+                onSelect = onAppLockChange,
+                hint = if (canUseDeviceLock) null else stringResource(R.string.feature_auth_app_lock_hint),
+            )
+            if (appLock && canUseDeviceLock) {
+                ChoiceRow(
+                    title = stringResource(R.string.feature_auth_lock_grace),
+                    options = LockGraces.map { (grace, label) -> grace to stringResource(label) },
+                    selected = lockGrace,
+                    onSelect = onLockGraceChange,
+                )
+            }
             HorizontalDivider(Modifier.padding(top = DsSpace.space8))
 
             SectionTitle(stringResource(R.string.feature_auth_pin_section))
@@ -805,6 +858,11 @@ private fun ProfileScreenPreview() {
             onPdfOutsideChange = {},
             autoCrop = true,
             onAutoCropChange = {},
+            appLock = true,
+            canUseDeviceLock = true,
+            onAppLockChange = {},
+            lockGrace = LockGrace.RIGHT_AWAY,
+            onLockGraceChange = {},
             color = null,
             onColorChange = {},
             onSignOut = {},

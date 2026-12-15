@@ -53,6 +53,16 @@
     <string name="feature_auth_auto_crop">Περικοπή μετά από εικόνα</string>
     <string name="feature_auth_auto_crop_on">Ανοίγει μόνη της</string>
     <string name="feature_auth_auto_crop_off">Από το κουμπί Περικοπή</string>
+    <string name="feature_auth_lock_section">Κλείδωμα εφαρμογής</string>
+    <string name="feature_auth_app_lock">Κλείδωμα της εφαρμογής</string>
+    <string name="feature_auth_app_lock_off">Όχι</string>
+    <string name="feature_auth_app_lock_on">Με το κλείδωμα του τηλεφώνου</string>
+    <string name="feature_auth_app_lock_hint">Ορίστε πρώτα κλείδωμα οθόνης στο τηλέφωνο.</string>
+    <string name="feature_auth_lock_grace">Ξαναρωτά μετά από</string>
+    <string name="feature_auth_grace_now">Αμέσως</string>
+    <string name="feature_auth_grace_half_minute">30 δευτερόλεπτα απουσίας</string>
+    <string name="feature_auth_grace_five_minutes">5 λεπτά απουσίας</string>
+    <string name="feature_auth_grace_half_hour">30 λεπτά απουσίας</string>
     <string name="feature_auth_picture_small">Μικρό, 1200 px</string>
     <string name="feature_auth_picture_medium">Μεσαίο, 2000 px</string>
     <string name="feature_auth_picture_large">Μεγάλο, 3000 px</string>

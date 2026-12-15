@@ -192,4 +192,18 @@
         <item quantity="other">%d files could not be fetched; the list names them.</item>
     </plurals>
     <string name="feature_family_export_failed">Could not save the zip file. Check your connection and try again.</string>
+    <string name="feature_family_restore">Restore from a backup</string>
+    <string name="feature_family_restore_confirm_text">Adds the documents of a zip saved with "Download everything" to this space, as yours, with their details.</string>
+    <string name="feature_family_restore_choose">Choose the zip</string>
+    <string name="feature_family_restoring">Adding %1$d of %2$d</string>
+    <plurals name="feature_family_restore_done">
+        <item quantity="one">Added %d document.</item>
+        <item quantity="other">Added %d documents.</item>
+    </plurals>
+    <plurals name="feature_family_restore_missed">
+        <item quantity="one">%d could not be added.</item>
+        <item quantity="other">%d could not be added.</item>
+    </plurals>
+    <string name="feature_family_restore_no_list">This zip has no list of documents. Only a zip saved from now on can be restored.</string>
+    <string name="feature_family_restore_failed">Could not read the zip file.</string>
 </resources>

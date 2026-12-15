@@ -106,7 +106,7 @@ import java.io.IOException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 
-private enum class SpaceDialog { None, Rename, Export, Leave, Delete, ResetCode, DeleteDocuments, View }
+private enum class SpaceDialog { None, Rename, Export, Restore, Leave, Delete, ResetCode, DeleteDocuments, View }
 
 @Composable
 internal fun SpaceDetailRoute(
@@ -137,11 +137,13 @@ internal fun SpaceDetailRoute(
     var exported by remember { mutableStateOf<Int?>(null) }
     // Files of a selection on their way to the share sheet.
     var sharing by remember { mutableStateOf(false) }
-    var exportJob by remember { mutableStateOf<Job?>(null) }
+    // The restore under way: documents added so far, and the total.
+    var restored by remember { mutableStateOf<Pair<Int, Int>?>(null) }
+    var job by remember { mutableStateOf<Job?>(null) }
     val exportTo = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/zip")) { uri ->
         if (uri == null) return@rememberLauncherForActivityResult
         exported = 0
-        exportJob = scope.launch {
+        job = scope.launch {
             val result = try {
                 context.contentResolver.openOutputStream(uri)?.use { out -> viewModel.export(out) { exported = it } }
             } catch (e: IOException) {
@@ -162,6 +164,37 @@ internal fun SpaceDetailRoute(
                 val missing = resources.getQuantityString(R.plurals.feature_family_export_missing, result.missingFiles, result.missingFiles).takeIf { result.missingFiles > 0 }
                 Toast.makeText(context, listOfNotNull(done, missing).joinToString(" "), Toast.LENGTH_LONG).show()
             }
+        }
+    }
+    val restoreFrom = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri == null) return@rememberLauncherForActivityResult
+        restored = 0 to 0
+        job = scope.launch {
+            // Each restore gets its own folder: the words of the last one's files may still be being read.
+            val into = File(context.cacheDir, "restore/${System.currentTimeMillis()}")
+            var readable = true
+            val result = try {
+                context.contentResolver.openInputStream(uri)?.use { input -> viewModel.restore(input, into) { done, total -> restored = done to total } }
+                    ?: throw IOException("The picked zip could not be opened")
+            } catch (e: IOException) {
+                readable = false
+                null
+            } catch (e: IllegalArgumentException) {
+                // A list this app did not write.
+                readable = false
+                null
+            } finally {
+                restored = null
+            }
+            val message = when {
+                !readable -> resources.getString(R.string.feature_family_restore_failed)
+                result == null -> resources.getString(R.string.feature_family_restore_no_list)
+                else -> listOfNotNull(
+                    resources.getQuantityString(R.plurals.feature_family_restore_done, result.documents, result.documents),
+                    resources.getQuantityString(R.plurals.feature_family_restore_missed, result.failed, result.failed).takeIf { result.failed > 0 },
+                ).joinToString(" ")
+            }
+            Toast.makeText(context, message, Toast.LENGTH_LONG).show()
         }
     }
 
@@ -241,26 +274,15 @@ internal fun SpaceDetailRoute(
         },
         onOpenActivity = onOpenActivity,
         onExport = { ready?.let { exportTo.launch("${it.space.name}.zip") } },
+        onRestore = { restoreFrom.launch(arrayOf("application/zip")) },
     )
 
     exported?.let { done ->
         val total = ready?.allDocuments?.size ?: 0
-        val label = stringResource(R.string.feature_family_exporting, done, total)
-        AlertDialog(
-            onDismissRequest = {},
-            title = { Text(stringResource(R.string.feature_family_export)) },
-            text = {
-                Column(verticalArrangement = Arrangement.spacedBy(DsSpace.space8)) {
-                    LinearProgressIndicator(
-                        progress = { if (total == 0) 0f else done.toFloat() / total },
-                        modifier = Modifier.fillMaxWidth().semantics { contentDescription = label },
-                    )
-                    Text(label, Modifier.semantics { liveRegion = LiveRegionMode.Polite }, style = MaterialTheme.typography.bodyMedium)
-                }
-            },
-            confirmButton = {},
-            dismissButton = { TextButton(onClick = { exportJob?.cancel() }) { Text(stringResource(CoreR.string.core_ui_cancel)) } },
-        )
+        WorkingDialog(stringResource(R.string.feature_family_export), stringResource(R.string.feature_family_exporting, done, total), done, total) { job?.cancel() }
+    }
+    restored?.let { (done, total) ->
+        WorkingDialog(stringResource(R.string.feature_family_restore), stringResource(R.string.feature_family_restoring, done, total), done, total) { job?.cancel() }
     }
 
     pinFor?.let { ownerId ->
@@ -344,6 +366,8 @@ internal fun SpaceDetailScreen(
     onOpenActivity: () -> Unit,
     /** Saves every document on show as one zip, once the person has said where. */
     onExport: () -> Unit,
+    /** Asks for a zip from [onExport] and adds its documents to this space as the member's own. */
+    onRestore: () -> Unit,
     /** How the sheets read and lie; null reads what this phone chose. */
     initialSheets: SheetSettings? = null,
 ) {
@@ -495,6 +519,16 @@ internal fun SpaceDetailScreen(
                 dismissButton = { TextButton(onClick = closeDialog) { Text(stringResource(CoreR.string.core_ui_cancel)) } },
             )
         }
+        SpaceDialog.Restore -> ConfirmDialog(
+            title = stringResource(R.string.feature_family_restore),
+            text = stringResource(R.string.feature_family_restore_confirm_text),
+            confirmLabel = stringResource(R.string.feature_family_restore_choose),
+            onConfirm = {
+                closeDialog()
+                onRestore()
+            },
+            onDismiss = closeDialog,
+        )
         SpaceDialog.Leave -> ConfirmDialog(
             title = stringResource(R.string.feature_family_leave_space),
             text = stringResource(R.string.feature_family_leave_confirm_text),
@@ -578,6 +612,26 @@ internal fun SpaceDetailScreen(
     }
 }
 
+/** A job under way, with a bar and a Cancel: [done] of [total] documents, said by [label]. */
+@Composable
+private fun WorkingDialog(title: String, label: String, done: Int, total: Int, onCancel: () -> Unit) {
+    AlertDialog(
+        onDismissRequest = {},
+        title = { Text(title) },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(DsSpace.space8)) {
+                LinearProgressIndicator(
+                    progress = { if (total == 0) 0f else done.toFloat() / total },
+                    modifier = Modifier.fillMaxWidth().semantics { contentDescription = label },
+                )
+                Text(label, Modifier.semantics { liveRegion = LiveRegionMode.Polite }, style = MaterialTheme.typography.bodyMedium)
+            }
+        },
+        confirmButton = {},
+        dismissButton = { TextButton(onClick = onCancel) { Text(stringResource(CoreR.string.core_ui_cancel)) } },
+    )
+}
+
 @Composable
 private fun SpaceMenu(
     state: SpaceDetailUiState.Ready,
@@ -627,6 +681,11 @@ private fun SpaceMenu(
                     onClick = { select(SpaceDialog.Export) },
                 )
             }
+            DropdownMenuItem(
+                text = { Text(stringResource(R.string.feature_family_restore)) },
+                leadingIcon = { AppIcon(AppIcons.Upload, null) },
+                onClick = { select(SpaceDialog.Restore) },
+            )
             // Locking takes a PIN. Unlocking everything takes the locked ones being open already, or no PIN left to ask for.
             if (state.hasPin && state.ownDocuments.any { !it.isLocked }) {
                 DropdownMenuItem(
@@ -735,6 +794,7 @@ private fun SpaceGroupedPreview() {
             onResetPin = {},
             onOpenActivity = {},
             onExport = {},
+            onRestore = {},
         )
     }
 }
@@ -792,6 +852,7 @@ private fun SpaceDetailScreenPreview() {
             onResetPin = {},
             onOpenActivity = {},
             onExport = {},
+            onRestore = {},
         )
     }
 }
@@ -849,6 +910,7 @@ private fun SpaceGridPreview() {
             onResetPin = {},
             onOpenActivity = {},
             onExport = {},
+            onRestore = {},
             initialSheets = SheetSettings(style = ListStyle.GRID),
         )
     }

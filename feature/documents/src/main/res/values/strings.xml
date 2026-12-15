@@ -49,6 +49,10 @@
     <string name="feature_documents_rotate">Rotate</string>
     <string name="feature_documents_reset">Reset</string>
     <string name="feature_documents_use_crop">Use this</string>
+    <string name="feature_documents_share_what">What to share</string>
+    <string name="feature_documents_share_file">The file</string>
+    <string name="feature_documents_share_file_details">The file and its details</string>
+    <string name="feature_documents_share_details">The details only</string>
     <string name="feature_documents_copied">Details copied</string>
     <string name="feature_documents_move_title">Move to</string>
     <string name="feature_documents_move_hint">The document goes there with its file. Links made to it stop working.</string>

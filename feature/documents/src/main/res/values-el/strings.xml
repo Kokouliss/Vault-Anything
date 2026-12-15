@@ -45,6 +45,10 @@
     <string name="feature_documents_rotate">Περιστροφή</string>
     <string name="feature_documents_reset">Επαναφορά</string>
     <string name="feature_documents_use_crop">Χρήση αυτής</string>
+    <string name="feature_documents_share_what">Τι να σταλεί</string>
+    <string name="feature_documents_share_file">Το αρχείο</string>
+    <string name="feature_documents_share_file_details">Το αρχείο και τα στοιχεία του</string>
+    <string name="feature_documents_share_details">Μόνο τα στοιχεία</string>
     <string name="feature_documents_copied">Τα στοιχεία αντιγράφηκαν</string>
     <string name="feature_documents_move_title">Μεταφορά σε</string>
     <string name="feature_documents_move_hint">Το έγγραφο πηγαίνει εκεί μαζί με το αρχείο του. Οι σύνδεσμοι που έγιναν για αυτό παύουν να λειτουργούν.</string>

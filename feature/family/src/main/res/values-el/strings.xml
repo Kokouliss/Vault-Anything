@@ -215,4 +215,8 @@
     </plurals>
     <string name="feature_family_recent">Πρόσφατα</string>
     <string name="feature_family_view_columns">Στήλες</string>
+    <plurals name="feature_family_document_count">
+        <item quantity="one">%d έγγραφο</item>
+        <item quantity="other">%d έγγραφα</item>
+    </plurals>
 </resources>

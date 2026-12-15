@@ -35,6 +35,18 @@ class SpacesViewModelTest {
     fun tearDown() = Dispatchers.resetMain()
 
     @Test
+    fun `counts the documents the member may see in each space`() = runTest {
+        spaces.spaces.value = listOf(family)
+
+        SpacesViewModel(spaces, auth, documents).documentCounts.test {
+            assertThat(awaitItem()).containsExactly("s1", 2)
+            documents.documents.value = listOf(passport)
+            assertThat(awaitItem()).containsExactly("s1", 1)
+            cancelAndIgnoreRemainingEvents()
+        }
+    }
+
+    @Test
     fun `recent lists the opened documents that still exist, in the order they were opened`() = runTest {
         val opened = listOf(RecentRef("s1", "d2"), RecentRef("s1", "gone"), RecentRef("s1", "d1"))
 

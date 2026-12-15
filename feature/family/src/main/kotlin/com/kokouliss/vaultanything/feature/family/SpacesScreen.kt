@@ -89,11 +89,13 @@ import com.kokouliss.vaultanything.core.ui.component.UndoSnackbar
 import com.kokouliss.vaultanything.core.ui.component.pageWidth
 import com.kokouliss.vaultanything.core.ui.component.elastics
 import com.kokouliss.vaultanything.core.ui.component.pressScale
+import com.kokouliss.vaultanything.core.ui.settings.dossierCounts
 import com.kokouliss.vaultanything.core.ui.settings.recentCount
 import com.kokouliss.vaultanything.core.ui.settings.recentDocuments
 import com.kokouliss.vaultanything.core.ui.theme.VaultAnythingTheme
 import com.kokouliss.vaultanything.core.ui.theme.memberAccent
 import com.kokouliss.vaultanything.core.ui.theme.pressboardColors
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.launch
 import ds.tokens.DsSpace
 
@@ -122,6 +124,8 @@ internal fun SpacesRoute(
     val recentRefs = remember { recentDocuments(context) }
     val recentCount = remember { recentCount(context) }
     val recent by remember(recentRefs) { viewModel.recent(recentRefs) }.collectAsStateWithLifecycle(emptyList())
+    val showCounts = remember { dossierCounts(context) }
+    val counts by remember(showCounts) { if (showCounts) viewModel.documentCounts else flowOf(emptyMap()) }.collectAsStateWithLifecycle(emptyMap())
 
     // An invite link opened the app, so join right away. The result arrives like any other join.
     LaunchedEffect(inviteCode) {
@@ -147,6 +151,7 @@ internal fun SpacesRoute(
         onOpenSpace = onOpenSpace,
         recent = recent.take(recentCount),
         onOpenDocument = onOpenDocument,
+        documentCounts = counts,
         onCreateSpace = viewModel::createSpace,
         onJoinWithCode = viewModel::joinWithCode,
         onJoinShown = viewModel::joinShown,
@@ -176,6 +181,8 @@ internal fun SpacesScreen(
     /** The documents last opened on this phone, newest first, listed under the dossiers. */
     recent: List<Document> = emptyList(),
     onOpenDocument: (spaceId: String, documentId: String) -> Unit = { _, _ -> },
+    /** How many documents this member may see in each space, by space id, when the phone shows that. */
+    documentCounts: Map<String, Int> = emptyMap(),
     onCreateSpace: (String) -> Unit,
     onJoinWithCode: (String) -> Unit,
     /** The result of a join has been shown; the next state is Idle. */
@@ -276,7 +283,7 @@ internal fun SpacesScreen(
                                 }
                             }
                         } else {
-                            SpaceList(uiState, recent, onOpenSpace, onOpenDocument, onAcceptInvitation, onDeclineInvitation)
+                            SpaceList(uiState, recent, documentCounts, onOpenSpace, onOpenDocument, onAcceptInvitation, onDeclineInvitation)
                         }
                         if (uiState.join == JoinState.Joining) {
                             val joining = stringResource(R.string.feature_family_joining)
@@ -327,6 +334,7 @@ internal fun SpacesScreen(
 private fun SpaceList(
     state: SpacesUiState.Ready,
     recent: List<Document>,
+    documentCounts: Map<String, Int>,
     onOpenSpace: (String) -> Unit,
     onOpenDocument: (spaceId: String, documentId: String) -> Unit,
     onAcceptInvitation: (String) -> Unit,
@@ -343,7 +351,7 @@ private fun SpaceList(
             InvitationCard(space, onAccept = { onAcceptInvitation(space.id) }, onDecline = { onDeclineInvitation(space.id) })
         }
         items(state.spaces, key = { it.id }) { space ->
-            SpaceDossier(space, onClick = { onOpenSpace(space.id) }, modifier = Modifier.animateItem())
+            SpaceDossier(space, documentCounts[space.id], onClick = { onOpenSpace(space.id) }, modifier = Modifier.animateItem())
         }
         if (recentHere.isNotEmpty()) {
             item("recent") { GroupHeader(stringResource(R.string.feature_family_recent)) }
@@ -392,10 +400,11 @@ private val JoinResult.message: Int
 
 /**
  * A family's dossier, closed: a pressboard cover with its spine, the elastic bands over its right
- * corners, and a white label window with the family's name.
+ * corners, and a white label window with the family's name, its members and, when the phone shows
+ * it, how many documents ([count]) this member may see inside.
  */
 @Composable
-private fun SpaceDossier(space: Space, onClick: () -> Unit, modifier: Modifier = Modifier) {
+private fun SpaceDossier(space: Space, count: Int?, onClick: () -> Unit, modifier: Modifier = Modifier) {
     val board = pressboardColors()
     val touch = remember { MutableInteractionSource() }
     Row(
@@ -426,7 +435,10 @@ private fun SpaceDossier(space: Space, onClick: () -> Unit, modifier: Modifier =
         ) {
             Text(space.name, style = MaterialTheme.typography.titleLarge, maxLines = 2, overflow = TextOverflow.Ellipsis)
             Text(
-                pluralStringResource(R.plurals.feature_family_member_count, space.members.size, space.members.size),
+                listOfNotNull(
+                    pluralStringResource(R.plurals.feature_family_member_count, space.members.size, space.members.size),
+                    count?.let { pluralStringResource(R.plurals.feature_family_document_count, it, it) },
+                ).joinToString(" · "),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 maxLines = 1,
@@ -489,6 +501,7 @@ private fun SpacesScreenPreview() {
             snackbarHostState = SnackbarHostState(),
             onOpenSpace = {},
             recent = listOf(Document("d1", "1", "u2", "Passport", DocumentKind.FILE, DocumentDetails("identity"))),
+            documentCounts = mapOf("1" to 12),
             onCreateSpace = {},
             onJoinWithCode = {},
             onJoinShown = {},

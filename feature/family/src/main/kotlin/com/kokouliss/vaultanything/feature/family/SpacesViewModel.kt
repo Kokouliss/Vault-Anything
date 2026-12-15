@@ -20,6 +20,7 @@ import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -79,6 +80,20 @@ internal class SpacesViewModel @Inject constructor(
             }.catch { emit(SpacesUiState.Error) }
         }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), SpacesUiState.Loading)
+
+    /**
+     * How many documents this member may see in each of their spaces, by space id: everyone's for
+     * an adult, their own for a child. Nothing while the spaces cannot be read.
+     */
+    val documentCounts: Flow<Map<String, Int>> = combine(authRepository.currentUser, spaceRepository.observeSpaces()) { user, spaces -> user to spaces }
+        .flatMapLatest { (user, spaces) ->
+            if (user == null || spaces.isEmpty()) {
+                flowOf(emptyMap())
+            } else {
+                combine(spaces.map { space -> documentRepository.observeDocuments(space.id, user.id, space.isAdult(user.id)).map { space.id to it.size } }) { it.toMap() }
+            }
+        }
+        .catch { emit(emptyMap()) }
 
     /**
      * Of [refs], the documents last opened on this phone, the ones that still exist and this member

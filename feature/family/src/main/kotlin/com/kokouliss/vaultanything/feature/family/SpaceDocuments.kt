@@ -3,6 +3,7 @@ package com.kokouliss.vaultanything.feature.family
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -17,7 +18,10 @@ import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material3.AssistChip
 import androidx.compose.material3.Card
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
@@ -30,6 +34,10 @@ import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -76,6 +84,8 @@ internal fun Documents(
     onSearch: (String) -> Unit,
     onUnlock: (ownerId: String) -> Unit,
     timeline: Boolean = false,
+    onGroupBy: (String?) -> Unit = {},
+    onGroupDescending: (Boolean) -> Unit = {},
 ) {
     val members = state.visibleMembers
     val names = members.associate { it.id to it.name }
@@ -107,7 +117,12 @@ internal fun Documents(
             verticalArrangement = Arrangement.spacedBy(DsSpace.space8),
         ) {
             if (!timeline) {
-                item("categories") { Categories(state, onShowCategory, onShowFavorites) }
+                item("categories") {
+                    Column(verticalArrangement = Arrangement.spacedBy(DsSpace.space8)) {
+                        Categories(state, onShowCategory, onShowFavorites)
+                        if (state.groupFields.isNotEmpty()) GroupBy(state, onGroupBy, onGroupDescending)
+                    }
+                }
                 if (state.expiring.isNotEmpty()) {
                     item("expiring") { ExpiringCard(state.expiring, state.today, names, onOpenDocument) }
                 }
@@ -128,10 +143,8 @@ internal fun Documents(
                     )
                 }
             }
-            if (timeline) {
-                timeline(shown, state.today, names.takeIf { members.size > 1 }.orEmpty(), locale, ownerColor, onOpenDocument)
-            } else {
-                items(shown, key = { it.id }) { document ->
+            val sheets: LazyListScope.(List<Document>) -> Unit = { documents ->
+                items(documents, key = { it.id }) { document ->
                     DocumentSheet(
                         document = document,
                         ownerName = names[document.ownerId].takeIf { members.size > 1 },
@@ -142,8 +155,70 @@ internal fun Documents(
                     )
                 }
             }
+            val groups = if (timeline) null else state.groups
+            when {
+                timeline -> timeline(shown, state.today, names.takeIf { members.size > 1 }.orEmpty(), locale, ownerColor, onOpenDocument)
+                groups != null -> groups.forEach { group ->
+                    item("group:${group.value}") {
+                        GroupHeader(group.value ?: stringResource(R.string.feature_family_group_without, fieldLabel(state.filter.groupBy.orEmpty())))
+                    }
+                    sheets(group.documents)
+                }
+                else -> sheets(shown)
+            }
         }
     }
+}
+
+/** A field of the chosen category to group its documents by, and which way the groups go. */
+@Composable
+private fun GroupBy(state: SpaceDetailUiState.Ready, onGroupBy: (String?) -> Unit, onGroupDescending: (Boolean) -> Unit) {
+    var expanded by remember { mutableStateOf(false) }
+    val field = state.filter.groupBy
+    Row(horizontalArrangement = Arrangement.spacedBy(DsSpace.space8), verticalAlignment = Alignment.CenterVertically) {
+        Box {
+            AssistChip(
+                onClick = { expanded = true },
+                label = { Text(if (field == null) stringResource(R.string.feature_family_group_by) else stringResource(R.string.feature_family_group_by_field, fieldLabel(field))) },
+                trailingIcon = { AppIcon(AppIcons.ArrowDropDown, null, Modifier.size(DsSpace.sizeIconSm)) },
+            )
+            DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
+                DropdownMenuItem(
+                    text = { Text(stringResource(R.string.feature_family_group_none)) },
+                    onClick = {
+                        expanded = false
+                        onGroupBy(null)
+                    },
+                )
+                state.groupFields.forEach { candidate ->
+                    DropdownMenuItem(
+                        text = { Text(fieldLabel(candidate)) },
+                        onClick = {
+                            expanded = false
+                            onGroupBy(candidate)
+                        },
+                    )
+                }
+            }
+        }
+        if (field != null) {
+            Choice(stringResource(R.string.feature_family_descending), state.filter.groupDescending) { onGroupDescending(!state.filter.groupDescending) }
+        }
+    }
+}
+
+/** A heading over a run of documents, on the page's colour so it can stay at the top while they scroll under it. */
+@Composable
+internal fun GroupHeader(text: String) {
+    Text(
+        text,
+        Modifier
+            .fillMaxWidth()
+            .background(MaterialTheme.colorScheme.surfaceContainerLow)
+            .padding(vertical = DsSpace.space8)
+            .semantics { heading() },
+        style = MaterialTheme.typography.titleMedium,
+    )
 }
 
 /** Whose pages: everyone's, then a divider per person in their colour. Only for an adult, who sees more than their own. */

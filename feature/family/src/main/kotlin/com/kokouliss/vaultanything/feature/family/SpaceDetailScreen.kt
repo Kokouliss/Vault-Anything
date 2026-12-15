@@ -167,6 +167,8 @@ internal fun SpaceDetailRoute(
         onAddDocument = onAddDocument,
         onShowMember = viewModel::showMember,
         onShowCategory = viewModel::showCategory,
+        onGroupBy = viewModel::groupBy,
+        onGroupDescending = viewModel::setGroupDescending,
         onShowFavorites = viewModel::showFavorites,
         onSearch = viewModel::search,
         onRenameSpace = viewModel::renameSpace,
@@ -279,6 +281,8 @@ internal fun SpaceDetailScreen(
     onAddDocument: (ownerId: String) -> Unit,
     onShowMember: (memberId: String?) -> Unit,
     onShowCategory: (String?) -> Unit,
+    onGroupBy: (String?) -> Unit,
+    onGroupDescending: (Boolean) -> Unit,
     onShowFavorites: () -> Unit,
     onSearch: (String) -> Unit,
     onRenameSpace: (String) -> Unit,
@@ -371,7 +375,7 @@ internal fun SpaceDetailScreen(
                         }
                     }
                 } else {
-                    Documents(ready, onOpenDocument, onShowMember, onShowCategory, onShowFavorites, onSearch, onUnlock, timeline = showTimeline)
+                    Documents(ready, onOpenDocument, onShowMember, onShowCategory, onShowFavorites, onSearch, onUnlock, timeline = showTimeline, onGroupBy = onGroupBy, onGroupDescending = onGroupDescending)
                 }
             }
         }
@@ -566,6 +570,54 @@ internal fun Hint(text: String) {
     Text(text, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
 }
 
+/** One category's documents grouped by what they say for one of its fields, in order of that. */
+@PreviewLightDark
+@Composable
+private fun SpaceGroupedPreview() {
+    val today = 20_000L
+    VaultAnythingTheme {
+        SpaceDetailScreen(
+            uiState = SpaceDetailUiState.Ready(
+                space = Space(id = "1", name = "Our family", ownerId = "u1", inviteCode = "ABCD2345", members = listOf(Member("u1", "Panos", MemberRole.ADULT)), invitedEmails = emptyList()),
+                currentUserId = "u1",
+                allDocuments = listOf(
+                    Document("b1", "1", "u1", "Electricity, March", DocumentKind.FILE, DocumentDetails("finance", fields = mapOf("amount" to "120", "payee" to "DEI"))),
+                    Document("b2", "1", "u1", "Water", DocumentKind.FILE, DocumentDetails("finance", fields = mapOf("amount" to "95"))),
+                    Document("b3", "1", "u1", "Internet", DocumentKind.FILE, DocumentDetails("finance")),
+                ),
+                filter = DocumentFilter(category = "finance", groupBy = "amount"),
+                today = today,
+            ),
+            snackbarHostState = SnackbarHostState(),
+            onBack = {},
+            onOpenDocument = {},
+            onAddDocument = {},
+            onShowMember = {},
+            onShowCategory = {},
+            onGroupBy = {},
+            onGroupDescending = {},
+            onShowFavorites = {},
+            onSearch = {},
+            onRenameSpace = {},
+            onOpenCategories = {},
+            onShareCode = {},
+            onResetCode = {},
+            onInviteEmail = {},
+            onCancelEmailInvite = {},
+            onSetRole = { _, _ -> },
+            onSetBirthday = { _, _ -> },
+            onRemoveMember = {},
+            onLeaveSpace = {},
+            onDeleteSpace = {},
+            onUnlock = {},
+            onSetAllLocked = {},
+            onResetPin = {},
+            onOpenActivity = {},
+            onExport = {},
+        )
+    }
+}
+
 @Preview(locale = "el")
 @PreviewLightDark
 @Composable
@@ -596,6 +648,8 @@ private fun SpaceDetailScreenPreview() {
             onAddDocument = {},
             onShowMember = {},
             onShowCategory = {},
+            onGroupBy = {},
+            onGroupDescending = {},
             onShowFavorites = {},
             onSearch = {},
             onRenameSpace = {},

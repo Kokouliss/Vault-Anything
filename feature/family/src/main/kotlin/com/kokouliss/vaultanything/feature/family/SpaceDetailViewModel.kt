@@ -334,6 +334,21 @@ internal class SpaceDetailViewModel @AssistedInject constructor(
         viewModelScope.launch { spaceRepository.removeMember(space, memberId) }
     }
 
+    /**
+     * Writes the thumbnails and page counts of the file documents this member may manage anew, from
+     * their files. Null when the space is not here yet; else how many could not be done.
+     */
+    suspend fun refreshThumbnails(onProgress: (done: Int, total: Int) -> Unit): Int? {
+        val state = uiState.value as? SpaceDetailUiState.Ready ?: return null
+        val wanted = state.allDocuments.filter { it.kind.hasFile && it.isUploaded && state.canDelete(it.id) }
+        var failed = 0
+        wanted.forEachIndexed { index, document ->
+            if (!documentRepository.refreshThumbnail(document)) failed++
+            onProgress(index + 1, wanted.size)
+        }
+        return failed
+    }
+
     fun resetInviteCode() {
         val space = readySpace ?: return
         viewModelScope.launch { spaceRepository.resetInviteCode(space) }

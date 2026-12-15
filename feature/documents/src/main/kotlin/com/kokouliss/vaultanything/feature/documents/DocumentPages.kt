@@ -6,6 +6,9 @@ import android.graphics.ImageDecoder
 import android.graphics.pdf.PdfRenderer
 import android.os.ParcelFileDescriptor
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.gestures.rememberTransformableState
+import androidx.compose.foundation.gestures.transformable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
@@ -21,16 +24,25 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.IntSize
 import androidx.core.graphics.createBitmap
 import com.kokouliss.vaultanything.core.ui.component.AppIcon
 import com.kokouliss.vaultanything.core.ui.component.AppIcons
@@ -124,21 +136,22 @@ internal fun PageSwiper(
 ) {
     val count = pages.count
     val pager = rememberPagerState { count }
+    // The page pinched larger, if any: while it is, a drag pans it instead of turning the page.
+    var zoomedPage by remember { mutableStateOf<Int?>(null) }
     LaunchedEffect(pages, showPage) { showPage?.let { pager.scrollToPage(it.coerceIn(0, count - 1)) } }
     Column(modifier, verticalArrangement = Arrangement.spacedBy(DsSpace.space8)) {
-        BoxWithConstraints(Modifier.fillMaxWidth().weight(1f)) {
+        BoxWithConstraints(Modifier.fillMaxWidth().weight(1f).clipToBounds()) {
             val width = with(LocalDensity.current) { maxWidth.roundToPx() }.coerceAtMost(MAX_PAGE_WIDTH)
-            HorizontalPager(pager, Modifier.fillMaxSize(), pageSpacing = DsSpace.space8) { index ->
+            HorizontalPager(pager, Modifier.fillMaxSize(), pageSpacing = DsSpace.space8, userScrollEnabled = zoomedPage != pager.currentPage) { index ->
                 val picture by produceState<ImageBitmap?>(null, pages, index, width) {
                     value = withContext(Dispatchers.IO) { pages.draw(index, width)?.asImageBitmap() }
                 }
+                DisposableEffect(index) { onDispose { if (zoomedPage == index) zoomedPage = null } }
                 picture?.let {
-                    Image(
+                    ZoomablePage(
                         it,
                         contentDescription = if (count > 1) stringResource(R.string.feature_documents_page_of, index + 1, count) else null,
-                        modifier = Modifier.fillMaxSize(),
-                        contentScale = ContentScale.Fit,
-                        alignment = Alignment.Center,
+                        onZoomChange = { zoomed -> if (zoomed) zoomedPage = index else if (zoomedPage == index) zoomedPage = null },
                     )
                 }
             }
@@ -168,6 +181,61 @@ internal fun PageSwiper(
             )
         }
     }
+}
+
+/** The most a page is pinched larger than it fits. */
+private const val MAX_ZOOM = 4f
+
+/** What a double tap zooms to; the second double tap fits the page again. */
+private const val DOUBLE_TAP_ZOOM = 2.5f
+
+/**
+ * One page, fitted to its box, that a pinch makes larger and a drag then pans, kept inside the
+ * box; a double tap zooms in on the spot, or fits it again. [onZoomChange] says when it is larger
+ * than it fits, so the pager stops turning pages under a pan.
+ */
+@Composable
+private fun ZoomablePage(picture: ImageBitmap, contentDescription: String?, onZoomChange: (Boolean) -> Unit) {
+    var scale by remember { mutableFloatStateOf(1f) }
+    var offset by remember { mutableStateOf(Offset.Zero) }
+    var size by remember { mutableStateOf(IntSize.Zero) }
+    fun set(newScale: Float, wanted: Offset) {
+        scale = newScale
+        offset = panInBox(wanted, newScale, size)
+        onZoomChange(newScale > 1f)
+    }
+    val transform = rememberTransformableState { zoom, pan, _ -> set((scale * zoom).coerceIn(1f, MAX_ZOOM), offset + pan) }
+    Image(
+        picture,
+        contentDescription = contentDescription,
+        modifier = Modifier
+            .fillMaxSize()
+            .onSizeChanged { size = it }
+            .pointerInput(Unit) {
+                detectTapGestures(onDoubleTap = { tap ->
+                    // Zooms in around the tapped spot: the spot stays under the finger.
+                    val centre = Offset(size.width / 2f, size.height / 2f)
+                    if (scale > 1f) set(1f, Offset.Zero) else set(DOUBLE_TAP_ZOOM, (centre - tap) * (DOUBLE_TAP_ZOOM - 1))
+                })
+            }
+            .transformable(transform, canPan = { scale > 1f })
+            .graphicsLayer {
+                scaleX = scale
+                scaleY = scale
+                translationX = offset.x
+                translationY = offset.y
+            },
+        contentScale = ContentScale.Fit,
+        alignment = Alignment.Center,
+    )
+}
+
+/** Where a page scaled by [scale] in a box of [size] may sit when it wants to be at [wanted]: it never leaves the box, and fits it again at 1. */
+internal fun panInBox(wanted: Offset, scale: Float, size: IntSize): Offset {
+    if (scale <= 1f) return Offset.Zero
+    val maxX = size.width * (scale - 1) / 2
+    val maxY = size.height * (scale - 1) / 2
+    return Offset(wanted.x.coerceIn(-maxX, maxX), wanted.y.coerceIn(-maxY, maxY))
 }
 
 /** Blocking. The picture at [path], at most [width] pixels wide, turned the way the camera held it. */

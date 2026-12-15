@@ -165,6 +165,9 @@ internal sealed interface SpaceDetailUiState {
     }
 }
 
+/** What a share of several documents found on this phone: [paths] to send, and how many files could not be had. */
+internal data class FetchedFiles(val paths: List<String>, val missing: Int)
+
 @HiltViewModel(assistedFactory = SpaceDetailViewModel.Factory::class)
 internal class SpaceDetailViewModel @AssistedInject constructor(
     @Assisted private val key: SpaceDetailKey,
@@ -319,6 +322,17 @@ internal class SpaceDetailViewModel @AssistedInject constructor(
     fun deleteSpace() {
         val space = readySpace ?: return
         viewModelScope.launch { spaceRepository.deleteSpace(space) }
+    }
+
+    /**
+     * The files of the documents picked out, on this phone, for a share of them all: a path for each
+     * that has a file and could be fetched, in the order of the list. Links and notes have none.
+     */
+    suspend fun fetchFiles(ids: Set<String>): FetchedFiles {
+        val ready = uiState.value as? SpaceDetailUiState.Ready ?: return FetchedFiles(emptyList(), 0)
+        val wanted = ready.allDocuments.filter { it.id in ids && it.kind.hasFile && it.isUploaded }
+        val paths = wanted.mapNotNull { documentRepository.fetchFile(it) }
+        return FetchedFiles(paths, wanted.size - paths.size)
     }
 
     /** Removes the documents picked out, skipping any this member may not delete. */

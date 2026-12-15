@@ -95,6 +95,12 @@
     <string name="feature_family_view_grid">Πλέγμα</string>
     <string name="feature_family_selected">Επιλεγμένο</string>
     <string name="feature_family_clear_selection">Καθαρισμός επιλογής</string>
+    <string name="feature_family_share_selected">Κοινοποίηση</string>
+    <string name="feature_family_no_app">Καμία εφαρμογή στο τηλέφωνο δεν δέχεται αυτά τα αρχεία.</string>
+    <plurals name="feature_family_share_missing">
+        <item quantity="one">%d αρχείο δεν μπόρεσε να ληφθεί και μένει πίσω.</item>
+        <item quantity="other">%d αρχεία δεν μπόρεσαν να ληφθούν και μένουν πίσω.</item>
+    </plurals>
     <string name="feature_family_delete_documents_text">Αφαιρούνται για όλα τα μέλη. Δεν μπορεί να αναιρεθεί.</string>
     <plurals name="feature_family_selected_count">
         <item quantity="one">%d επιλεγμένο</item>

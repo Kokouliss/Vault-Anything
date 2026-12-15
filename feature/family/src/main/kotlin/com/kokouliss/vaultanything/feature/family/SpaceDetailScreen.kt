@@ -1,7 +1,10 @@
 package com.kokouliss.vaultanything.feature.family
 
+import android.content.ActivityNotFoundException
+import android.content.Context
 import android.content.Intent
 import android.provider.DocumentsContract
+import android.webkit.MimeTypeMap
 import android.widget.Toast
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.LocalActivity
@@ -17,6 +20,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
@@ -26,6 +31,7 @@ import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
@@ -40,23 +46,15 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
-import androidx.compose.foundation.selection.selectable
-import androidx.compose.foundation.selection.selectableGroup
-import androidx.compose.material3.RadioButton
-import androidx.compose.ui.platform.LocalContext
-import com.kokouliss.vaultanything.core.ui.settings.ListStyle
-import com.kokouliss.vaultanything.core.ui.settings.SheetSettings
-import com.kokouliss.vaultanything.core.ui.settings.saveSheetSettings
-import com.kokouliss.vaultanything.core.ui.settings.sheetSettings
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
@@ -66,12 +64,13 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
+import androidx.core.content.FileProvider
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.kokouliss.vaultanything.core.domain.model.Document
-import com.kokouliss.vaultanything.core.domain.model.DocumentSort
-import com.kokouliss.vaultanything.core.domain.model.DocumentType
 import com.kokouliss.vaultanything.core.domain.model.DocumentDetails
 import com.kokouliss.vaultanything.core.domain.model.DocumentKind
+import com.kokouliss.vaultanything.core.domain.model.DocumentSort
+import com.kokouliss.vaultanything.core.domain.model.DocumentType
 import com.kokouliss.vaultanything.core.domain.model.InviteCode
 import com.kokouliss.vaultanything.core.domain.model.Member
 import com.kokouliss.vaultanything.core.domain.model.Role as MemberRole
@@ -95,9 +94,14 @@ import com.kokouliss.vaultanything.core.ui.component.categoryLabel
 import com.kokouliss.vaultanything.core.ui.component.confirmWithDeviceLock
 import com.kokouliss.vaultanything.core.ui.component.destructiveMenuItemColors
 import com.kokouliss.vaultanything.core.ui.component.pageWidth
+import com.kokouliss.vaultanything.core.ui.settings.ListStyle
+import com.kokouliss.vaultanything.core.ui.settings.SheetSettings
+import com.kokouliss.vaultanything.core.ui.settings.saveSheetSettings
+import com.kokouliss.vaultanything.core.ui.settings.sheetSettings
 import com.kokouliss.vaultanything.core.ui.theme.VaultAnythingTheme
 import com.kokouliss.vaultanything.core.ui.theme.toHex
 import ds.tokens.DsSpace
+import java.io.File
 import java.io.IOException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
@@ -131,6 +135,8 @@ internal fun SpaceDetailRoute(
     val unlockPrompt = stringResource(R.string.feature_family_unlock_prompt)
     // The export under way: documents done so far, and the job to cancel it.
     var exported by remember { mutableStateOf<Int?>(null) }
+    // Files of a selection on their way to the share sheet.
+    var sharing by remember { mutableStateOf(false) }
     var exportJob by remember { mutableStateOf<Job?>(null) }
     val exportTo = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/zip")) { uri ->
         if (uri == null) return@rememberLauncherForActivityResult
@@ -207,6 +213,18 @@ internal fun SpaceDetailRoute(
         onLeaveSpace = viewModel::leaveSpace,
         onDeleteSpace = viewModel::deleteSpace,
         onDeleteDocuments = viewModel::deleteDocuments,
+        onShareDocuments = { ids ->
+            if (sharing) return@SpaceDetailScreen
+            scope.launch {
+                sharing = true
+                val fetched = viewModel.fetchFiles(ids)
+                sharing = false
+                if (fetched.missing > 0) {
+                    Toast.makeText(context, resources.getQuantityString(R.plurals.feature_family_share_missing, fetched.missing, fetched.missing), Toast.LENGTH_LONG).show()
+                }
+                if (fetched.paths.isNotEmpty()) context.shareFiles(fetched.paths)
+            }
+        },
         // One's own open with the phone's own check first, when it has one; the PIN otherwise.
         onUnlock = { ownerId ->
             pinResult = null
@@ -318,6 +336,7 @@ internal fun SpaceDetailScreen(
     onDeleteSpace: () -> Unit,
     /** Removes the documents picked out, for every member. */
     onDeleteDocuments: (Set<String>) -> Unit,
+    onShareDocuments: (Set<String>) -> Unit = {},
     /** Asks for the PIN of [ownerId], one's own or another member's, to show their locked documents. */
     onUnlock: (ownerId: String) -> Unit,
     onSetAllLocked: (Boolean) -> Unit,
@@ -355,6 +374,15 @@ internal fun SpaceDetailScreen(
                         IconButton(onClick = { selected = emptySet() }) { AppIcon(AppIcons.Close, stringResource(R.string.feature_family_clear_selection)) }
                     },
                     actions = {
+                        // Every file picked out goes to one share sheet; links and notes have none to send.
+                        val shareable = ready?.allDocuments?.any { it.id in selected && it.kind.hasFile && it.isUploaded } == true
+                        IconButton(
+                            onClick = {
+                                onShareDocuments(selected)
+                                selected = emptySet()
+                            },
+                            enabled = shareable,
+                        ) { AppIcon(AppIcons.Share, stringResource(R.string.feature_family_share_selected)) }
                         IconButton(onClick = { dialog = SpaceDialog.DeleteDocuments }, enabled = ready != null && selected.all { ready.canDelete(it) }) {
                             AppIcon(AppIcons.Delete, stringResource(CoreR.string.core_ui_delete))
                         }
@@ -823,5 +851,20 @@ private fun SpaceGridPreview() {
             onExport = {},
             initialSheets = SheetSettings(style = ListStyle.GRID),
         )
+    }
+}
+
+/** Hands the files at [paths] to another app together, as one share. */
+private fun Context.shareFiles(paths: List<String>) {
+    val uris = paths.map { FileProvider.getUriForFile(this, "$packageName.fileprovider", File(it)) }
+    val types = paths.map { MimeTypeMap.getSingleton().getMimeTypeFromExtension(it.substringAfterLast('.', "").lowercase()) ?: "application/octet-stream" }.toSet()
+    val send = Intent(Intent.ACTION_SEND_MULTIPLE)
+        .setType(types.singleOrNull() ?: "*/*")
+        .putParcelableArrayListExtra(Intent.EXTRA_STREAM, ArrayList(uris))
+        .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+    try {
+        startActivity(Intent.createChooser(send, null))
+    } catch (e: ActivityNotFoundException) {
+        Toast.makeText(this, R.string.feature_family_no_app, Toast.LENGTH_SHORT).show()
     }
 }

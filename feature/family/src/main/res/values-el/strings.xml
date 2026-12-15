@@ -131,8 +131,7 @@
     <string name="feature_family_pin_reset_done">%1$s έχει νέο PIN.</string>
     <string name="feature_family_activity">Δραστηριότητα</string>
     <string name="feature_family_categories">Κατηγορίες</string>
-    <string name="feature_family_categories_hint">Κάθε έγγραφο σε αυτόν τον χώρο διαλέγει κατηγορία από αυτή τη λίστα. Όταν μια κατηγορία βγει από τη λίστα, τα έγγραφα που την έχουν μένουν όπως είναι. Μια κατηγορία που είναι κλειστή κρατά τα έγγραφά της παράμερα· η αναζήτηση τα βρίσκει ακόμα.</string>
-    <string name="feature_family_show_category">Εμφάνιση: %1$s</string>
+    <string name="feature_family_categories_hint">Κάθε έγγραφο σε αυτόν τον χώρο διαλέγει κατηγορία από αυτή τη λίστα. Πάτα μια κατηγορία για να την αλλάξεις, σύρε τη λαβή της για να τη μετακινήσεις. Μια κατηγορία που είναι κλειστή κρατά τα έγγραφά της παράμερα· η αναζήτηση τα βρίσκει ακόμα. Όταν μια κατηγορία βγει από τη λίστα, τα έγγραφά της μένουν όπως είναι.</string>
     <string name="feature_family_tasks_done">%1$d/%2$d έγιναν</string>
     <string name="feature_family_all_of">Όλα: %1$s</string>
     <string name="feature_family_icon">Εικονίδιο</string>
@@ -164,8 +163,15 @@
     <string name="feature_family_add_category">Προσθήκη</string>
     <string name="feature_family_remove_category">Αφαίρεση: %1$s</string>
     <string name="feature_family_categories_full">Έως %1$d κατηγορίες</string>
-    <string name="feature_family_fields">Πεδία: %1$s</string>
-    <string name="feature_family_fields_example">Ποσό, Αριθμός</string>
+    <string name="feature_family_edit_category">Επεξεργασία: %1$s</string>
+    <string name="feature_family_hidden">Κρυφή</string>
+    <string name="feature_family_fields_title">Πεδία</string>
+    <string name="feature_family_fields_hint">Τι ρωτά ένα έγγραφο αυτής της κατηγορίας, με αυτή τη σειρά.</string>
+    <string name="feature_family_add_field">Προσθήκη πεδίου</string>
+    <string name="feature_family_fields_full">Έως %1$d πεδία</string>
+    <string name="feature_family_place">Θέση</string>
+    <string name="feature_family_shown_on_page">Εμφανίζεται στη σελίδα του χώρου</string>
+    <string name="feature_family_remove_from_list">Αφαίρεση από τη λίστα</string>
     <string name="feature_family_activity_empty_title">Τίποτα ακόμη</string>
     <string name="feature_family_activity_empty_body">Ποιος πρόσθεσε, άνοιξε ή διέγραψε ένα έγγραφο φαίνεται εδώ, για τους ενήλικες του χώρου.</string>
     <string name="feature_family_activity_added">%1$s πρόσθεσε: %2$s</string>
@@ -218,5 +224,9 @@
     <plurals name="feature_family_document_count">
         <item quantity="one">%d έγγραφο</item>
         <item quantity="other">%d έγγραφα</item>
+    </plurals>
+    <plurals name="feature_family_field_count">
+        <item quantity="one">%d πεδίο</item>
+        <item quantity="other">%d πεδία</item>
     </plurals>
 </resources>

@@ -131,8 +131,7 @@
     <string name="feature_family_pin_reset_done">%1$s has a new PIN.</string>
     <string name="feature_family_activity">Activity</string>
     <string name="feature_family_categories">Categories</string>
-    <string name="feature_family_categories_hint">Every document in this space picks its category from this list. Taking a category off the list leaves the documents that have it as they are. A category switched off keeps its documents out of the way; search still finds them.</string>
-    <string name="feature_family_show_category">Show %1$s</string>
+    <string name="feature_family_categories_hint">Every document in this space picks its category from this list. Tap a category to change it, drag its handle to move it. A category switched off keeps its documents out of the way; search still finds them. Taking one off the list leaves its documents as they are.</string>
     <string name="feature_family_tasks_done">%1$d/%2$d done</string>
     <string name="feature_family_all_of">All of %1$s</string>
     <string name="feature_family_icon">Icon</string>
@@ -164,8 +163,15 @@
     <string name="feature_family_add_category">Add</string>
     <string name="feature_family_remove_category">Remove %1$s</string>
     <string name="feature_family_categories_full">Up to %1$d categories</string>
-    <string name="feature_family_fields">Fields of %1$s</string>
-    <string name="feature_family_fields_example">Amount, Number</string>
+    <string name="feature_family_edit_category">Edit %1$s</string>
+    <string name="feature_family_hidden">Hidden</string>
+    <string name="feature_family_fields_title">Fields</string>
+    <string name="feature_family_fields_hint">What a document of this category asks for, in this order.</string>
+    <string name="feature_family_add_field">Add a field</string>
+    <string name="feature_family_fields_full">Up to %1$d fields</string>
+    <string name="feature_family_place">Place</string>
+    <string name="feature_family_shown_on_page">Shown on the space page</string>
+    <string name="feature_family_remove_from_list">Remove from the list</string>
     <string name="feature_family_activity_empty_title">Nothing yet</string>
     <string name="feature_family_activity_empty_body">Who added, opened or deleted a document shows up here, for the adults of the space.</string>
     <string name="feature_family_activity_added">%1$s added %2$s</string>
@@ -218,5 +224,9 @@
     <plurals name="feature_family_document_count">
         <item quantity="one">%d document</item>
         <item quantity="other">%d documents</item>
+    </plurals>
+    <plurals name="feature_family_field_count">
+        <item quantity="one">%d field</item>
+        <item quantity="other">%d fields</item>
     </plurals>
 </resources>

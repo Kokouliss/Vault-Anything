@@ -122,6 +122,7 @@ import com.kokouliss.vaultanything.core.ui.component.categoryLabel
 import com.kokouliss.vaultanything.core.ui.component.fieldLabel
 import com.kokouliss.vaultanything.core.ui.component.confirmWithDeviceLock
 import com.kokouliss.vaultanything.core.ui.component.destructiveMenuItemColors
+import com.kokouliss.vaultanything.core.ui.settings.pdfOutside
 import com.kokouliss.vaultanything.core.ui.component.expiryLabel
 import com.kokouliss.vaultanything.core.ui.component.icon
 import com.kokouliss.vaultanything.core.ui.component.pageWidth
@@ -205,7 +206,9 @@ internal fun DocumentDetailRoute(
     // The pages to swipe through: the file comes to the phone as the page opens, as it would for Open.
     var file by remember { mutableStateOf<String?>(null) }
     val shownDocument = (uiState as? DocumentDetailUiState.Ready)?.takeIf { !it.isSealed }?.document
-    val hasPages = shownDocument != null && shownDocument.isUploaded && shownDocument.hasPages
+    // A phone set to open PDFs outside keeps the first page's picture and leaves the pages to Open.
+    val pdfOutside = remember { pdfOutside(context) }
+    val hasPages = shownDocument != null && shownDocument.isUploaded && shownDocument.hasPages && !(pdfOutside && shownDocument.mimeType == "application/pdf")
     // A text file is read on the page too, up to a point.
     val showsFile = hasPages || (shownDocument != null && shownDocument.isUploaded && shownDocument.isText)
     // The size changes when pages were added or taken out: the file is fetched anew.

@@ -74,7 +74,9 @@ import com.kokouliss.vaultanything.core.ui.settings.PictureSize
 import com.kokouliss.vaultanything.core.ui.settings.SheetSettings
 import com.kokouliss.vaultanything.core.ui.settings.saveSheetSettings
 import com.kokouliss.vaultanything.core.ui.settings.sheetSettings
+import com.kokouliss.vaultanything.core.ui.settings.pdfOutside
 import com.kokouliss.vaultanything.core.ui.settings.pictureSize
+import com.kokouliss.vaultanything.core.ui.settings.savePdfOutside
 import com.kokouliss.vaultanything.core.ui.settings.savePictureSize
 import com.kokouliss.vaultanything.core.ui.theme.VaultAnythingTheme
 import java.time.Instant
@@ -132,6 +134,7 @@ internal fun ProfileRoute(
     var nightMode by remember { mutableIntStateOf(AppCompatDelegate.getDefaultNightMode()) }
     var pictures by remember { mutableStateOf(pictureSize(context)) }
     var sheets by remember { mutableStateOf(sheetSettings(context)) }
+    var pdfsOutside by remember { mutableStateOf(pdfOutside(context)) }
     ProfileScreen(
         user = user,
         // Not observed: choosing a language restarts the activity, which reads this again.
@@ -153,6 +156,11 @@ internal fun ProfileRoute(
         onSheetsChange = { settings ->
             sheets = settings
             saveSheetSettings(context, settings)
+        },
+        pdfOutside = pdfsOutside,
+        onPdfOutsideChange = { outside ->
+            pdfsOutside = outside
+            savePdfOutside(context, outside)
         },
         color = color,
         onColorChange = viewModel::setColor,
@@ -200,6 +208,8 @@ internal fun ProfileScreen(
     onPictureSizeChange: (PictureSize) -> Unit,
     sheets: SheetSettings,
     onSheetsChange: (SheetSettings) -> Unit,
+    pdfOutside: Boolean,
+    onPdfOutsideChange: (Boolean) -> Unit,
     color: String?,
     onColorChange: (String?) -> Unit,
     onSignOut: () -> Unit,
@@ -309,6 +319,13 @@ internal fun ProfileScreen(
                 options = listOf(false to stringResource(R.string.feature_auth_full), true to stringResource(R.string.feature_auth_one_line)),
                 selected = sheets.short,
                 onSelect = { onSheetsChange(sheets.copy(short = it)) },
+            )
+            // A PDF's pages drawn on its page, or left to the app that opens it.
+            ChoiceRow(
+                title = stringResource(R.string.feature_auth_pdf_pages),
+                options = listOf(false to stringResource(R.string.feature_auth_pdf_in_app), true to stringResource(R.string.feature_auth_pdf_outside)),
+                selected = pdfOutside,
+                onSelect = onPdfOutsideChange,
             )
             HorizontalDivider(Modifier.padding(top = DsSpace.space8))
 
@@ -767,6 +784,8 @@ private fun ProfileScreenPreview() {
             onPictureSizeChange = {},
             sheets = SheetSettings(),
             onSheetsChange = {},
+            pdfOutside = false,
+            onPdfOutsideChange = {},
             color = null,
             onColorChange = {},
             onSignOut = {},

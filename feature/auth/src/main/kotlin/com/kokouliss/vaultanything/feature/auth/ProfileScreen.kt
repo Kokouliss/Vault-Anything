@@ -90,7 +90,9 @@ import com.kokouliss.vaultanything.core.ui.settings.autoCrop
 import com.kokouliss.vaultanything.core.ui.settings.lockGrace
 import com.kokouliss.vaultanything.core.ui.settings.DEFAULT_RECENT_COUNT
 import com.kokouliss.vaultanything.core.ui.settings.RECENT_COUNTS
+import com.kokouliss.vaultanything.core.ui.settings.dossierCounts
 import com.kokouliss.vaultanything.core.ui.settings.pdfOutside
+import com.kokouliss.vaultanything.core.ui.settings.saveDossierCounts
 import com.kokouliss.vaultanything.core.ui.settings.recentCount
 import com.kokouliss.vaultanything.core.ui.settings.saveRecentCount
 import com.kokouliss.vaultanything.core.ui.settings.pictureSize
@@ -167,6 +169,7 @@ internal fun ProfileRoute(
     var sheets by remember { mutableStateOf(sheetSettings(context)) }
     var pdfsOutside by remember { mutableStateOf(pdfOutside(context)) }
     var recent by remember { mutableIntStateOf(recentCount(context)) }
+    var countsOnDossiers by remember { mutableStateOf(dossierCounts(context)) }
     var still by remember { mutableStateOf(animationsOff(context)) }
     var cropsByItself by remember { mutableStateOf(autoCrop(context)) }
     var locksApp by remember { mutableStateOf(appLock(context)) }
@@ -210,6 +213,11 @@ internal fun ProfileRoute(
         onRecentCountChange = { count ->
             recent = count
             saveRecentCount(context, count)
+        },
+        dossierCounts = countsOnDossiers,
+        onDossierCountsChange = { on ->
+            countsOnDossiers = on
+            saveDossierCounts(context, on)
         },
         autoCrop = cropsByItself,
         onAutoCropChange = { auto ->
@@ -289,6 +297,9 @@ internal fun ProfileScreen(
     /** How many of the documents last opened on this phone the home screen lists; 0 for none. */
     recentCount: Int,
     onRecentCountChange: (Int) -> Unit,
+    /** Whether each dossier on the home screen says how many documents it holds for this member. */
+    dossierCounts: Boolean,
+    onDossierCountsChange: (Boolean) -> Unit,
     autoCrop: Boolean,
     onAutoCropChange: (Boolean) -> Unit,
     appLock: Boolean,
@@ -441,6 +452,12 @@ internal fun ProfileScreen(
                 options = RECENT_COUNTS.map { it to if (it == 0) stringResource(R.string.feature_auth_recent_none) else it.toString() },
                 selected = recentCount,
                 onSelect = onRecentCountChange,
+            )
+            ChoiceRow(
+                title = stringResource(R.string.feature_auth_dossier_counts),
+                options = listOf(true to stringResource(R.string.feature_auth_shown), false to stringResource(R.string.feature_auth_hidden)),
+                selected = dossierCounts,
+                onSelect = onDossierCountsChange,
             )
             HorizontalDivider(Modifier.padding(top = DsSpace.space8))
 
@@ -1016,6 +1033,8 @@ private fun ProfileScreenPreview() {
             pdfOutside = false,
             recentCount = DEFAULT_RECENT_COUNT,
             onRecentCountChange = {},
+            dossierCounts = true,
+            onDossierCountsChange = {},
             onPdfOutsideChange = {},
             autoCrop = true,
             onAutoCropChange = {},

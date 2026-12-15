@@ -59,6 +59,7 @@ import com.kokouliss.vaultanything.core.ui.component.DividerTab
 import com.kokouliss.vaultanything.core.ui.component.DocumentThumbnail
 import com.kokouliss.vaultanything.core.ui.component.PersonStamp
 import com.kokouliss.vaultanything.core.ui.component.SheetCard
+import com.kokouliss.vaultanything.core.ui.component.categoryIcon
 import com.kokouliss.vaultanything.core.ui.component.categoryLabel
 import com.kokouliss.vaultanything.core.ui.component.fieldLabel
 import com.kokouliss.vaultanything.core.ui.component.expiryLabel
@@ -299,7 +300,9 @@ private fun Categories(state: SpaceDetailUiState.Ready, onShowCategory: (String?
             }, onClick = onShowFavorites)
         }
         items(state.chipCategories, key = { it }) { category ->
-            Choice(categoryLabel(category), state.chosenParent == category) { onShowCategory(if (state.chosenParent == category) null else category) }
+            Choice(categoryLabel(category), state.chosenParent == category, leading = { CategoryIcon(state.space.iconOf(category)) }) {
+                onShowCategory(if (state.chosenParent == category) null else category)
+            }
         }
     }
     val parent = state.chosenParent
@@ -307,13 +310,16 @@ private fun Categories(state: SpaceDetailUiState.Ready, onShowCategory: (String?
         LazyRow(Modifier.fillMaxWidth().padding(top = DsSpace.space8), horizontalArrangement = Arrangement.spacedBy(DsSpace.space8)) {
             item { Choice(stringResource(R.string.feature_family_all_of, categoryLabel(parent)), state.filter.category == parent) { onShowCategory(parent) } }
             items(state.childChips, key = { it }) { child ->
-                Choice(categoryLabel(child), state.filter.category == child) { onShowCategory(child) }
+                Choice(categoryLabel(child), state.filter.category == child, leading = { CategoryIcon(state.space.iconOf(child)) }) { onShowCategory(child) }
             }
         }
     }
 }
 
 /** A chip to choose with. The chosen one is in ink, so it is not told by a tint alone. */
+@Composable
+private fun CategoryIcon(key: String) = AppIcon(categoryIcon(key), null, Modifier.size(DsSpace.sizeIconSm))
+
 @Composable
 private fun Choice(label: String, selected: Boolean, leading: (@Composable () -> Unit)? = null, onClick: () -> Unit) {
     val colors = MaterialTheme.colorScheme

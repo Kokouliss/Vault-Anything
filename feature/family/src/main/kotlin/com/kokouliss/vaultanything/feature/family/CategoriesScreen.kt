@@ -1,6 +1,7 @@
 package com.kokouliss.vaultanything.feature.family
 
 import androidx.compose.foundation.gestures.detectDragGestures
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -62,6 +63,10 @@ import com.kokouliss.vaultanything.core.domain.model.folded
 import com.kokouliss.vaultanything.core.domain.repository.SpaceRepository
 import com.kokouliss.vaultanything.core.ui.component.AppIcon
 import com.kokouliss.vaultanything.core.ui.component.AppIcons
+import com.kokouliss.vaultanything.core.ui.component.CATEGORY_ICONS
+import com.kokouliss.vaultanything.core.ui.component.categoryIcon
+import com.kokouliss.vaultanything.core.ui.component.categoryIconName
+import com.kokouliss.vaultanything.core.domain.model.iconKeyOf
 import com.kokouliss.vaultanything.core.ui.component.BUILT_IN_FIELDS
 import com.kokouliss.vaultanything.core.ui.component.BackButton
 import com.kokouliss.vaultanything.core.ui.component.LoadingCrossfade
@@ -89,12 +94,13 @@ internal class CategoriesViewModel @AssistedInject constructor(
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
     /** An adult saves the whole page at once: the list in order, what each asks for, which are off, and which sit under which. */
-    fun save(categories: List<String>, fields: Map<String, List<String>>, hidden: List<String>, parents: Map<String, String>) {
+    fun save(categories: List<String>, fields: Map<String, List<String>>, hidden: List<String>, parents: Map<String, String>, icons: Map<String, String>) {
         viewModelScope.launch {
             spaceRepository.setCategories(key.spaceId, categories)
             spaceRepository.setCategoryFields(key.spaceId, fields)
             spaceRepository.setHiddenCategories(key.spaceId, hidden)
             spaceRepository.setCategoryParents(key.spaceId, parents)
+            spaceRepository.setCategoryIcons(key.spaceId, icons)
         }
     }
 
@@ -116,8 +122,9 @@ internal fun CategoriesRoute(viewModel: CategoriesViewModel, onBack: () -> Unit)
                 initialFields = loaded.categoryFields,
                 initialHidden = loaded.hiddenCategories,
                 initialParents = loaded.categoryParents,
-                onSave = { categories, fields, hidden, parents ->
-                    viewModel.save(categories, fields, hidden, parents)
+                initialIcons = loaded.categoryIcons,
+                onSave = { categories, fields, hidden, parents, icons ->
+                    viewModel.save(categories, fields, hidden, parents, icons)
                     onBack()
                 },
                 onBack = onBack,
@@ -137,12 +144,14 @@ internal fun CategoriesScreen(
     initialFields: Map<String, List<String>>,
     initialHidden: List<String>,
     initialParents: Map<String, String>,
-    onSave: (categories: List<String>, fields: Map<String, List<String>>, hidden: List<String>, parents: Map<String, String>) -> Unit,
+    initialIcons: Map<String, String>,
+    onSave: (categories: List<String>, fields: Map<String, List<String>>, hidden: List<String>, parents: Map<String, String>, icons: Map<String, String>) -> Unit,
     onBack: () -> Unit,
 ) {
     var items by rememberSaveable { mutableStateOf(initial) }
     var hidden by rememberSaveable { mutableStateOf(initialHidden) }
     var parents by rememberSaveable { mutableStateOf(initialParents) }
+    var icons by rememberSaveable { mutableStateOf(initialIcons) }
     // The built-in fields are typed and shown in the phone's language, and stored as their keys.
     val labels = BUILT_IN_FIELDS.mapValues { stringResource(it.value) }
     var fieldLines by rememberSaveable { mutableStateOf(initial.associateWith { category -> initialFields[category].orEmpty().joinToString(", ") { labels[it] ?: it } }) }
@@ -183,7 +192,7 @@ internal fun CategoriesScreen(
                         val fields = items.associateWith { category -> parseFields(fieldLines[category].orEmpty()).map { keyOf[it.folded()] ?: it } }
                         // A parent is on the list and top level itself; whatever no longer holds is dropped.
                         val kept = parents.filterKeys { it in items }.filterValues { it in items }.filter { (child, parent) -> child != parent }
-                        onSave(items, fields.filterValues { it.isNotEmpty() }, hidden.filter { it in items }, kept.filterValues { it !in kept.keys })
+                        onSave(items, fields.filterValues { it.isNotEmpty() }, hidden.filter { it in items }, kept.filterValues { it !in kept.keys }, icons.filterKeys { it in items })
                     }) { Text(stringResource(CoreR.string.core_ui_save)) }
                 },
             )
@@ -268,12 +277,14 @@ internal fun CategoriesScreen(
                         )
                         // Only a top-level category without children of its own can go under another, and only under a top-level one.
                         val candidates = items.filter { it != category && parents[it] == null && parents.values.none { parent -> parent == category } }
-                        ParentChip(
-                            parent = parents[category],
-                            candidates = candidates,
-                            onPick = { parent -> parents = if (parent == null) parents - category else parents + (category to parent) },
-                            modifier = Modifier.padding(bottom = DsSpace.space8),
-                        )
+                        Row(Modifier.padding(bottom = DsSpace.space8), horizontalArrangement = Arrangement.spacedBy(DsSpace.space8)) {
+                            IconChip(icon = iconKeyOf(category, icons), onPick = { icons = icons + (category to it) })
+                            ParentChip(
+                                parent = parents[category],
+                                candidates = candidates,
+                                onPick = { parent -> parents = if (parent == null) parents - category else parents + (category to parent) },
+                            )
+                        }
                     }
                 }
             }
@@ -297,6 +308,32 @@ internal fun CategoriesScreen(
                 },
                 modifier = Modifier.fillMaxWidth().padding(top = DsSpace.space8),
             )
+        }
+    }
+}
+
+/** The category's icon: a chip that shows it, with a menu of the set to pick from. */
+@Composable
+private fun IconChip(icon: String, onPick: (String) -> Unit) {
+    var expanded by remember { mutableStateOf(false) }
+    Box {
+        AssistChip(
+            onClick = { expanded = true },
+            label = { Text(stringResource(R.string.feature_family_icon)) },
+            leadingIcon = { AppIcon(categoryIcon(icon), categoryIconName(icon), Modifier.size(DsSpace.sizeIconSm)) },
+            trailingIcon = { AppIcon(AppIcons.ArrowDropDown, null, Modifier.size(DsSpace.sizeIconSm)) },
+        )
+        DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
+            CATEGORY_ICONS.keys.forEach { key ->
+                DropdownMenuItem(
+                    text = { Text(categoryIconName(key)) },
+                    leadingIcon = { AppIcon(categoryIcon(key), null, Modifier.size(DsSpace.sizeIconSm)) },
+                    onClick = {
+                        expanded = false
+                        onPick(key)
+                    },
+                )
+            }
         }
     }
 }
@@ -347,7 +384,8 @@ private fun CategoriesScreenPreview() {
             initialFields = DEFAULT_CATEGORY_FIELDS,
             initialHidden = listOf("school"),
             initialParents = mapOf("car" to "home"),
-            onSave = { _, _, _, _ -> },
+            initialIcons = mapOf("home" to "work"),
+            onSave = { _, _, _, _, _ -> },
             onBack = {},
         )
     }

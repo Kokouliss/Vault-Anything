@@ -89,7 +89,9 @@ import com.kokouliss.vaultanything.core.ui.component.AppIcons
 import com.kokouliss.vaultanything.core.ui.component.BackButton
 import com.kokouliss.vaultanything.core.ui.component.LoadingCrossfade
 import com.kokouliss.vaultanything.core.ui.component.TextInputDialog
+import com.kokouliss.vaultanything.core.ui.component.categoryIcon
 import com.kokouliss.vaultanything.core.ui.component.categoryLabel
+import com.kokouliss.vaultanything.core.domain.model.iconKeyOf
 import com.kokouliss.vaultanything.core.ui.component.fieldLabel
 import com.kokouliss.vaultanything.core.ui.component.pageWidth
 import com.kokouliss.vaultanything.core.ui.theme.VaultAnythingTheme
@@ -368,6 +370,7 @@ internal fun EditDocumentScreen(
                                 selected = category in uiState.allCategories,
                                 onClick = { onCategoryChange(category) },
                                 label = { Text(label) },
+                                leadingIcon = { AppIcon(categoryIcon(iconKeyOf(category, uiState.categoryIcons)), null, Modifier.size(DsSpace.sizeIconSm)) },
                             )
                         }
                         // The family's list is the adults' to grow; the built-in ones are only its start.

@@ -43,6 +43,33 @@ private val BUILT_IN_CATEGORIES = mapOf(
 @Composable
 fun categoryLabel(category: String): String = BUILT_IN_CATEGORIES[category]?.let { stringResource(it) } ?: category
 
+/** The icons a category can have, by the key the database stores (DEFAULT_CATEGORY_ICONS in core/domain): drawable and name. */
+val CATEGORY_ICONS: Map<String, Pair<Int, Int>> = mapOf(
+    "badge" to (AppIcons.Badge to R.string.core_ui_icon_badge),
+    "health" to (AppIcons.Hospital to R.string.core_ui_icon_health),
+    "home" to (AppIcons.Home to R.string.core_ui_icon_home),
+    "car" to (AppIcons.Car to R.string.core_ui_icon_car),
+    "school" to (AppIcons.School to R.string.core_ui_icon_school),
+    "finance" to (AppIcons.Bank to R.string.core_ui_icon_bank),
+    "folder" to (AppIcons.Folder to R.string.core_ui_icon_folder),
+    "pets" to (AppIcons.Pets to R.string.core_ui_icon_pets),
+    "work" to (AppIcons.Work to R.string.core_ui_icon_work),
+    "travel" to (AppIcons.Flight to R.string.core_ui_icon_travel),
+    "insurance" to (AppIcons.Shield to R.string.core_ui_icon_insurance),
+    "receipt" to (AppIcons.Receipt to R.string.core_ui_icon_receipt),
+    "person" to (AppIcons.Person to R.string.core_ui_icon_person),
+    "star" to (AppIcons.Star to R.string.core_ui_icon_star),
+    "event" to (AppIcons.Event to R.string.core_ui_icon_calendar),
+    "mail" to (AppIcons.Mail to R.string.core_ui_icon_mail),
+)
+
+/** The drawable for an icon key; a key this build does not know shows a folder. */
+@DrawableRes
+fun categoryIcon(key: String): Int = CATEGORY_ICONS[key]?.first ?: AppIcons.Folder
+
+@Composable
+fun categoryIconName(key: String): String = stringResource(CATEGORY_ICONS[key]?.second ?: R.string.core_ui_icon_folder)
+
 // DEFAULT_CATEGORY_FIELDS in core/domain, each in the phone's language.
 val BUILT_IN_FIELDS = mapOf(
     "number" to R.string.core_ui_field_number,

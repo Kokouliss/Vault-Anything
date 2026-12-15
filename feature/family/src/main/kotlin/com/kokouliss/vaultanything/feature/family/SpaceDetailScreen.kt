@@ -46,7 +46,17 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.Role
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.material3.RadioButton
+import androidx.compose.ui.platform.LocalContext
+import com.kokouliss.vaultanything.core.ui.settings.ListStyle
+import com.kokouliss.vaultanything.core.ui.settings.SheetSettings
+import com.kokouliss.vaultanything.core.ui.settings.saveSheetSettings
+import com.kokouliss.vaultanything.core.ui.settings.sheetSettings
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
@@ -92,7 +102,7 @@ import java.io.IOException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 
-private enum class SpaceDialog { None, Rename, Export, Leave, Delete, ResetCode, DeleteDocuments }
+private enum class SpaceDialog { None, Rename, Export, Leave, Delete, ResetCode, DeleteDocuments, View }
 
 @Composable
 internal fun SpaceDetailRoute(
@@ -315,8 +325,13 @@ internal fun SpaceDetailScreen(
     onOpenActivity: () -> Unit,
     /** Saves every document on show as one zip, once the person has said where. */
     onExport: () -> Unit,
+    /** How the sheets read and lie; null reads what this phone chose. */
+    initialSheets: SheetSettings? = null,
 ) {
     var dialog by rememberSaveable { mutableStateOf(SpaceDialog.None) }
+    // Read once per visit: Settings is another page, so coming back reads its new choice; the style changes here.
+    val context = LocalContext.current
+    var sheets by remember { mutableStateOf(initialSheets ?: sheetSettings(context)) }
     var showMembers by rememberSaveable { mutableStateOf(false) }
     // The same documents as a line by date instead of in folders.
     var showTimeline by rememberSaveable { mutableStateOf(false) }
@@ -402,7 +417,7 @@ internal fun SpaceDetailScreen(
                         }
                     }
                 } else {
-                    Documents(ready, onOpenDocument, onShowMember, onShowCategory, onShowFavorites, onSearch, onUnlock, timeline = showTimeline, onGroupBy = onGroupBy, onGroupDescending = onGroupDescending, onSort = onSort, onShowType = onShowType, selected = selected, onToggleSelect = { id -> selected = if (id in selected) selected - id else selected + id })
+                    Documents(ready, onOpenDocument, onShowMember, onShowCategory, onShowFavorites, onSearch, onUnlock, timeline = showTimeline, onGroupBy = onGroupBy, onGroupDescending = onGroupDescending, onSort = onSort, onShowType = onShowType, selected = selected, onToggleSelect = { id -> selected = if (id in selected) selected - id else selected + id }, settings = sheets)
                 }
             }
         }
@@ -471,6 +486,31 @@ internal fun SpaceDetailScreen(
                 onDeleteSpace()
             },
             onDismiss = closeDialog,
+        )
+        SpaceDialog.View -> AlertDialog(
+            onDismissRequest = closeDialog,
+            title = { Text(stringResource(R.string.feature_family_view)) },
+            text = {
+                Column(Modifier.selectableGroup()) {
+                    ListStyle.entries.forEach { style ->
+                        Row(
+                            Modifier
+                                .fillMaxWidth()
+                                .selectable(selected = sheets.style == style, role = Role.RadioButton) {
+                                    sheets = sheets.copy(style = style)
+                                    saveSheetSettings(context, sheets)
+                                    closeDialog()
+                                }
+                                .padding(vertical = DsSpace.space12),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            RadioButton(selected = sheets.style == style, onClick = null)
+                            Text(stringResource(style.label), Modifier.padding(start = DsSpace.space16), style = MaterialTheme.typography.bodyLarge)
+                        }
+                    }
+                }
+            },
+            confirmButton = { TextButton(onClick = closeDialog) { Text(stringResource(CoreR.string.core_ui_cancel)) } },
         )
         SpaceDialog.DeleteDocuments -> ConfirmDialog(
             title = pluralStringResource(R.plurals.feature_family_delete_documents_title, selected.size, selected.size),
@@ -546,6 +586,11 @@ private fun SpaceMenu(
                     },
                 )
             }
+            DropdownMenuItem(
+                text = { Text(stringResource(R.string.feature_family_view)) },
+                leadingIcon = { AppIcon(AppIcons.GridView, null) },
+                onClick = { select(SpaceDialog.View) },
+            )
             // Everyone takes their own view home: the documents on show, as files and a list.
             if (state.allDocuments.isNotEmpty()) {
                 DropdownMenuItem(
@@ -607,6 +652,13 @@ internal fun SectionTitle(text: String) {
 internal fun Hint(text: String) {
     Text(text, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
 }
+
+private val ListStyle.label: Int
+    get() = when (this) {
+        ListStyle.SHEETS -> R.string.feature_family_view_sheets
+        ListStyle.COMPACT -> R.string.feature_family_view_compact
+        ListStyle.GRID -> R.string.feature_family_view_grid
+    }
 
 /** One category's documents grouped by what they say for one of its fields, in order of that. */
 @PreviewLightDark
@@ -712,6 +764,64 @@ private fun SpaceDetailScreenPreview() {
             onResetPin = {},
             onOpenActivity = {},
             onExport = {},
+        )
+    }
+}
+
+/** The same page with the sheets two to a row, the thumbnail on top. */
+@PreviewLightDark
+@Composable
+private fun SpaceGridPreview() {
+    val today = 20_000L
+    VaultAnythingTheme {
+        SpaceDetailScreen(
+            uiState = SpaceDetailUiState.Ready(
+                space = Space(
+                    id = "1",
+                    name = "Our family",
+                    ownerId = "u1",
+                    inviteCode = "ABCD2345",
+                    members = listOf(Member("u1", "Panos", MemberRole.ADULT), Member("u2", "Maria", MemberRole.ADULT, color = Color.hsv(190f, 0.8f, 1f).toHex()), Member("u3", "Nikos", birthDay = today - 17 * 365, color = Color.hsv(85f, 0.6f, 1f).toHex())),
+                    invitedEmails = listOf("grandma@example.com"),
+                ),
+                currentUserId = "u1",
+                allDocuments = listOf(
+                    Document("d1", "1", "u1", "Passport", DocumentKind.FILE, DocumentDetails("identity", expiresDay = today + 40, isFavorite = true, fields = mapOf("number" to "AB1234567"), tasks = listOf(Task("Book", true), Task("Photos")), mark = "green"), pageCount = 3),
+                    Document("d2", "1", "u3", "School report", DocumentKind.IMAGE, DocumentDetails("school", dateDay = today - 12, extraCategories = listOf("health"))),
+                    Document("d3", "1", "u2", "Insurance portal", DocumentKind.LINK, DocumentDetails("car"), link = "https://example.com"),
+                ),
+                today = today,
+            ),
+            snackbarHostState = SnackbarHostState(),
+            onBack = {},
+            onOpenDocument = {},
+            onAddDocument = {},
+            onShowMember = {},
+            onShowCategory = {},
+            onGroupBy = {},
+            onGroupDescending = {},
+            onSort = {},
+            onShowType = {},
+            onShowFavorites = {},
+            onSearch = {},
+            onRenameSpace = {},
+            onOpenCategories = {},
+            onShareCode = {},
+            onResetCode = {},
+            onInviteEmail = {},
+            onCancelEmailInvite = {},
+            onSetRole = { _, _ -> },
+            onSetBirthday = { _, _ -> },
+            onRemoveMember = {},
+            onLeaveSpace = {},
+            onDeleteSpace = {},
+            onDeleteDocuments = {},
+            onUnlock = {},
+            onSetAllLocked = {},
+            onResetPin = {},
+            onOpenActivity = {},
+            onExport = {},
+            initialSheets = SheetSettings(style = ListStyle.GRID),
         )
     }
 }

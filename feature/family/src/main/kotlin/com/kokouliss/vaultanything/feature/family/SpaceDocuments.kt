@@ -182,11 +182,11 @@ internal fun Documents(
             }
             val sheets: LazyListScope.(List<Document>) -> Unit = { documents ->
                 if (settings.style == ListStyle.GRID) {
-                    // Two to a row; an odd last one keeps its half.
-                    items(documents.chunked(2), key = { it.first().id }) { pair ->
+                    // As many to a row as the page's menu says; a short last row keeps its sheets' width.
+                    items(documents.chunked(settings.columns), key = { it.first().id }) { row ->
                         Row(Modifier.animateItem(), horizontalArrangement = Arrangement.spacedBy(DsSpace.space8)) {
-                            pair.forEach { document -> sheet(document, Modifier.weight(1f)) }
-                            if (pair.size == 1) Spacer(Modifier.weight(1f))
+                            row.forEach { document -> sheet(document, Modifier.weight(1f)) }
+                            repeat(settings.columns - row.size) { Spacer(Modifier.weight(1f)) }
                         }
                     }
                 } else {
@@ -484,12 +484,15 @@ private fun DocumentSheet(
     val hasMarks = document.isFavorite || document.isLocked || document.details.mark != null
     SheetCard(modifier.fillMaxWidth().semantics { selected = isSelected }, owner = owner, strapped = document.isLocked, onClick = onClick, onLongClick = onLongClick) {
         when (settings.style) {
-            // The thumbnail on top, the title under it, the marks under that: a half-width column is too narrow to share a line.
+            // The thumbnail on top, the title under it, the marks under that: a half-width column is too
+            // narrow to share a line, and a third or a quarter has no room for the marks at all.
             ListStyle.GRID -> Column(Modifier.padding(DsSpace.space8), verticalArrangement = Arrangement.spacedBy(DsSpace.space8)) {
                 val top = Modifier.fillMaxWidth().aspectRatio(4f / 3f)
                 if (isSelected) tick(top) else DocumentThumbnail(document, top)
-                Text(document.title, style = MaterialTheme.typography.titleMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
-                if (hasMarks) marks()
+                // A narrower column gets the smaller title, so that a word like Passport still fits on a line.
+                val title = if (settings.columns == 2) MaterialTheme.typography.titleMedium else MaterialTheme.typography.titleSmall
+                Text(document.title, style = title, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                if (hasMarks && settings.columns == 2) marks()
             }
             // One line: the title, and the marks.
             ListStyle.COMPACT -> ListItem(

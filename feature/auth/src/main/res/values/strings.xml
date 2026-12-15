@@ -134,4 +134,23 @@
     <string name="feature_auth_next">Next</string>
     <string name="feature_auth_remove">Remove</string>
     <string name="feature_auth_maker">AnyKind Apps</string>
+    <!-- The rows about the app, in the settings. -->
+    <string name="feature_auth_about">About Vault Anything</string>
+    <string name="feature_auth_version">Version %1$s</string>
+    <string name="feature_auth_made_by">Made by %1$s</string>
+    <string name="feature_auth_write_to_us">Write to us</string>
+    <string name="feature_auth_support_email" translatable="false">info@anykind-apps.com</string>
+    <string name="feature_auth_privacy">Privacy policy</string>
+    <!-- The page holds English first and Greek under the #el anchor, so the Greek file links there. -->
+    <string name="feature_auth_privacy_url">https://anykind-apps.com/vault-anything-privacy/</string>
+    <string name="feature_auth_no_app">No app on this phone can open that.</string>
+    <string name="feature_auth_whats_new">What\'s new</string>
+    <string-array name="feature_auth_whats_new_items">
+        <item>Several pages in one document, and a crop for pictures</item>
+        <item>Fields of your own per category, on a Categories page with icons</item>
+        <item>Grid and compact views, with sort, type and group chips</item>
+        <item>Share a document with its details, or several at once</item>
+        <item>Lock the app with the phone\'s lock</item>
+        <item>Restore a space from its backup zip</item>
+    </string-array>
 </resources>

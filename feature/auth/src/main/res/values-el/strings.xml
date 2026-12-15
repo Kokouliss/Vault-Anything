@@ -131,4 +131,20 @@
     <string name="feature_auth_next">Επόμενο</string>
     <string name="feature_auth_remove">Αφαίρεση</string>
     <string name="feature_auth_maker">AnyKind Apps</string>
+    <string name="feature_auth_about">Σχετικά με το Vault Anything</string>
+    <string name="feature_auth_version">Έκδοση %1$s</string>
+    <string name="feature_auth_made_by">Από την %1$s</string>
+    <string name="feature_auth_write_to_us">Γράψε μας</string>
+    <string name="feature_auth_privacy">Πολιτική απορρήτου</string>
+    <string name="feature_auth_privacy_url">https://anykind-apps.com/vault-anything-privacy/#el</string>
+    <string name="feature_auth_no_app">Καμία εφαρμογή σε αυτό το τηλέφωνο δεν μπορεί να το ανοίξει.</string>
+    <string name="feature_auth_whats_new">Τι νέο υπάρχει</string>
+    <string-array name="feature_auth_whats_new_items">
+        <item>Πολλές σελίδες σε ένα έγγραφο, και περικοπή για τις φωτογραφίες</item>
+        <item>Δικά σου πεδία ανά κατηγορία, σε μια σελίδα Κατηγοριών με εικονίδια</item>
+        <item>Προβολή πλέγματος και συμπαγής, με ταξινόμηση, τύπο και ομαδοποίηση</item>
+        <item>Κοινοποίηση ενός εγγράφου με τα στοιχεία του, ή πολλών μαζί</item>
+        <item>Κλείδωμα της εφαρμογής με το κλείδωμα του τηλεφώνου</item>
+        <item>Επαναφορά ενός χώρου από το zip αντίγραφό του</item>
+    </string-array>
 </resources>

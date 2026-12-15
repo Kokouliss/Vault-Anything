@@ -157,4 +157,6 @@
         <item>Lock the app with the phone\'s lock</item>
         <item>Restore a space from its backup zip</item>
     </string-array>
+    <string name="feature_auth_recent">Recent documents on the home screen</string>
+    <string name="feature_auth_recent_none">None</string>
 </resources>

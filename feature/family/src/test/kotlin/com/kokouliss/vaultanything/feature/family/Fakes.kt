@@ -1,10 +1,15 @@
 package com.kokouliss.vaultanything.feature.family
 
+import com.kokouliss.vaultanything.core.domain.model.Document
+import com.kokouliss.vaultanything.core.domain.model.DocumentDetails
 import com.kokouliss.vaultanything.core.domain.model.JoinResult
 import com.kokouliss.vaultanything.core.domain.model.Role
 import com.kokouliss.vaultanything.core.domain.model.Space
+import com.kokouliss.vaultanything.core.domain.model.Share
 import com.kokouliss.vaultanything.core.domain.model.User
+import com.kokouliss.vaultanything.core.domain.repository.AddResult
 import com.kokouliss.vaultanything.core.domain.repository.AuthRepository
+import com.kokouliss.vaultanything.core.domain.repository.DocumentRepository
 import com.kokouliss.vaultanything.core.domain.repository.EmailAuthResult
 import com.kokouliss.vaultanything.core.domain.repository.LockRepository
 import com.kokouliss.vaultanything.core.domain.repository.PinResult
@@ -95,4 +100,45 @@ internal class FakeLockRepository(hasPin: Boolean = false) : LockRepository {
         resets += memberId to pin
         return PinResult.Ok
     }
+}
+
+internal class FakeDocumentRepository(all: List<Document>) : DocumentRepository {
+    val documents = MutableStateFlow(all)
+    var lastQuery: Pair<String, Boolean>? = null
+
+    override fun observeDocuments(spaceId: String, userId: String, isAdult: Boolean): Flow<List<Document>> {
+        lastQuery = userId to isAdult
+        return documents.map { all -> if (isAdult) all else all.filter { it.ownerId == userId } }
+    }
+
+    override fun observeLockedDocuments(spaceId: String, ownerId: String): Flow<List<Document>> =
+        documents.map { all -> all.filter { it.ownerId == ownerId && it.isLocked } }
+
+    override fun observeDocument(spaceId: String, documentId: String): Flow<Document?> =
+        documents.map { all -> all.firstOrNull { it.id == documentId } }
+
+    override suspend fun addLink(spaceId: String, ownerId: String, title: String, link: String, details: DocumentDetails) = "new"
+    override suspend fun addNote(spaceId: String, ownerId: String, title: String, details: DocumentDetails) = "new"
+    override suspend fun addFile(spaceId: String, ownerId: String, title: String, sourceUri: String, details: DocumentDetails): AddResult = AddResult.Added("new")
+    override suspend fun replaceFile(document: Document, sourceUri: String): AddResult = AddResult.Added(document.id)
+
+    override suspend fun update(spaceId: String, documentId: String, title: String, details: DocumentDetails) = Unit
+    override suspend fun setFavorite(spaceId: String, documentId: String, favorite: Boolean) = Unit
+    override suspend fun setLocked(document: Document, locked: Boolean) = Unit
+    override suspend fun suggestTitle(sourceUri: String): String? = null
+    val deleted = mutableListOf<String>()
+    override suspend fun delete(document: Document) {
+        deleted += document.id
+    }
+    override suspend fun move(document: Document, toSpaceId: String): Boolean = true
+    /** The documents whose file this phone can fetch, by id. */
+    val onPhone = mutableSetOf<String>()
+    override suspend fun fetchFile(document: Document): String? = if (document.id in onPhone) "/files/${document.id}" else null
+    override fun observeShares(document: Document): Flow<List<Share>> = MutableStateFlow(emptyList())
+    override suspend fun share(document: Document, hours: Int): Share? = null
+    override suspend fun unshare(shareId: String) = true
+    override suspend fun isKept(document: Document) = false
+    override suspend fun setKept(document: Document, kept: Boolean) = true
+    override suspend fun forgetFiles() = Unit
+    override suspend fun refreshThumbnail(document: Document) = true
 }

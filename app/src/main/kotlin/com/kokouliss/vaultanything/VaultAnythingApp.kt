@@ -42,6 +42,8 @@ import com.kokouliss.vaultanything.feature.auth.ProfileKey
 import com.kokouliss.vaultanything.feature.auth.SignInRoute
 import com.kokouliss.vaultanything.feature.auth.profileEntries
 import com.kokouliss.vaultanything.feature.documents.DocumentDetailKey
+import com.kokouliss.vaultanything.core.ui.settings.RecentRef
+import com.kokouliss.vaultanything.core.ui.settings.noteOpened
 import com.kokouliss.vaultanything.feature.documents.EditDocumentKey
 import com.kokouliss.vaultanything.feature.documents.ShareKey
 import com.kokouliss.vaultanything.feature.documents.documentsEntries
@@ -165,7 +167,11 @@ private fun SignedInNavigation(launch: Launch, onLaunchHandled: () -> Unit) {
         entryProvider = entryProvider {
             familyEntries(
                 onOpenSpace = { spaceId -> backStack.add(SpaceDetailKey(spaceId)) },
-                onOpenDocument = { spaceId, documentId -> backStack.add(DocumentDetailKey(spaceId, documentId)) },
+                onOpenDocument = { spaceId, documentId ->
+                    // Every way to a document's page comes through here, so this is where the home screen's Recent list is kept.
+                    noteOpened(context, RecentRef(spaceId, documentId))
+                    backStack.add(DocumentDetailKey(spaceId, documentId))
+                },
                 onAddDocument = { spaceId, ownerId -> backStack.add(EditDocumentKey(spaceId, ownerId = ownerId)) },
                 onOpenProfile = { backStack.add(ProfileKey) },
                 onOpenActivity = { spaceId -> backStack.add(ActivityKey(spaceId)) },

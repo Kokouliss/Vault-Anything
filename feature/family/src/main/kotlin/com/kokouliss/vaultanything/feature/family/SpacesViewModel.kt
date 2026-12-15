@@ -2,19 +2,24 @@ package com.kokouliss.vaultanything.feature.family
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.kokouliss.vaultanything.core.domain.model.Document
 import com.kokouliss.vaultanything.core.domain.model.JoinResult
 import com.kokouliss.vaultanything.core.domain.model.Space
 import com.kokouliss.vaultanything.core.domain.repository.AuthRepository
+import com.kokouliss.vaultanything.core.domain.repository.DocumentRepository
 import com.kokouliss.vaultanything.core.domain.repository.SpaceRepository
 import com.kokouliss.vaultanything.core.ui.component.Undoable
+import com.kokouliss.vaultanything.core.ui.settings.RecentRef
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -46,6 +51,7 @@ internal sealed interface JoinState {
 internal class SpacesViewModel @Inject constructor(
     private val spaceRepository: SpaceRepository,
     authRepository: AuthRepository,
+    private val documentRepository: DocumentRepository,
 ) : ViewModel() {
 
     private val join = MutableStateFlow<JoinState>(JoinState.Idle)
@@ -73,6 +79,13 @@ internal class SpacesViewModel @Inject constructor(
             }.catch { emit(SpacesUiState.Error) }
         }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), SpacesUiState.Loading)
+
+    /**
+     * Of [refs], the documents last opened on this phone, the ones that still exist and this member
+     * may still see, in the same order. Each is followed, so a new title or a deletion shows.
+     */
+    fun recent(refs: List<RecentRef>): Flow<List<Document>> =
+        if (refs.isEmpty()) flowOf(emptyList()) else combine(refs.map { documentRepository.observeDocument(it.spaceId, it.documentId) }) { it.filterNotNull() }
 
     /** A failed stream does not restart by itself, so the error screen offers this. */
     fun retry() {

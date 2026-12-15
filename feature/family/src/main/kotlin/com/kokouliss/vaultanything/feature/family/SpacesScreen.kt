@@ -67,6 +67,9 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.google.mlkit.vision.barcode.common.Barcode
 import com.google.mlkit.vision.codescanner.GmsBarcodeScannerOptions
 import com.google.mlkit.vision.codescanner.GmsBarcodeScanning
+import com.kokouliss.vaultanything.core.domain.model.Document
+import com.kokouliss.vaultanything.core.domain.model.DocumentDetails
+import com.kokouliss.vaultanything.core.domain.model.DocumentKind
 import com.kokouliss.vaultanything.core.domain.model.InviteCode
 import com.kokouliss.vaultanything.core.domain.model.JoinResult
 import com.kokouliss.vaultanything.core.domain.model.Member
@@ -80,12 +83,16 @@ import com.kokouliss.vaultanything.core.ui.component.EmptyState
 import com.kokouliss.vaultanything.core.ui.component.InitialAvatar
 import com.kokouliss.vaultanything.core.ui.component.LoadingCrossfade
 import com.kokouliss.vaultanything.core.ui.component.PopIn
+import com.kokouliss.vaultanything.core.ui.component.SheetCard
 import com.kokouliss.vaultanything.core.ui.component.TextInputDialog
 import com.kokouliss.vaultanything.core.ui.component.UndoSnackbar
 import com.kokouliss.vaultanything.core.ui.component.pageWidth
 import com.kokouliss.vaultanything.core.ui.component.elastics
 import com.kokouliss.vaultanything.core.ui.component.pressScale
+import com.kokouliss.vaultanything.core.ui.settings.recentCount
+import com.kokouliss.vaultanything.core.ui.settings.recentDocuments
 import com.kokouliss.vaultanything.core.ui.theme.VaultAnythingTheme
+import com.kokouliss.vaultanything.core.ui.theme.memberAccent
 import com.kokouliss.vaultanything.core.ui.theme.pressboardColors
 import kotlinx.coroutines.launch
 import ds.tokens.DsSpace
@@ -95,6 +102,7 @@ private enum class SpacesDialog { None, Create, Join }
 @Composable
 internal fun SpacesRoute(
     onOpenSpace: (String) -> Unit,
+    onOpenDocument: (spaceId: String, documentId: String) -> Unit,
     onOpenProfile: () -> Unit,
     notice: String?,
     onNoticeShown: () -> Unit,
@@ -110,6 +118,10 @@ internal fun SpacesRoute(
     val showMessage = { message: Int ->
         scope.launch { snackbarHostState.showSnackbar(resources.getString(message)) }
     }
+    // Read again each time this screen comes back, since a document was opened or Settings changed meanwhile.
+    val recentRefs = remember { recentDocuments(context) }
+    val recentCount = remember { recentCount(context) }
+    val recent by remember(recentRefs) { viewModel.recent(recentRefs) }.collectAsStateWithLifecycle(emptyList())
 
     // An invite link opened the app, so join right away. The result arrives like any other join.
     LaunchedEffect(inviteCode) {
@@ -133,6 +145,8 @@ internal fun SpacesRoute(
         uiState = uiState,
         snackbarHostState = snackbarHostState,
         onOpenSpace = onOpenSpace,
+        recent = recent.take(recentCount),
+        onOpenDocument = onOpenDocument,
         onCreateSpace = viewModel::createSpace,
         onJoinWithCode = viewModel::joinWithCode,
         onJoinShown = viewModel::joinShown,
@@ -159,6 +173,9 @@ internal fun SpacesScreen(
     uiState: SpacesUiState,
     snackbarHostState: SnackbarHostState,
     onOpenSpace: (String) -> Unit,
+    /** The documents last opened on this phone, newest first, listed under the dossiers. */
+    recent: List<Document> = emptyList(),
+    onOpenDocument: (spaceId: String, documentId: String) -> Unit = { _, _ -> },
     onCreateSpace: (String) -> Unit,
     onJoinWithCode: (String) -> Unit,
     /** The result of a join has been shown; the next state is Idle. */
@@ -259,7 +276,7 @@ internal fun SpacesScreen(
                                 }
                             }
                         } else {
-                            SpaceList(uiState, onOpenSpace, onAcceptInvitation, onDeclineInvitation)
+                            SpaceList(uiState, recent, onOpenSpace, onOpenDocument, onAcceptInvitation, onDeclineInvitation)
                         }
                         if (uiState.join == JoinState.Joining) {
                             val joining = stringResource(R.string.feature_family_joining)
@@ -309,10 +326,14 @@ internal fun SpacesScreen(
 @Composable
 private fun SpaceList(
     state: SpacesUiState.Ready,
+    recent: List<Document>,
     onOpenSpace: (String) -> Unit,
+    onOpenDocument: (spaceId: String, documentId: String) -> Unit,
     onAcceptInvitation: (String) -> Unit,
     onDeclineInvitation: (String) -> Unit,
 ) {
+    // A document of a space this member has since left has no dossier to belong to.
+    val recentHere = recent.filter { document -> state.spaces.any { it.id == document.spaceId } }
     LazyColumn(
         // Bottom room so the last box is not hidden behind the floating button.
         contentPadding = PaddingValues(start = DsSpace.space16, end = DsSpace.space16, top = DsSpace.space8, bottom = DsSpace.space96),
@@ -323,6 +344,37 @@ private fun SpaceList(
         }
         items(state.spaces, key = { it.id }) { space ->
             SpaceDossier(space, onClick = { onOpenSpace(space.id) }, modifier = Modifier.animateItem())
+        }
+        if (recentHere.isNotEmpty()) {
+            item("recent") { GroupHeader(stringResource(R.string.feature_family_recent)) }
+            items(recentHere, key = { "recent-${it.spaceId}/${it.id}" }) { document ->
+                val space = state.spaces.first { it.id == document.spaceId }
+                RecentSheet(document, space, onClick = { onOpenDocument(document.spaceId, document.id) })
+            }
+        }
+    }
+}
+
+/**
+ * One of the documents last opened on this phone: its title and the space it is in, with its owner's
+ * colour down the edge as on the space page, once the space has more than one member.
+ */
+@Composable
+private fun RecentSheet(document: Document, space: Space, onClick: () -> Unit) {
+    val owner = if (space.members.size > 1) memberAccent(space.member(document.ownerId)?.color).primary else null
+    SheetCard(owner = owner, onClick = onClick) {
+        Column(
+            Modifier.padding(horizontal = DsSpace.space16, vertical = DsSpace.space12),
+            verticalArrangement = Arrangement.spacedBy(DsSpace.space2),
+        ) {
+            Text(document.title, style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(
+                space.name,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
         }
     }
 }
@@ -436,6 +488,7 @@ private fun SpacesScreenPreview() {
             ),
             snackbarHostState = SnackbarHostState(),
             onOpenSpace = {},
+            recent = listOf(Document("d1", "1", "u2", "Passport", DocumentKind.FILE, DocumentDetails("identity"))),
             onCreateSpace = {},
             onJoinWithCode = {},
             onJoinShown = {},

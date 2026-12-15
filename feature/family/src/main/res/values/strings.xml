@@ -213,4 +213,5 @@
         <item quantity="one">%d could not be read.</item>
         <item quantity="other">%d could not be read.</item>
     </plurals>
+    <string name="feature_family_recent">Recent</string>
 </resources>

@@ -10,6 +10,7 @@ import com.google.firebase.firestore.DocumentSnapshot
 import com.google.firebase.firestore.DocumentSnapshot.ServerTimestampBehavior
 import com.kokouliss.vaultanything.core.domain.model.ActivityAction
 import com.kokouliss.vaultanything.core.domain.model.ActivityEntry
+import com.kokouliss.vaultanything.core.domain.model.AppLog
 import com.kokouliss.vaultanything.core.domain.model.DEFAULT_CATEGORIES
 import com.kokouliss.vaultanything.core.domain.model.DEFAULT_CATEGORY_FIELDS
 import com.kokouliss.vaultanything.core.domain.model.Document
@@ -294,6 +295,7 @@ internal val FirebaseUser.verifiedEmail: String?
 internal fun Task<*>.logFailure(action: String) {
     addOnFailureListener {
         Log.w("VaultAnythingSync", "Could not $action", it)
+        AppLog.add("Could not $action: ${it.javaClass.simpleName}")
         FirebaseCrashlytics.getInstance().apply {
             log("Could not $action")
             recordException(it)

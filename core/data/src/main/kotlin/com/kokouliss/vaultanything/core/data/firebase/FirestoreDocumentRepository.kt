@@ -23,6 +23,7 @@ import com.google.firebase.storage.storageMetadata
 import com.kokouliss.vaultanything.core.data.di.ApplicationScope
 import com.kokouliss.vaultanything.core.data.di.IoDispatcher
 import com.kokouliss.vaultanything.core.domain.model.ActivityAction
+import com.kokouliss.vaultanything.core.domain.model.AppLog
 import com.kokouliss.vaultanything.core.domain.model.Document
 import com.kokouliss.vaultanything.core.domain.model.DocumentDetails
 import com.kokouliss.vaultanything.core.domain.model.DocumentKind
@@ -133,6 +134,7 @@ internal class FirestoreDocumentRepository @Inject constructor(
                     .putFile(uri, storageMetadata { contentType = picked.mimeType })
                     .await()
                 document.update(Fields.UPLOADED, true).logFailure("mark the file uploaded")
+                AppLog.add("Uploaded a ${kind.key} of ${picked.sizeBytes / 1024} KB")
                 activity.log(spaceId, ActivityAction.ADDED, Document(document.id, spaceId, ownerId, title, kind, details))
                 // The words come later: reading them takes seconds the person need not wait for.
                 applicationScope.launch {
@@ -140,12 +142,15 @@ internal class FirestoreDocumentRepository @Inject constructor(
                 }
                 AddResult.Added(document.id)
             } catch (e: FirebaseFirestoreException) {
+                AppLog.add("Could not write a new ${kind.key}: ${e.code}")
                 AddResult.Failed
             } catch (e: StorageException) {
                 // Nothing to keep: a record without its file is a document nobody can open.
+                AppLog.add("Could not upload a ${kind.key} of ${picked.sizeBytes / 1024} KB: ${e.errorCode}")
                 document.delete().logFailure("remove the record of a failed upload")
                 AddResult.Failed
             } catch (e: IOException) {
+                AppLog.add("Could not read a picked ${kind.key}: ${e.javaClass.simpleName}")
                 document.delete().logFailure("remove the record of a failed upload")
                 AddResult.Unreadable
             }

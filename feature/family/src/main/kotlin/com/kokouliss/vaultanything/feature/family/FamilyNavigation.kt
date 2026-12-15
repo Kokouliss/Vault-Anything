@@ -42,6 +42,7 @@ fun EntryProviderScope<NavKey>.familyEntries(
     entry<SpacesKey> {
         SpacesRoute(
             onOpenSpace = onOpenSpace,
+            onOpenDocument = onOpenDocument,
             onOpenProfile = onOpenProfile,
             notice = notice,
             onNoticeShown = onNoticeShown,

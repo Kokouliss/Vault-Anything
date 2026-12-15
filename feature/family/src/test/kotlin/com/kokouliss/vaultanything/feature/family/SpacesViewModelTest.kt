@@ -2,9 +2,13 @@ package com.kokouliss.vaultanything.feature.family
 
 import app.cash.turbine.test
 import com.google.common.truth.Truth.assertThat
+import com.kokouliss.vaultanything.core.domain.model.Document
+import com.kokouliss.vaultanything.core.domain.model.DocumentDetails
+import com.kokouliss.vaultanything.core.domain.model.DocumentKind
 import com.kokouliss.vaultanything.core.domain.model.JoinResult
 import com.kokouliss.vaultanything.core.domain.model.Member
 import com.kokouliss.vaultanything.core.domain.model.Space
+import com.kokouliss.vaultanything.core.ui.settings.RecentRef
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
@@ -20,6 +24,9 @@ class SpacesViewModelTest {
     private val flatmates = family.copy(id = "s2", name = "Flatmates")
     private val spaces = FakeSpaceRepository()
     private val auth = FakeAuthRepository()
+    private val passport = Document("d1", "s1", "u1", "Passport", DocumentKind.FILE, DocumentDetails("identity"))
+    private val report = Document("d2", "s1", "u1", "School report", DocumentKind.IMAGE, DocumentDetails("school"))
+    private val documents = FakeDocumentRepository(listOf(passport, report))
 
     @Before
     fun setUp() = Dispatchers.setMain(UnconfinedTestDispatcher())
@@ -28,11 +35,23 @@ class SpacesViewModelTest {
     fun tearDown() = Dispatchers.resetMain()
 
     @Test
+    fun `recent lists the opened documents that still exist, in the order they were opened`() = runTest {
+        val opened = listOf(RecentRef("s1", "d2"), RecentRef("s1", "gone"), RecentRef("s1", "d1"))
+
+        SpacesViewModel(spaces, auth, documents).recent(opened).test {
+            assertThat(awaitItem()).containsExactly(report, passport).inOrder()
+            documents.documents.value = listOf(passport)
+            assertThat(awaitItem()).containsExactly(passport)
+            cancelAndIgnoreRemainingEvents()
+        }
+    }
+
+    @Test
     fun `shows the user's spaces and invitations`() = runTest {
         spaces.spaces.value = listOf(family)
         spaces.invitations.value = listOf(flatmates)
 
-        SpacesViewModel(spaces, auth).uiState.test {
+        SpacesViewModel(spaces, auth, documents).uiState.test {
             assertThat(expectMostRecentItem()).isEqualTo(
                 SpacesUiState.Ready(
                     userName = "Panos",
@@ -47,7 +66,7 @@ class SpacesViewModelTest {
     @Test
     fun `a join result stays until the screen has shown it`() = runTest {
         spaces.joinResult = JoinResult.InvalidCode
-        val viewModel = SpacesViewModel(spaces, auth)
+        val viewModel = SpacesViewModel(spaces, auth, documents)
 
         viewModel.uiState.test {
             viewModel.joinWithCode("WRONG")
@@ -62,7 +81,7 @@ class SpacesViewModelTest {
     @Test
     fun `a declined invitation goes at once and is written after keep`() = runTest {
         spaces.invitations.value = listOf(flatmates)
-        val viewModel = SpacesViewModel(spaces, auth)
+        val viewModel = SpacesViewModel(spaces, auth, documents)
 
         viewModel.uiState.test {
             expectMostRecentItem()
@@ -80,7 +99,7 @@ class SpacesViewModelTest {
     @Test
     fun `a failing stream shows the error state and retry recovers`() = runTest {
         spaces.failSpaces = true
-        val viewModel = SpacesViewModel(spaces, auth)
+        val viewModel = SpacesViewModel(spaces, auth, documents)
 
         viewModel.uiState.test {
             assertThat(expectMostRecentItem()).isEqualTo(SpacesUiState.Error)

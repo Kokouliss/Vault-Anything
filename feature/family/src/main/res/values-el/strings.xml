@@ -213,4 +213,5 @@
         <item quantity="one">%d δεν ήταν δυνατό να διαβαστεί.</item>
         <item quantity="other">%d δεν ήταν δυνατό να διαβαστούν.</item>
     </plurals>
+    <string name="feature_family_recent">Πρόσφατα</string>
 </resources>

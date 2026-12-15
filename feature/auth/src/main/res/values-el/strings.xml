@@ -151,4 +151,6 @@
         <item>Κλείδωμα της εφαρμογής με το κλείδωμα του τηλεφώνου</item>
         <item>Επαναφορά ενός χώρου από το zip αντίγραφό του</item>
     </string-array>
+    <string name="feature_auth_recent">Πρόσφατα έγγραφα στην αρχική</string>
+    <string name="feature_auth_recent_none">Κανένα</string>
 </resources>

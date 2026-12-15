@@ -88,7 +88,11 @@ import com.kokouliss.vaultanything.core.ui.settings.animationsOff
 import com.kokouliss.vaultanything.core.ui.settings.appLock
 import com.kokouliss.vaultanything.core.ui.settings.autoCrop
 import com.kokouliss.vaultanything.core.ui.settings.lockGrace
+import com.kokouliss.vaultanything.core.ui.settings.DEFAULT_RECENT_COUNT
+import com.kokouliss.vaultanything.core.ui.settings.RECENT_COUNTS
 import com.kokouliss.vaultanything.core.ui.settings.pdfOutside
+import com.kokouliss.vaultanything.core.ui.settings.recentCount
+import com.kokouliss.vaultanything.core.ui.settings.saveRecentCount
 import com.kokouliss.vaultanything.core.ui.settings.pictureSize
 import com.kokouliss.vaultanything.core.ui.settings.saveAnimationsOff
 import com.kokouliss.vaultanything.core.ui.settings.saveAppLock
@@ -162,6 +166,7 @@ internal fun ProfileRoute(
     var pictures by remember { mutableStateOf(pictureSize(context)) }
     var sheets by remember { mutableStateOf(sheetSettings(context)) }
     var pdfsOutside by remember { mutableStateOf(pdfOutside(context)) }
+    var recent by remember { mutableIntStateOf(recentCount(context)) }
     var still by remember { mutableStateOf(animationsOff(context)) }
     var cropsByItself by remember { mutableStateOf(autoCrop(context)) }
     var locksApp by remember { mutableStateOf(appLock(context)) }
@@ -200,6 +205,11 @@ internal fun ProfileRoute(
         onPdfOutsideChange = { outside ->
             pdfsOutside = outside
             savePdfOutside(context, outside)
+        },
+        recentCount = recent,
+        onRecentCountChange = { count ->
+            recent = count
+            saveRecentCount(context, count)
         },
         autoCrop = cropsByItself,
         onAutoCropChange = { auto ->
@@ -276,6 +286,9 @@ internal fun ProfileScreen(
     onSheetsChange: (SheetSettings) -> Unit,
     pdfOutside: Boolean,
     onPdfOutsideChange: (Boolean) -> Unit,
+    /** How many of the documents last opened on this phone the home screen lists; 0 for none. */
+    recentCount: Int,
+    onRecentCountChange: (Int) -> Unit,
     autoCrop: Boolean,
     onAutoCropChange: (Boolean) -> Unit,
     appLock: Boolean,
@@ -421,6 +434,13 @@ internal fun ProfileScreen(
                 options = listOf(false to stringResource(R.string.feature_auth_pdf_in_app), true to stringResource(R.string.feature_auth_pdf_outside)),
                 selected = pdfOutside,
                 onSelect = onPdfOutsideChange,
+            )
+            // The documents last opened on this phone, listed under the dossiers on the home screen.
+            ChoiceRow(
+                title = stringResource(R.string.feature_auth_recent),
+                options = RECENT_COUNTS.map { it to if (it == 0) stringResource(R.string.feature_auth_recent_none) else it.toString() },
+                selected = recentCount,
+                onSelect = onRecentCountChange,
             )
             HorizontalDivider(Modifier.padding(top = DsSpace.space8))
 
@@ -994,6 +1014,8 @@ private fun ProfileScreenPreview() {
             sheets = SheetSettings(),
             onSheetsChange = {},
             pdfOutside = false,
+            recentCount = DEFAULT_RECENT_COUNT,
+            onRecentCountChange = {},
             onPdfOutsideChange = {},
             autoCrop = true,
             onAutoCropChange = {},

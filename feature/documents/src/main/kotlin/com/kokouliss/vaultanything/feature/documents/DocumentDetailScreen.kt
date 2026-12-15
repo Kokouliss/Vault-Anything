@@ -206,8 +206,10 @@ internal fun DocumentDetailRoute(
     var file by remember { mutableStateOf<String?>(null) }
     val shownDocument = (uiState as? DocumentDetailUiState.Ready)?.takeIf { !it.isSealed }?.document
     val hasPages = shownDocument != null && shownDocument.isUploaded && shownDocument.hasPages
+    // A text file is read on the page too, up to a point.
+    val showsFile = hasPages || (shownDocument != null && shownDocument.isUploaded && shownDocument.isText)
     // The size changes when pages were added or taken out: the file is fetched anew.
-    LaunchedEffect(shownDocument?.id, hasPages, shownDocument?.sizeBytes) { file = if (hasPages) viewModel.localFile() else null }
+    LaunchedEffect(shownDocument?.id, showsFile, shownDocument?.sizeBytes) { file = if (showsFile) viewModel.localFile() else null }
 
     var savingPages by remember { mutableStateOf(false) }
     var showPage by remember { mutableStateOf<Int?>(null) }
@@ -676,8 +678,9 @@ private fun Preview(
     val strap = MaterialTheme.colorScheme.primary
     ElevatedCard(Modifier.fillMaxWidth().then(if (document.isLocked) Modifier.strap(strap) else Modifier)) {
         Box(Modifier.fillMaxWidth().heightIn(min = DsSpace.sizePreviewMin, max = DsSpace.sizePreviewMax), contentAlignment = Alignment.Center) {
-            val pages = file?.let { rememberFilePages(it, isPdf = document.mimeType == "application/pdf") }
+            val pages = file?.takeIf { document.hasPages }?.let { rememberFilePages(it, isPdf = document.mimeType == "application/pdf") }
             when {
+                file != null && document.isText -> TextPreview(file, Modifier.fillMaxWidth().heightIn(max = DsSpace.sizePreviewMax))
                 pages != null -> PageSwiper(
                     pages,
                     Modifier.fillMaxWidth().height(DsSpace.sizePreviewMax).padding(vertical = DsSpace.space8),

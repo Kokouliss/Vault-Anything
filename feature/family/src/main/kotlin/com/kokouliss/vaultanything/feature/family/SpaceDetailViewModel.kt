@@ -159,6 +159,9 @@ internal sealed interface SpaceDetailUiState {
 
         /** Whose documents an added one belongs to: the member being looked at, else the signed-in one. */
         val addFor: String get() = filter.memberId ?: currentUserId
+
+        /** Whether this member may delete the document [id]: their own, or a child's when they are an adult. */
+        fun canDelete(id: String): Boolean = allDocuments.firstOrNull { it.id == id }?.let { space.canManageDocumentsOf(currentUserId, it.ownerId) } == true
     }
 }
 
@@ -316,6 +319,14 @@ internal class SpaceDetailViewModel @AssistedInject constructor(
     fun deleteSpace() {
         val space = readySpace ?: return
         viewModelScope.launch { spaceRepository.deleteSpace(space) }
+    }
+
+    /** Removes the documents picked out, skipping any this member may not delete. */
+    fun deleteDocuments(ids: Set<String>) {
+        val ready = uiState.value as? SpaceDetailUiState.Ready ?: return
+        viewModelScope.launch {
+            ready.allDocuments.filter { it.id in ids && ready.canDelete(it.id) }.forEach { documentRepository.delete(it) }
+        }
     }
 
     override fun onCleared() = cancelledInvites.flush()

@@ -3,6 +3,7 @@ package com.kokouliss.vaultanything.feature.family
 import android.content.Intent
 import android.provider.DocumentsContract
 import android.widget.Toast
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.LocalActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -91,7 +92,7 @@ import java.io.IOException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 
-private enum class SpaceDialog { None, Rename, Export, Leave, Delete, ResetCode }
+private enum class SpaceDialog { None, Rename, Export, Leave, Delete, ResetCode, DeleteDocuments }
 
 @Composable
 internal fun SpaceDetailRoute(
@@ -195,6 +196,7 @@ internal fun SpaceDetailRoute(
         onRemoveMember = viewModel::removeMember,
         onLeaveSpace = viewModel::leaveSpace,
         onDeleteSpace = viewModel::deleteSpace,
+        onDeleteDocuments = viewModel::deleteDocuments,
         // One's own open with the phone's own check first, when it has one; the PIN otherwise.
         onUnlock = { ownerId ->
             pinResult = null
@@ -304,6 +306,8 @@ internal fun SpaceDetailScreen(
     onRemoveMember: (memberId: String) -> Unit,
     onLeaveSpace: () -> Unit,
     onDeleteSpace: () -> Unit,
+    /** Removes the documents picked out, for every member. */
+    onDeleteDocuments: (Set<String>) -> Unit,
     /** Asks for the PIN of [ownerId], one's own or another member's, to show their locked documents. */
     onUnlock: (ownerId: String) -> Unit,
     onSetAllLocked: (Boolean) -> Unit,
@@ -317,6 +321,9 @@ internal fun SpaceDetailScreen(
     // The same documents as a line by date instead of in folders.
     var showTimeline by rememberSaveable { mutableStateOf(false) }
     var memberToRemove by rememberSaveable { mutableStateOf<String?>(null) }
+    // The sheets held down and picked out, to delete together. Back lets go of them.
+    var selected by remember { mutableStateOf(emptySet<String>()) }
+    BackHandler(selected.isNotEmpty()) { selected = emptySet() }
     val ready = uiState as? SpaceDetailUiState.Ready
     val closeDialog = { dialog = SpaceDialog.None }
 
@@ -326,7 +333,20 @@ internal fun SpaceDetailScreen(
         // The open sheet covers this host, so it shows its own copy of the snackbar instead.
         snackbarHost = { if (!showMembers) SnackbarHost(snackbarHostState) },
         topBar = {
-            TopAppBar(
+            if (selected.isNotEmpty()) {
+                TopAppBar(
+                    title = { Text(pluralStringResource(R.plurals.feature_family_selected_count, selected.size, selected.size)) },
+                    navigationIcon = {
+                        IconButton(onClick = { selected = emptySet() }) { AppIcon(AppIcons.Close, stringResource(R.string.feature_family_clear_selection)) }
+                    },
+                    actions = {
+                        IconButton(onClick = { dialog = SpaceDialog.DeleteDocuments }, enabled = ready != null && selected.all { ready.canDelete(it) }) {
+                            AppIcon(AppIcons.Delete, stringResource(CoreR.string.core_ui_delete))
+                        }
+                    },
+                )
+            } else {
+                TopAppBar(
                 title = { Text(title, maxLines = 2, overflow = TextOverflow.Ellipsis) },
                 navigationIcon = { BackButton(onBack) },
                 actions = {
@@ -344,7 +364,8 @@ internal fun SpaceDetailScreen(
                         SpaceMenu(ready, onSelect = { dialog = it }, onSetAllLocked = onSetAllLocked, onOpenActivity = onOpenActivity, onOpenCategories = onOpenCategories)
                     }
                 },
-            )
+                )
+            }
         },
         floatingActionButton = {
             // The mauve of every other main action, not Material's tint.
@@ -381,7 +402,7 @@ internal fun SpaceDetailScreen(
                         }
                     }
                 } else {
-                    Documents(ready, onOpenDocument, onShowMember, onShowCategory, onShowFavorites, onSearch, onUnlock, timeline = showTimeline, onGroupBy = onGroupBy, onGroupDescending = onGroupDescending, onSort = onSort, onShowType = onShowType)
+                    Documents(ready, onOpenDocument, onShowMember, onShowCategory, onShowFavorites, onSearch, onUnlock, timeline = showTimeline, onGroupBy = onGroupBy, onGroupDescending = onGroupDescending, onSort = onSort, onShowType = onShowType, selected = selected, onToggleSelect = { id -> selected = if (id in selected) selected - id else selected + id })
                 }
             }
         }
@@ -448,6 +469,17 @@ internal fun SpaceDetailScreen(
             onConfirm = {
                 closeDialog()
                 onDeleteSpace()
+            },
+            onDismiss = closeDialog,
+        )
+        SpaceDialog.DeleteDocuments -> ConfirmDialog(
+            title = pluralStringResource(R.plurals.feature_family_delete_documents_title, selected.size, selected.size),
+            text = stringResource(R.string.feature_family_delete_documents_text),
+            confirmLabel = stringResource(CoreR.string.core_ui_delete),
+            onConfirm = {
+                closeDialog()
+                onDeleteDocuments(selected)
+                selected = emptySet()
             },
             onDismiss = closeDialog,
         )
@@ -617,6 +649,7 @@ private fun SpaceGroupedPreview() {
             onRemoveMember = {},
             onLeaveSpace = {},
             onDeleteSpace = {},
+            onDeleteDocuments = {},
             onUnlock = {},
             onSetAllLocked = {},
             onResetPin = {},
@@ -673,6 +706,7 @@ private fun SpaceDetailScreenPreview() {
             onRemoveMember = {},
             onLeaveSpace = {},
             onDeleteSpace = {},
+            onDeleteDocuments = {},
             onUnlock = {},
             onSetAllLocked = {},
             onResetPin = {},

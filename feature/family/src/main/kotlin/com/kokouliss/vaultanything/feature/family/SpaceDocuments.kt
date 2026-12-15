@@ -50,6 +50,7 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
@@ -99,6 +100,9 @@ internal fun Documents(
     onGroupDescending: (Boolean) -> Unit = {},
     onSort: (DocumentSort) -> Unit = {},
     onShowType: (DocumentType?) -> Unit = {},
+    /** The sheets picked out by holding one down; a tap then picks or unpicks instead of opening. */
+    selected: Set<String> = emptySet(),
+    onToggleSelect: (String) -> Unit = {},
 ) {
     val members = state.visibleMembers
     val names = members.associate { it.id to it.name }
@@ -170,9 +174,11 @@ internal fun Documents(
                         ownerName = names[document.ownerId].takeIf { members.size > 1 },
                         owner = ownerColor(document),
                         today = state.today,
-                        onClick = { onOpenDocument(document.id) },
+                        onClick = { if (selected.isEmpty()) onOpenDocument(document.id) else onToggleSelect(document.id) },
                         modifier = Modifier.animateItem(),
                         settings = sheetSettings,
+                        isSelected = document.id in selected,
+                        onLongClick = { onToggleSelect(document.id) },
                     )
                 }
             }
@@ -446,13 +452,27 @@ private fun DocumentSheet(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     settings: SheetSettings = SheetSettings(),
+    isSelected: Boolean = false,
+    onLongClick: (() -> Unit)? = null,
 ) {
     val favoriteLabel = stringResource(R.string.feature_family_favorite)
     val lockedLabel = stringResource(R.string.feature_family_locked)
-    SheetCard(modifier.fillMaxWidth(), owner = owner, strapped = document.isLocked, onClick = onClick) {
+    SheetCard(modifier.fillMaxWidth().semantics { selected = isSelected }, owner = owner, strapped = document.isLocked, onClick = onClick, onLongClick = onLongClick) {
         ListItem(
             colors = ListItemDefaults.colors(containerColor = Color.Transparent),
-            leadingContent = { DocumentThumbnail(document) },
+            // A picked sheet wears a tick where its thumbnail was.
+            leadingContent = {
+                if (isSelected) {
+                    Box(
+                        Modifier.size(DsSpace.sizeRowLg).clip(MaterialTheme.shapes.small).background(MaterialTheme.colorScheme.primary),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        AppIcon(AppIcons.Check, stringResource(R.string.feature_family_selected), tint = MaterialTheme.colorScheme.onPrimary)
+                    }
+                } else {
+                    DocumentThumbnail(document)
+                }
+            },
             headlineContent = {
                 Text(document.title, style = MaterialTheme.typography.titleMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
             },

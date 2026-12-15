@@ -41,12 +41,6 @@
     <string name="core_ui_icon_star">Αστέρι</string>
     <string name="core_ui_icon_calendar">Ημερολόγιο</string>
     <string name="core_ui_icon_mail">Αλληλογραφία</string>
-    <string name="core_ui_mark_red">Κόκκινη σημαία</string>
-    <string name="core_ui_mark_orange">Πορτοκαλί σημαία</string>
-    <string name="core_ui_mark_gold">Χρυσή σημαία</string>
-    <string name="core_ui_mark_green">Πράσινη σημαία</string>
-    <string name="core_ui_mark_blue">Μπλε σημαία</string>
-    <string name="core_ui_mark_purple">Μοβ σημαία</string>
     <string name="core_ui_field_number">Αριθμός</string>
     <string name="core_ui_field_issued_by">Εκδόθηκε από</string>
     <string name="core_ui_field_doctor">Γιατρός</string>

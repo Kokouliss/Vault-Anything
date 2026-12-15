@@ -646,3 +646,9 @@ Append-only, ADR-style (spec 7.9): one entry per decision, newest last. A later 
 - set_by: chosen · locked: no · date: 2026-12-14 · supersedes: none · source_ref: none
 - reason: Panos (2026-12-14 00:31 UTC, card): each family member picks a colour of their own on a wheel in Settings; their phone takes it as its accent and the family sees it on their documents. The look is one system: only the accent roles (button, its writing, note, its writing) change per person, shaded from the pick so each pair keeps 4.5:1; the dossier, the paper and everything else stay.
 - quote: "Any colour, a wheel"
+
+## D-0061 · removed.R-06 = "the colour flag on a document: mark on DocumentDetails, the six MARKS, the Flag chips on the edit page, the flag beside the star on the sheet, the Flag icon"
+- set_by: chosen · locked: yes · date: 2026-12-15 · supersedes: none · source_ref: none
+- reason: remove flags completely
+- instead: nothing: the star marks a favourite and the categories sort the rest
+- review pattern: markColor|markName|\bMARKS\b|AppIcons\.Flag|details\.mark\b

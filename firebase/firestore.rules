@@ -94,6 +94,7 @@ service cloud.firestore {
           && emergency.waitDays in [1, 7, 30]);
     }
 
+    // 'mark' stays among the keys: documents from before the colour flag was removed still carry it.
     function validDocument(document) {
       return document.keys().hasOnly(['ownerId', 'title', 'kind', 'category', 'extraCategories', 'tags', 'favorite', 'expiresDay', 'dateDay', 'note', 'mark', 'fields', 'tasks',
           'link', 'fileName', 'mimeType', 'sizeBytes', 'pageCount', 'uploaded', 'thumbnail', 'text', 'locked', 'addedById', 'addedByName', 'createdAt', 'updatedAt'])
@@ -111,8 +112,6 @@ service cloud.firestore {
         && (document.get('expiresDay', null) == null || document.expiresDay is int)
         && (document.get('dateDay', null) == null || document.dateDay is int)
         && (document.get('note', null) == null || (document.note is string && document.note.size() <= 1000))
-        // A small colour flag on its sheet; MARKS in the app.
-        && (document.get('mark', null) == null || document.mark in ['red', 'orange', 'gold', 'green', 'blue', 'purple'])
         // What its category asks for, by field name. MAX_FIELDS in the app, which cuts each value to 100 characters.
         && (!('fields' in document) || (document.fields is map && document.fields.size() <= 10))
         // Things to do about it, as {text, done}; MAX_TASKS in the app, which cuts each text to 100 characters.

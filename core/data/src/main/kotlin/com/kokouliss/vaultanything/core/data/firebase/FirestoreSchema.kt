@@ -93,7 +93,6 @@ internal object Fields {
     const val TASK_DONE = "done"
     const val TAGS = "tags"
     const val FAVORITE = "favorite"
-    const val MARK = "mark"
     const val EXPIRES_DAY = "expiresDay"
     const val DATE_DAY = "dateDay"
     const val CATEGORIES = "categories"
@@ -188,7 +187,6 @@ internal fun DocumentSnapshot.toDocument(spaceId: String): Document? {
             expiresDay = getLong(Fields.EXPIRES_DAY),
             dateDay = getLong(Fields.DATE_DAY),
             note = getString(Fields.NOTE),
-            mark = getString(Fields.MARK),
             isFavorite = getBoolean(Fields.FAVORITE) == true,
             fields = (get(Fields.FIELDS) as? Map<*, *>).orEmpty().entries
                 .mapNotNull { (name, value) -> if (name is String && value is String) name to value else null }.toMap(),
@@ -260,7 +258,6 @@ internal fun DocumentDetails.toMap(): Map<String, Any?> = mapOf(
     Fields.EXPIRES_DAY to expiresDay,
     Fields.DATE_DAY to dateDay,
     Fields.NOTE to note?.takeIf { it.isNotBlank() },
-    Fields.MARK to mark,
     Fields.FIELDS to fields,
     Fields.EXTRA_CATEGORIES to extraCategories,
     Fields.TASKS to tasks.map { mapOf(Fields.TASK_TEXT to it.text, Fields.TASK_DONE to it.isDone) },

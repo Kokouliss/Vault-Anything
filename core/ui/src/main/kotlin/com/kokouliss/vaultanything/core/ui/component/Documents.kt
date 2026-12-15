@@ -67,19 +67,6 @@ val CATEGORY_ICONS: Map<String, Pair<Int, Int>> = mapOf(
     "mail" to (AppIcons.Mail to R.string.core_ui_icon_mail),
 )
 
-/** What a mark's flag says to TalkBack (MARKS in core/domain). */
-@Composable
-fun markName(mark: String): String = stringResource(
-    when (mark) {
-        "red" -> R.string.core_ui_mark_red
-        "orange" -> R.string.core_ui_mark_orange
-        "gold" -> R.string.core_ui_mark_gold
-        "green" -> R.string.core_ui_mark_green
-        "blue" -> R.string.core_ui_mark_blue
-        else -> R.string.core_ui_mark_purple
-    },
-)
-
 /** The drawable for an icon key; a key this build does not know shows a folder. */
 @DrawableRes
 fun categoryIcon(key: String): Int = CATEGORY_ICONS[key]?.first ?: AppIcons.Folder

@@ -42,6 +42,8 @@
     <string name="feature_documents_stop_link">Stop this link</string>
     <string name="feature_documents_keep">Keep on this phone</string>
     <string name="feature_documents_move">Move to another space</string>
+    <string name="feature_documents_copy_details">Copy details</string>
+    <string name="feature_documents_copied">Details copied</string>
     <string name="feature_documents_move_title">Move to</string>
     <string name="feature_documents_move_hint">The document goes there with its file. Links made to it stop working.</string>
     <string name="feature_documents_moved">Moved to %1$s</string>

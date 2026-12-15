@@ -1,5 +1,6 @@
 package com.kokouliss.vaultanything.core.ui.component
 
+import android.content.Context
 import android.graphics.BitmapFactory
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.Image
@@ -42,6 +43,9 @@ private val BUILT_IN_CATEGORIES = mapOf(
 /** A category as the screens show it: a built-in one in the phone's language, a family's own by its name. */
 @Composable
 fun categoryLabel(category: String): String = BUILT_IN_CATEGORIES[category]?.let { stringResource(it) } ?: category
+
+/** The same, outside composition: for text that leaves the app. */
+fun Context.categoryLabel(category: String): String = BUILT_IN_CATEGORIES[category]?.let { getString(it) } ?: category
 
 /** The icons a category can have, by the key the database stores (DEFAULT_CATEGORY_ICONS in core/domain): drawable and name. */
 val CATEGORY_ICONS: Map<String, Pair<Int, Int>> = mapOf(
@@ -103,6 +107,9 @@ val BUILT_IN_FIELDS = mapOf(
 /** A field a category asks for, as the screens show it: a built-in one in the phone's language, a family's own by its name. */
 @Composable
 fun fieldLabel(field: String): String = BUILT_IN_FIELDS[field]?.let { stringResource(it) } ?: field
+
+/** The same, outside composition: for text that leaves the app. */
+fun Context.fieldLabel(field: String): String = BUILT_IN_FIELDS[field]?.let { getString(it) } ?: field
 
 /** The icon of a document without a picture of its own: a link, or the kind of file it is. */
 val Document.icon: Int

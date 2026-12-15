@@ -1,9 +1,11 @@
 package com.kokouliss.vaultanything.feature.documents
 
 import android.content.ActivityNotFoundException
+import android.content.ClipData
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
+import android.os.Build
 import android.os.Bundle
 import android.os.CancellationSignal
 import android.os.ParcelFileDescriptor
@@ -62,6 +64,8 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.ClipEntry
+import androidx.compose.ui.platform.LocalClipboard
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalResources
@@ -153,6 +157,7 @@ internal fun DocumentDetailRoute(
     val isKept by viewModel.kept.collectAsStateWithLifecycle()
     val context = LocalContext.current
     val resources = LocalResources.current
+    val clipboard = LocalClipboard.current
     val scope = rememberCoroutineScope()
     var fetching by remember { mutableStateOf(false) }
     var askLink by rememberSaveable { mutableStateOf(false) }
@@ -278,6 +283,15 @@ internal fun DocumentDetailRoute(
         onStopLink = { viewModel.unshare(it.id) },
         onMove = if (targetSpaces.isEmpty()) null else ({ askMove = true }),
         onTasksChange = viewModel::setTasks,
+        onCopyDetails = {
+            shownDocument?.let { document ->
+                scope.launch {
+                    clipboard.setClipEntry(ClipEntry(ClipData.newPlainText(document.title, context.detailsText(document))))
+                    // From Android 13 the phone says so itself.
+                    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) toast(R.string.feature_documents_copied)
+                }
+            }
+        },
         onSetKept = { kept ->
             if (!fetching) {
                 scope.launch {
@@ -477,6 +491,7 @@ internal fun DocumentDetailScreen(
     onSendLink: (Document, Share) -> Unit,
     onStopLink: (Share) -> Unit,
     onSetKept: (Boolean) -> Unit,
+    onCopyDetails: () -> Unit = {},
     /** Null when there is no other space to move it to. */
     onMove: (() -> Unit)? = null,
     onTasksChange: (List<Task>) -> Unit = {},
@@ -516,6 +531,7 @@ internal fun DocumentDetailScreen(
                             }
                         }
                         DocumentMenu(
+                            onCopyDetails = onCopyDetails,
                             onEdit = onEdit.takeIf { ready.canEdit },
                             onDelete = { confirmDelete = true },
                             onSetLocked = if (ready.canLock) onSetLocked else null,
@@ -882,11 +898,12 @@ private fun Line(text: String, emphasis: Boolean = false) {
 }
 
 /**
- * [onEdit] is null for someone who only looks at this document, which also hides delete. [onSetLocked]
+ * Everyone may copy the details they see. [onEdit] is null for someone who only looks at this document, which also hides delete. [onSetLocked]
  * is null for someone who may not lock it: not its owner, or without a PIN. [onSetKept] is null for a link.
  */
 @Composable
 private fun DocumentMenu(
+    onCopyDetails: () -> Unit,
     onEdit: (() -> Unit)?,
     onDelete: () -> Unit,
     onSetLocked: ((Boolean) -> Unit)?,
@@ -897,12 +914,19 @@ private fun DocumentMenu(
 ) {
     var expanded by remember { mutableStateOf(false) }
     val haptics = LocalHapticFeedback.current
-    if (onEdit == null && onSetKept == null) return
     Box {
         IconButton(onClick = { expanded = true }) {
             AppIcon(AppIcons.MoreVert, stringResource(CoreR.string.core_ui_more_options))
         }
         DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
+            DropdownMenuItem(
+                text = { Text(stringResource(R.string.feature_documents_copy_details)) },
+                leadingIcon = { AppIcon(AppIcons.ContentCopy, null) },
+                onClick = {
+                    expanded = false
+                    onCopyDetails()
+                },
+            )
             if (onSetKept != null) {
                 DropdownMenuItem(
                     text = { Text(stringResource(if (isKept) R.string.feature_documents_unkeep else R.string.feature_documents_keep)) },

@@ -13,6 +13,7 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -81,6 +82,7 @@ import com.kokouliss.vaultanything.core.ui.R as CoreR
 import com.kokouliss.vaultanything.core.ui.component.AppIcon
 import com.kokouliss.vaultanything.core.ui.component.AppIcons
 import com.kokouliss.vaultanything.core.ui.component.BackButton
+import com.kokouliss.vaultanything.core.ui.component.ChoiceRow
 import com.kokouliss.vaultanything.core.ui.component.ConfirmDialog
 import com.kokouliss.vaultanything.core.ui.component.Doodle
 import com.kokouliss.vaultanything.core.ui.component.EmptyState
@@ -94,6 +96,7 @@ import com.kokouliss.vaultanything.core.ui.component.categoryLabel
 import com.kokouliss.vaultanything.core.ui.component.confirmWithDeviceLock
 import com.kokouliss.vaultanything.core.ui.component.destructiveMenuItemColors
 import com.kokouliss.vaultanything.core.ui.component.pageWidth
+import com.kokouliss.vaultanything.core.ui.settings.GRID_COLUMNS
 import com.kokouliss.vaultanything.core.ui.settings.ListStyle
 import com.kokouliss.vaultanything.core.ui.settings.SheetSettings
 import com.kokouliss.vaultanything.core.ui.settings.saveSheetSettings
@@ -592,6 +595,18 @@ internal fun SpaceDetailScreen(
                             Text(stringResource(style.label), Modifier.padding(start = DsSpace.space16), style = MaterialTheme.typography.bodyLarge)
                         }
                     }
+                    // Under Grid: how many to a row. Picking a count picks the grid too.
+                    ChoiceRow(
+                        title = stringResource(R.string.feature_family_view_columns),
+                        options = GRID_COLUMNS.map { it to it.toString() },
+                        selected = sheets.columns,
+                        onSelect = { columns ->
+                            sheets = sheets.copy(style = ListStyle.GRID, columns = columns)
+                            saveSheetSettings(context, sheets)
+                            closeDialog()
+                        },
+                        contentPadding = PaddingValues(vertical = DsSpace.space12),
+                    )
                 }
             },
             confirmButton = { TextButton(onClick = closeDialog) { Text(stringResource(CoreR.string.core_ui_cancel)) } },
@@ -945,7 +960,7 @@ private fun SpaceGridPreview() {
             onOpenActivity = {},
             onExport = {},
             onRestore = {},
-            initialSheets = SheetSettings(style = ListStyle.GRID),
+            initialSheets = SheetSettings(style = ListStyle.GRID, columns = 3),
         )
     }
 }

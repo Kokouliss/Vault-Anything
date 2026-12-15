@@ -214,4 +214,5 @@
         <item quantity="other">%d could not be read.</item>
     </plurals>
     <string name="feature_family_recent">Recent</string>
+    <string name="feature_family_view_columns">Columns</string>
 </resources>

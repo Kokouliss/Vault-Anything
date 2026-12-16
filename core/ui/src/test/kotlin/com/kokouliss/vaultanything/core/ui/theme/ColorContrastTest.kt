@@ -90,6 +90,8 @@ class ColorContrastTest {
                 val board = pressboardFor(pick.toHex(), night)
                 assertTrue(contrast(board.cover, accent.container) >= 1.3f, "$where: a note against the cover is ${contrast(board.cover, accent.container)}")
                 assertTrue(contrast(board.cover, colors.background) >= 1.8f, "$where: the cover on the table is ${contrast(board.cover, colors.background)}")
+                // The back cover and the foot of the front, a shade darker, still stand off the table.
+                assertTrue(contrast(board.shaded, colors.background) >= 1.3f, "$where: the back cover on the table is ${contrast(board.shaded, colors.background)}")
             }
         }
     }
@@ -105,26 +107,26 @@ class ColorContrastTest {
     }
 
     @Test
-    fun aPickedColourGivesADossierAsDeepAsTheWine() {
+    fun aPickedColourGivesAFolderAsDeepAsTheWine() {
         for (night in listOf(false, true)) {
             val wine = pressboardFor(null, night)
             assertTrue(wine == (if (night) NightPressboard else DayPressboard) && pressboardFor("green", night) == wine)
             for (pick in picks) {
                 val board = pressboardFor(pick.toHex(), night)
                 assertTrue(abs(board.cover.luminance() - wine.cover.luminance()) < 0.002f, "${pick.toHex()}: cover ${board.cover.luminance()}")
-                assertTrue(abs(board.spine.luminance() - wine.spine.luminance()) < 0.002f, "${pick.toHex()}: spine ${board.spine.luminance()}")
-                assertTrue(board.elastic == wine.elastic)
+                // The faces follow the cover: lit above it, shaded and the edge below, in that order.
+                assertTrue(board.lit.luminance() > board.cover.luminance() && board.cover.luminance() > board.shaded.luminance() && board.shaded.luminance() > board.edge.luminance(), "${pick.toHex()}: faces")
             }
         }
     }
 
     @Test
-    fun theDossierStandsApartFromTheTableAndTheNotes() {
-        // Claude's floors, from the night pass: a closed dossier must not melt into the table, nor look like a note.
+    fun theFolderStandsApartFromTheTableAndTheNotes() {
+        // Claude's floors, from the night pass: a closed folder must not melt into the table, nor look like a note.
         for ((colors, board) in listOf(LightColors to DayPressboard, DarkColors to NightPressboard)) {
             assertTrue(contrast(board.cover, colors.background) >= 1.8f, "cover on the table is ${contrast(board.cover, colors.background)}")
             assertTrue(contrast(board.cover, colors.primaryContainer) >= 1.3f, "cover against a note is ${contrast(board.cover, colors.primaryContainer)}")
-            // The label window's words, and the page's, read on their own paper.
+            // The stickers' words, and the page's, read on their own paper.
             assertTrue(contrast(colors.onSurface, colors.surfaceContainerLowest) >= 4.5f)
         }
     }

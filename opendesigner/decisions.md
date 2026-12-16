@@ -652,3 +652,21 @@ Append-only, ADR-style (spec 7.9): one entry per decision, newest last. A later 
 - reason: remove flags completely
 - instead: nothing: the star marks a favourite and the categories sort the rest
 - review pattern: markColor|markName|\bMARKS\b|AppIcons\.Flag|details\.mark\b
+
+## D-0062 · removed.R-07 = "the dossier look of a space: the spine strip with its rivets (color.bg.spine), the two elastic bands over the right corners (Modifier.elastics, color.border.elastic), the white label window on the cover, the binder's rings on the page inside (Modifier.rings) and the Dossier doodle"
+- set_by: chosen · locked: yes · date: 2026-12-16 · supersedes: none · source_ref: none
+- reason: i still dont like the folder design. Its like its drawn from ai which it is. THrow me 2-3 more designs that are more realistic but still be able to be colored like now; then picked A. File folder with a tab over a wallet with button and string and binders on a shelf
+- instead: a pressboard file folder per family (FileFolder in core/ui Folder.kt): the back cover's tab with the name on a white sticker, the papers' edges above a lower front cover with the board's grain and a soft shadow, the counts on a sticker; inside, the cover with the search, the dividers and a plain page; the Folder doodle on empty pages
+- review pattern: Modifier\.elastics|\.elastics\(|\.rings\(|Modifier\.rings|Doodle\.Dossier|board\.spine|board\.elastic
+
+## D-0063 · overrides.size.folder.front = {"value": 96, "unit": "px"}
+- set_by: chosen · locked: no · date: 2026-12-16 · supersedes: none · source_ref: none
+- reason: The front cover of a closed folder on the home list: tall enough for a sticker at its foot and for the board to read as a folder (the sketch Panos picked: 160 tall in all, tab 36, lift 24, front 96)
+- quote: "A. File folder with a tab"
+- new dimension token in semantic.tokens.json
+
+## D-0064 · overrides.size.folder.lift = {"value": 24, "unit": "px"}
+- set_by: chosen · locked: no · date: 2026-12-16 · supersedes: none · source_ref: none
+- reason: How far the back cover and the papers inside stand above the front cover of a closed folder (the sketch Panos picked)
+- quote: "A. File folder with a tab"
+- new dimension token in semantic.tokens.json

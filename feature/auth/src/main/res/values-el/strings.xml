@@ -153,5 +153,5 @@
     </string-array>
     <string name="feature_auth_recent">Πρόσφατα έγγραφα στην αρχική</string>
     <string name="feature_auth_recent_none">Κανένα</string>
-    <string name="feature_auth_dossier_counts">Πλήθος εγγράφων στα ντοσιέ</string>
+    <string name="feature_auth_dossier_counts">Πλήθος εγγράφων στους φακέλους</string>
 </resources>

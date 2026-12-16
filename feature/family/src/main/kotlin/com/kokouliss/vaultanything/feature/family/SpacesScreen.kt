@@ -1,17 +1,7 @@
 package com.kokouliss.vaultanything.feature.family
 
-import androidx.compose.foundation.LocalIndication
-import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.ui.draw.clip
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.fillMaxHeight
-import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -26,7 +16,6 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExtendedFloatingActionButton
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
@@ -39,12 +28,12 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -52,7 +41,6 @@ import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
-import androidx.compose.ui.semantics.Role as SemanticsRole
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.paneTitle
@@ -62,7 +50,6 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.tooling.preview.PreviewLightDark
-import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.google.mlkit.vision.barcode.common.Barcode
@@ -88,14 +75,13 @@ import com.kokouliss.vaultanything.core.ui.component.SheetCard
 import com.kokouliss.vaultanything.core.ui.component.TextInputDialog
 import com.kokouliss.vaultanything.core.ui.component.UndoSnackbar
 import com.kokouliss.vaultanything.core.ui.component.pageWidth
-import com.kokouliss.vaultanything.core.ui.component.elastics
-import com.kokouliss.vaultanything.core.ui.component.pressScale
+import com.kokouliss.vaultanything.core.ui.component.FileFolder
+import com.kokouliss.vaultanything.core.ui.component.Sticker
 import com.kokouliss.vaultanything.core.ui.settings.dossierCounts
 import com.kokouliss.vaultanything.core.ui.settings.recentCount
 import com.kokouliss.vaultanything.core.ui.settings.recentDocuments
 import com.kokouliss.vaultanything.core.ui.theme.VaultAnythingTheme
 import com.kokouliss.vaultanything.core.ui.theme.memberAccent
-import com.kokouliss.vaultanything.core.ui.theme.pressboardColors
 import com.kokouliss.vaultanything.core.ui.theme.toHex
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.launch
@@ -180,7 +166,7 @@ internal fun SpacesScreen(
     uiState: SpacesUiState,
     snackbarHostState: SnackbarHostState,
     onOpenSpace: (String) -> Unit,
-    /** The documents last opened on this phone, newest first, listed under the dossiers. */
+    /** The documents last opened on this phone, newest first, listed under the folders. */
     recent: List<Document> = emptyList(),
     onOpenDocument: (spaceId: String, documentId: String) -> Unit = { _, _ -> },
     /** How many documents this member may see in each space, by space id, when the phone shows that. */
@@ -272,7 +258,7 @@ internal fun SpacesScreen(
                                 icon = AppIcons.Group,
                                 title = stringResource(R.string.feature_family_empty_title),
                                 body = stringResource(R.string.feature_family_empty_body),
-                                doodle = Doodle.Dossier,
+                                doodle = Doodle.Folder,
                             ) {
                                 Button(onClick = { dialog = SpacesDialog.Create }) {
                                     Text(stringResource(R.string.feature_family_new_space))
@@ -342,7 +328,7 @@ private fun SpaceList(
     onAcceptInvitation: (String) -> Unit,
     onDeclineInvitation: (String) -> Unit,
 ) {
-    // A document of a space this member has since left has no dossier to belong to.
+    // A document of a space this member has since left has no folder to belong to.
     val recentHere = recent.filter { document -> state.spaces.any { it.id == document.spaceId } }
     LazyColumn(
         // Bottom room so the last box is not hidden behind the floating button.
@@ -353,7 +339,7 @@ private fun SpaceList(
             InvitationCard(space, onAccept = { onAcceptInvitation(space.id) }, onDecline = { onDeclineInvitation(space.id) })
         }
         items(state.spaces, key = { it.id }) { space ->
-            SpaceDossier(space, documentCounts[space.id], onClick = { onOpenSpace(space.id) }, modifier = Modifier.animateItem())
+            SpaceFolder(space, documentCounts[space.id], onClick = { onOpenSpace(space.id) }, modifier = Modifier.animateItem())
         }
         if (recentHere.isNotEmpty()) {
             item("recent") { GroupHeader(stringResource(R.string.feature_family_recent)) }
@@ -401,53 +387,34 @@ private val JoinResult.message: Int
     }
 
 /**
- * A family's dossier, closed: a pressboard cover with its spine, the elastic bands over its right
- * corners, and a white label window with the family's name, its members and, when the phone shows
- * it, how many documents ([count]) this member may see inside.
+ * A family's folder, closed: the family's name on the sticker on its tab, and on the sticker at the
+ * foot of the front cover its members and, when the phone shows it, how many documents ([count]) this
+ * member may see inside. Each family's board gets its own grain.
  */
 @Composable
-private fun SpaceDossier(space: Space, count: Int?, onClick: () -> Unit, modifier: Modifier = Modifier) {
-    val board = pressboardColors()
-    val touch = remember { MutableInteractionSource() }
-    Row(
-        modifier
-            .fillMaxWidth()
-            .height(IntrinsicSize.Min)
-            .pressScale(touch)
-            .clip(MaterialTheme.shapes.small)
-            .background(board.cover)
-            .elastics(board.elastic)
-            .clickable(touch, LocalIndication.current, role = SemanticsRole.Button, onClick = onClick),
-    ) {
-        // The spine, with the rivets of the rings inside.
-        Column(
-            Modifier.width(DsSpace.space24).fillMaxHeight().background(board.spine),
-            verticalArrangement = Arrangement.SpaceEvenly,
-            horizontalAlignment = Alignment.CenterHorizontally,
-        ) {
-            repeat(2) { Box(Modifier.size(DsSpace.space6).background(MaterialTheme.colorScheme.outline, CircleShape)) }
-        }
-        Column(
-            Modifier
-                .padding(start = DsSpace.space20, top = DsSpace.space24, bottom = DsSpace.space24, end = DsSpace.sizeStrapReach)
-                .fillMaxWidth()
-                .background(MaterialTheme.colorScheme.surfaceContainerLowest, MaterialTheme.shapes.small)
-                .padding(horizontal = DsSpace.space16, vertical = DsSpace.space12),
-            verticalArrangement = Arrangement.spacedBy(DsSpace.space2),
-        ) {
-            Text(space.name, style = MaterialTheme.typography.titleLarge, maxLines = 2, overflow = TextOverflow.Ellipsis)
-            Text(
-                listOfNotNull(
-                    pluralStringResource(R.plurals.feature_family_member_count, space.members.size, space.members.size),
-                    count?.let { pluralStringResource(R.plurals.feature_family_document_count, it, it) },
-                ).joinToString(" · "),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
-        }
-    }
+private fun SpaceFolder(space: Space, count: Int?, onClick: () -> Unit, modifier: Modifier = Modifier) {
+    FileFolder(
+        onClick = onClick,
+        modifier = modifier,
+        seed = space.id.hashCode(),
+        tab = {
+            Sticker { Text(space.name, style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis) }
+        },
+        label = {
+            Sticker {
+                Text(
+                    listOfNotNull(
+                        pluralStringResource(R.plurals.feature_family_member_count, space.members.size, space.members.size),
+                        count?.let { pluralStringResource(R.plurals.feature_family_document_count, it, it) },
+                    ).joinToString(" · "),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+        },
+    )
 }
 
 @Composable
@@ -494,7 +461,7 @@ private fun SpacesScreenPreview() {
     VaultAnythingTheme { PreviewHome() }
 }
 
-/** The same home on the phone of a person who picked a colour: the dossiers take it, as the buttons do. */
+/** The same home on the phone of a person who picked a colour: the folders take it, as the buttons do. */
 @PreviewLightDark
 @Composable
 private fun SpacesColouredPreview() {
@@ -526,7 +493,7 @@ private fun PreviewHome() {
     )
 }
 
-/** A first start: no space yet, the dossier drawing and the three ways in. */
+/** A first start: no space yet, the folder drawing and the three ways in. */
 @PreviewLightDark
 @Composable
 private fun SpacesEmptyPreview() {

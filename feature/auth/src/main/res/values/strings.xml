@@ -159,5 +159,5 @@
     </string-array>
     <string name="feature_auth_recent">Recent documents on the home screen</string>
     <string name="feature_auth_recent_none">None</string>
-    <string name="feature_auth_dossier_counts">Document counts on the dossiers</string>
+    <string name="feature_auth_dossier_counts">Document counts on the folders</string>
 </resources>

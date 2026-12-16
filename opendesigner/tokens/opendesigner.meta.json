@@ -861,6 +861,20 @@
       },
       "override": true
     },
+    "size.folder.front": {
+      "value": {
+        "value": 96,
+        "unit": "px"
+      },
+      "override": true
+    },
+    "size.folder.lift": {
+      "value": {
+        "value": 24,
+        "unit": "px"
+      },
+      "override": true
+    },
     "size.icon.hero": {
       "value": {
         "value": 64,
@@ -3797,6 +3811,8 @@
     "primitives.tokens.json:motion.spring.sheet",
     "semantic.tokens.json:size.box.lid",
     "semantic.tokens.json:size.field.max",
+    "semantic.tokens.json:size.folder.front",
+    "semantic.tokens.json:size.folder.lift",
     "semantic.tokens.json:size.icon.hero",
     "semantic.tokens.json:size.loader",
     "semantic.tokens.json:size.logo.signin",
@@ -3906,7 +3922,7 @@
       "S-L15-038"
     ]
   },
-  "stateHash": "b50f5377288a9f9f",
+  "stateHash": "5cc17be8440bf804",
   "fileHashes": {
     "motion.reduced.tokens.json": "d646a96de314ea27",
     "motion.standard.tokens.json": "74134143dccc82a3",
@@ -3917,7 +3933,7 @@
     "semantic.density.comfortable.tokens.json": "d876ae4def88d7fc",
     "semantic.density.compact.tokens.json": "210f25b146267d53",
     "semantic.density.spacious.tokens.json": "20adc9cded68cd84",
-    "semantic.tokens.json": "48435bf0de1b170f"
+    "semantic.tokens.json": "42c5c5740091a9ef"
   },
   "profile": null
 }

@@ -77,7 +77,7 @@ internal fun ShareRoute(onPickSpace: (spaceId: String) -> Unit, onBack: () -> Un
                         icon = AppIcons.Group,
                         title = stringResource(R.string.feature_documents_share_none_title),
                         body = stringResource(R.string.feature_documents_share_none_body),
-                        doodle = Doodle.Dossier,
+                        doodle = Doodle.Folder,
                     ) {
                         // The spaces are one step back, where a new one is made.
                         Button(onClick = onBack) { Text(stringResource(R.string.feature_documents_share_to_spaces)) }

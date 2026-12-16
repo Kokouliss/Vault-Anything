@@ -5,7 +5,7 @@
 - **Runs on:** web, android
 - **Feel:** not asked yet
 - **Brand color:** Your brand color (#A8556B) is on the buttons exactly, with white text that reads clearly on it. In dark mode, buttons use a lighter shade of it (#C06A80), so their dark text reads clearly.
-- **Decided:** 5 answers you gave, 4 picked for you; everything else uses sourced defaults
+- **Decided:** 6 answers you gave, 4 picked for you; everything else uses sourced defaults
 - **Standards:** 313 house standards followed (locked, house standards v4), 1 overridden by you; see the Standards section
 - **Next:** zoom into Colors, Typography, Layout, or stop here: each level works
 - **Licence risks:** none found
@@ -60,7 +60,7 @@ No principles recorded yet (Q-brand-07). Until they are, the dials act as the ti
 | Shapes | broad | Q-shape-05, Q-shape-02, Q-shape-03 |
 | Components | sketch | Q-comp-01, Q-comp-02, Q-state-01 |
 | Motion | sketch | Q-motion-01 |
-| Modes and Themes | sketch | Q-theme-03 |
+| Modes and Themes | defined | Q-theme-02, Q-theme-04 |
 | Iconography and Imagery | sketch | Q-icon-01, Q-icon-02, Q-icon-06 |
 | Content and Voice | sketch | Q-voice-01, Q-voice-02, Q-voice-03 |
 | Accessibility | sketch | Q-aud-02, Q-aud-03, Q-aud-04 |
@@ -84,12 +84,14 @@ Designers: style brief, mood in words · Code: `taste.brief, taste.never`
 | Never | Nothing yet. Say what it should never look like, or rate real screens in the taste poll. | not asked yet |
 
 <!-- od:keep -->
-**The family dossier (Panos's picks of 2026-12-05, "1) A 2) A 3) A 4) B", and of 2026-12-08: "A Dossier (ντοσιέ)" over the box).** Vault Anything looks like a family's pressboard dossier on the table: a wine cover with its spine and black elastic bands over the corners, a coloured divider per person, the binder's rings through a white page, and the documents as sheets. Those details, drawn once in `core/ui/.../component/Dossier.kt` (`Modifier.strap`, `Modifier.elastics`, `Modifier.rings`, `SheetCard`, `DividerTab`), are the whole decoration; nothing competes with the documents. Each family is one closed dossier with a white label window (no floating bubbles, no kraft box: Removed on Purpose R-02 and R-05). Open, it shows the search on the inside of the cover, the dividers under it (Everyone in ink, each person in the colour of their stamp, the open one in the page's colour), and the ringed page: the kind chips, the note of documents running out, and the sheets, each with its owner's colour down its right edge and their name in its text. The timeline shows on the same page. An elastic band is also the sign of a PIN: it lies over a locked document's sheet and its preview. Android's wallpaper colours are off, so the box's own colours always show. Dark mode is the same box at night, on the ink of the logos, not a grey theme. Every fresh start plays one full loop of the loader (the Vault door with its six pieces sliding in), one second, never after a rotation; every motion has a still version for phones with animations off. A light haptic answers save, star, lock and a wrong PIN. No empty page is blank: a drawing (a box, a folder or a padlock) draws itself once. The ruled lines, the torn edge, the paper palette and the bubbles stay with List Anything and are listed under Removed on Purpose.
+**The family dossier (Panos's picks of 2026-12-05, "1) A 2) A 3) A 4) B", and of 2026-12-08: "A Dossier (ντοσιέ)" over the box).** Vault Anything looks like a family's pressboard dossier on the table: a wine cover with its spine and black elastic bands over the corners, a coloured divider per person, the binder's rings through a white page, and the documents as sheets. Those details, drawn once in `core/ui/.../component/Dossier.kt` (`Modifier.strap`, `Modifier.elastics`, `Modifier.rings`, `SheetCard`, `DividerTab`), are the whole decoration; nothing competes with the documents. Each family is one closed dossier with a white label window (no floating bubbles, no kraft box: Removed on Purpose R-02 and R-05). Open, it shows the search on the inside of the cover, the dividers under it (Everyone in ink, each person in their own colour, the open one in the page's colour), and the ringed page: the kind chips, the note of documents running out, and the sheets, each with its owner's colour down its right edge and their name in its text. The timeline shows on the same page. An elastic band is also the sign of a PIN: it lies over a locked document's sheet and its preview. Android's wallpaper colours are off, so the box's own colours always show. Dark mode is the same box at night, on the ink of the logos, not a grey theme. Every fresh start plays one full loop of the loader (the Vault door with its six pieces sliding in), one second, never after a rotation; every motion has a still version for phones with animations off. A light haptic answers save, star, lock and a wrong PIN. No empty page is blank: a drawing (a box, a folder or a padlock) draws itself once. The ruled lines, the torn edge, the paper palette and the bubbles stay with List Anything and are listed under Removed on Purpose.
+
+**Each member's own colour (Panos, 2026-12-14, card: "Any colour, a wheel").** In Settings a person picks any colour on a wheel (`feature/auth/.../OwnColor.kt`); until they do, they have the app's mauve. Their phone takes the pick as its accent: buttons, links, the selected tab and the notes. The pick is never used as it is but shaded by `accentFor` in `core/ui/.../theme/Color.kt`: by day darkened until white writing reads on it and it reads as a link on the paper, at night lightened until ink reads on it, and faded to a pale tint for notes, so every pair keeps 4.5:1 whatever is picked (ColorContrastTest tries every hue). The family sees the same colour on that person's stamp, their divider and the right edge of their sheets, so whose document it is shows before the name does. The colour travels with the person: `users/{uid}.color` and `members.{uid}.color` in every space. On their own phone the dossiers take the pick too (Panos, 2026-12-15: "choosing color doesnt change the color of folder and the accent color inside the folder"): `pressboardFor` brings the colour to the wine's depth for the cover and the spine, so the white label window, the ink bands and the rings read on it as on the wine, and `VaultAnythingTheme` hands it to `pressboardColors()` through `LocalPressboard`; without a pick the wine stays. The paper and everything else stay the same for everyone, and the family still sees each person's colour only on their stamp, divider and sheets.
 <!-- /od:keep -->
 
 ## Colors
 
-> Zoom: sketch (0 of 3), 4 decisions in this area. To zoom in, answer Q-color-02.
+> Zoom: sketch (0 of 3), 5 decisions in this area. To zoom in, answer Q-color-02.
 <!-- od:zoom area=color level=0 -->
 
 **One accent color: your brand color `#A8556B` (exactly) marks buttons, links and focus.** Everything else stays neutral.
@@ -220,7 +222,7 @@ Designers: primary or brand accent · Code: `color.bg.accent`
 
 **Tailwind classes:** `bg-action-primary`, `hover:bg-action-primary-hover`, `active:bg-action-primary-pressed`, `text-on-action`, `bg-surface-base`, `bg-surface-raised`, `text-fg-primary`, `text-fg-secondary`, `text-fg-link`, `border-line-subtle`, `border-line-input`, `outline-line-focus`, `bg-danger-bold`.
 
-Decisions: D-0004 (answers.Q-theme-01), D-0010 (answers.Q-color-01), D-0012 (raw.brandColor), D-0013 (raw.neutralBase).
+Decisions: D-0004 (answers.Q-theme-01), D-0010 (answers.Q-color-01), D-0012 (raw.brandColor), D-0013 (raw.neutralBase), D-0060 (answers.Q-theme-03).
 
 </details>
 
@@ -520,7 +522,7 @@ Every rule, with its values, reasons and sources: `opendesigner/standards.md` (i
 
 ## Removed on Purpose
 
-**5 things were removed on purpose. Don't bring them back.**
+**7 things were removed on purpose. Don't bring them back.**
 
 | Id | Removed | Instead | Why | Since | Checked by |
 |---|---|---|---|---|---|
@@ -529,6 +531,8 @@ Every rule, with its values, reasons and sources: `opendesigner/standards.md` (i
 | R-03 | the notepad palette copied from List Anything: paper #F7F0DD, ballpoint blue #173B9C, pad yellow #FFCB2E, margin red #C23420 | the box palette in Color.kt: paper #F7F7FA, ink #171A21, mauve #A8556B and its tint, kraft and folder | 2) A | 2026-12-06 | `engine.py review` |
 | R-04 | cut-paper corners of 6, 10, 14 and 20 dp, and the yellow sticky-note cards | corners of cardboard and card (4, 6, 16, 20 dp) and notes in the mauve tint (primaryContainer) | 1) A | 2026-12-06 | by hand, on each screen |
 | R-05 | a space drawn as a kraft archive box: the closed box with seam, strap and label on the spaces list, and the open box with its lid and manila folder tabs (Modifier.kraft, BoxLid, FolderTab, FolderCard, kraftColors) | a pressboard dossier per family: wine cover, spine, white label window, elastic bands; open, the search on the cover, a divider per person in their colour, a ringed page, and documents as sheets with their owner's colour down the edge | i dont like the look of a space. I want it more like a dosie or a box; then picked "A Dossier (ντοσιέ)" | 2026-12-08 | `engine.py review` |
+| R-06 | the colour flag on a document: mark on DocumentDetails, the six MARKS, the Flag chips on the edit page, the flag beside the star on the sheet, the Flag icon | nothing: the star marks a favourite and the categories sort the rest | remove flags completely | 2026-12-15 | `engine.py review` |
+| R-07 | the dossier look of a space: the spine strip with its rivets (color.bg.spine), the two elastic bands over the right corners (Modifier.elastics, color.border.elastic), the white label window on the cover, the binder's rings on the page inside (Modifier.rings) and the Dossier doodle | a pressboard file folder per family (FileFolder in core/ui Folder.kt): the back cover's tab with the name on a white sticker, the papers' edges above a lower front cover with the board's grain and a soft shadow, the counts on a sticker; inside, the cover with the search, the dividers and a plain page; the Folder doodle on empty pages | i still dont like the folder design. Its like its drawn from ai which it is. THrow me 2-3 more designs that are more realistic but still be able to be colored like now; then picked A. File folder with a tab over a wallet with button and string and binders on a shelf | 2026-12-16 | `engine.py review` |
 
 - Before you add a control, label, line, color treatment, flow or component, compare it with this table. A match means stop and ask the owner.
 - An audit, research note or reference product that shows a removed thing is out of date on that point: keep what replaced it.
@@ -577,8 +581,8 @@ Decisions: D-0006 (34 values, standards), D-0022 (overrides.motion.duration.load
 
 ## Modes and Themes
 
-> Zoom: sketch (0 of 3), 1 decision in this area. To zoom in, answer Q-theme-03.
-<!-- od:zoom area=modes level=0 -->
+> Zoom: defined (2 of 3), 2 decisions in this area. To zoom in, answer Q-theme-02, Q-theme-04.
+<!-- od:zoom area=modes level=2 -->
 
 **The system has light and dark color modes, three spacing densities and a reduced-motion mode.**
 Designers: modes: light, dark, density, motion · Code: `resolver modifiers, Figma collection modes`
@@ -587,6 +591,7 @@ Designers: modes: light, dark, density, motion · Code: `resolver modifiers, Fig
 
 **Your answers here** (each one either sets tokens or is a rule for this section):
 - Should the app have light and dark modes that follow the device, or just one mode? **Light and dark, matching the device setting** (assumed; tokens; Q-theme-01)
+- Will other brands, products or clients put their own look on this system? **Several of our own brands on one shared base** (chosen; a rule here; Q-theme-03)
 
 **Intent.** Modes live in the DTCG resolver (`opendesigner/tokens/opendesigner.resolver.json`); modifiers are orthogonal, so no two set the same token.
 
@@ -600,7 +605,7 @@ Designers: modes: light, dark, density, motion · Code: `resolver modifiers, Fig
 - High-contrast themes are not generated; set `raw.contrastTarget` to AAA for 7:1 text everywhere.
 - A second brand or a client re-skin may override the color primitives and `color.bg.brand`; semantic names never change.
 
-Decisions: D-0004 (answers.Q-theme-01).
+Decisions: D-0004 (answers.Q-theme-01), D-0060 (answers.Q-theme-03).
 
 </details>
 
@@ -719,7 +724,7 @@ Decisions: D-0003 (answers.Q-plat-01).
 
 ## Decisions
 
-**59 decisions so far.** Each one says who set it and why.
+**64 decisions so far.** Each one says who set it and why.
 Designers: decision history with reasons · Code: `opendesigner/decisions.md`
 
 <details><summary>More</summary>
@@ -769,7 +774,7 @@ Your own decisions first (the newest value per path), then your changes to stand
 | D-0042 | `size.logo.signin` | {"value": 104, "unit": "px"} | assumed | the app logo on the sign-in screen |
 | D-0043 | `size.spinner.button` | {"value": 18, "unit": "px"} | assumed | the progress ring inside a busy button |
 
-15 more in the full log.
+20 more in the full log.
 
 </details>
 
@@ -777,7 +782,7 @@ Your own decisions first (the newest value per path), then your changes to stand
 
 **These parts are still defaults, guesses, or waiting for a person.**
 
-- Still defaults (zoom 0, sketch): Colors, Typography, Layout, Elevation & Depth, Components, Motion, Modes and Themes, Iconography and Imagery, Content and Voice, Accessibility, Platforms and Devices
+- Still defaults (zoom 0, sketch): Colors, Typography, Layout, Elevation & Depth, Components, Motion, Iconography and Imagery, Content and Voice, Accessibility, Platforms and Devices
 - Assets not final: Logo, wordmark, symbol, lockups (H-logo): pending; App icon (H-appicon): pending; Favicon set (H-favicon): pending; Custom icons, pictograms, spot icons (H-icons): pending; Illustration, characters, empty-state art (H-illus): pending; Photography and art direction (H-photo): pending; Brand typeface files (H-type): pending; Fixed brand colors (H-color): pending; Motion signature and rich media (H-motion): pending; Graphic devices, patterns, textures, brand gradients, signature shape (H-motif): pending; UI sounds and sonic logo (H-sound): pending; Custom haptic patterns (H-haptic): pending; Voice and tone guide (H-voice): pending; Brand guidelines PDF (H-brandbook): pending
 - Answers taken on assumption or delegated: context.product (assumed), answers.Q-plat-01 (assumed), answers.Q-theme-01 (assumed), answers.Q-scope-07 (assumed), overrides.size.loader (assumed), overrides.size.logo.signin (assumed), overrides.size.spinner.button (assumed), overrides.size.preview.min (assumed), overrides.size.preview.max (delegated), overrides.size.qr (assumed), overrides.size.field.max (assumed), overrides.size.icon.hero (assumed), overrides.dark:color.bg.pressboard (delegated), overrides.dark:color.bg.spine (delegated)
 - Waivers: none.

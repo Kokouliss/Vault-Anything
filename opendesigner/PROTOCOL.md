@@ -3,7 +3,7 @@
 How work runs in this project. Every agent follows it. Written by OpenDesigner on 2026-12-06; edit it to fit.
 
 <!-- od:now: the engine rewrites this block after each command that changes the system; engine.py status prints it -->
-**Now:** step 1 Discover. **Waiting for the owner:** a yes at gate 1 on the brief. **Next:** engine.py research plan (or research skip --why "..."). Last engine command: `feedback` (2026-12-15).
+**Now:** step 1 Discover. **Waiting for the owner:** a yes at gate 1 on the brief. **Next:** engine.py research plan (or research skip --why "..."). Last engine command: `build` (2026-12-16).
 <!-- /od:now -->
 
 After a context reset or in a new session, read the Now line first. The engine keeps it current; everything else here is yours to edit.
@@ -51,3 +51,4 @@ Read before asking anything. Add every answer given outside the interview. Never
 
 | Date | Question | Answer |
 |---|---|---|
+| 2026-12-16 | Which folder look should replace the dossier on the home screen? (card: A file folder with a tab, B wallet with button and string, C lever-arch binders on a shelf, none) | A. File folder with a tab |

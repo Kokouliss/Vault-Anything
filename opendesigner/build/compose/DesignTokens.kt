@@ -298,6 +298,8 @@ object DsSpace {
     val sizeControlMd = 40.dp
     val sizeControlSm = 32.dp
     val sizeFieldMax = 360.dp
+    val sizeFolderFront = 96.dp
+    val sizeFolderLift = 24.dp
     val sizeIconDefault = 20.dp
     val sizeIconHero = 64.dp
     val sizeIconLg = 24.dp

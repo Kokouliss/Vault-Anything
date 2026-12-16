@@ -70,7 +70,7 @@ import com.kokouliss.vaultanything.core.ui.component.categoryIcon
 import com.kokouliss.vaultanything.core.ui.component.categoryLabel
 import com.kokouliss.vaultanything.core.ui.component.fieldLabel
 import com.kokouliss.vaultanything.core.ui.component.expiryLabel
-import com.kokouliss.vaultanything.core.ui.component.rings
+import com.kokouliss.vaultanything.core.ui.component.pressboard
 import com.kokouliss.vaultanything.core.ui.settings.ListStyle
 import com.kokouliss.vaultanything.core.ui.settings.SheetSettings
 import com.kokouliss.vaultanything.core.ui.theme.memberAccent
@@ -81,7 +81,7 @@ import java.time.format.FormatStyle
 import ds.tokens.DsSpace
 
 /**
- * The open dossier: the search on the inside of its cover, a divider per person, and the ringed page
+ * The open folder: the search on the inside of its cover, a divider per person, and the page
  * with the documents on it, as sheets or, with [timeline], in one line by date.
  */
 @OptIn(ExperimentalLayoutApi::class)
@@ -119,7 +119,7 @@ internal fun Documents(
             .fillMaxSize()
             .padding(start = DsSpace.space12, end = DsSpace.space12, top = DsSpace.space8)
             .clip(RoundedCornerShape(DsSpace.radiusContainer, DsSpace.radiusContainer, DsSpace.radius0, DsSpace.radius0))
-            .background(board.cover),
+            .pressboard(board, seed = 0),
     ) {
         Column(Modifier.padding(DsSpace.space16)) { SearchStrip(state.filter.query, onSearch) }
         if (members.size > 1) Dividers(state, onShowMember)
@@ -127,11 +127,10 @@ internal fun Documents(
             Modifier
                 .weight(1f)
                 .fillMaxWidth()
-                .padding(start = DsSpace.space8, end = DsSpace.space4)
-                .background(MaterialTheme.colorScheme.surfaceContainerLow)
-                .rings(MaterialTheme.colorScheme.outline, board.cover),
-            // Room for the rings on the left, and at the bottom so the last sheet is not hidden behind the floating button.
-            contentPadding = PaddingValues(start = DsSpace.space40, end = DsSpace.space12, top = DsSpace.space12, bottom = DsSpace.space96),
+                .padding(horizontal = DsSpace.space8)
+                .background(MaterialTheme.colorScheme.surfaceContainerLow),
+            // Room at the bottom so the last sheet is not hidden behind the floating button.
+            contentPadding = PaddingValues(start = DsSpace.space12, end = DsSpace.space12, top = DsSpace.space12, bottom = DsSpace.space96),
             verticalArrangement = Arrangement.spacedBy(DsSpace.space8),
         ) {
             if (!timeline) {
@@ -451,7 +450,7 @@ private fun LockedRow(text: String, onUnlock: () -> Unit) {
     }
 }
 
-/** A document as a sheet in the dossier: its owner's colour down the edge, a band over the corner while it is locked. */
+/** A document as a sheet in the folder: its owner's colour down the edge, a band over the corner while it is locked. */
 @Composable
 private fun DocumentSheet(
     document: Document,

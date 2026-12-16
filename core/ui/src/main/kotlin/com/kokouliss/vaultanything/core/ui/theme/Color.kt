@@ -7,6 +7,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.colorspace.ColorSpaces
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.toArgb
 
@@ -117,16 +118,30 @@ val DarkColors = darkColorScheme(
     onTertiaryFixedVariant = Color(0xFF7A2E1A),
 )
 
-// The pressboard of a dossier, its spine, and the black elastic bands that hold it shut. Nothing is
-// written on the pressboard: the label is a white window. Darker at night, so it still sits on the table.
-internal val DayPressboard = Pressboard(cover = Color(0xFF7A3347), spine = Color(0xFF5A2535), elastic = Color(0xFF171A21))
-internal val NightPressboard = Pressboard(cover = Color(0xFF6A3446), spine = Color(0xFF48222F), elastic = Color(0xFF0B0C10))
+// The pressboard of a family's folder: its cover, and from it the face the light falls on, the face
+// turned from it, and its cut edge. Nothing is written on the board: its words sit on white stickers.
+// Darker at night, so it still sits on the table.
+internal val DayPressboard = Pressboard(cover = Color(0xFF7A3347))
+internal val NightPressboard = Pressboard(cover = Color(0xFF6A3446))
 
-/** The colours of a dossier's pressboard cover. */
-data class Pressboard(val cover: Color, val spine: Color, val elastic: Color)
+// How much white or black goes into the cover for its lit face, its shaded face and its cut edge.
+private const val BOARD_LIT = 0.10f
+private const val BOARD_SHADED = 0.14f
+private const val BOARD_EDGE = 0.32f
 
+/** The colours of a folder's pressboard, all from its [cover]. */
+data class Pressboard(val cover: Color) {
+    /** The face the light falls on: the top of the front cover and the bright fibres of the grain. */
+    val lit: Color get() = lerp(cover, Color.White, BOARD_LIT)
+    /** The face turned from the light: the back cover, the foot of the front and the dark fibres. */
+    val shaded: Color get() = lerp(cover, Color.Black, BOARD_SHADED)
+    /** The cut edge of the board, where the front cover folds. */
+    val edge: Color get() = lerp(cover, Color.Black, BOARD_EDGE)
+}
+
+/** Whether the theme showing is the night one: the table is ink. */
 @Composable
-private fun isNight() = MaterialTheme.colorScheme.background.luminance() < 0.5f
+fun isNight() = MaterialTheme.colorScheme.background.luminance() < 0.5f
 
 /** The accent roles a member's colour fills: a button or stamp and the writing on it, a note and the writing on it. */
 data class Accent(val primary: Color, val onPrimary: Color, val container: Color, val onContainer: Color)
@@ -208,23 +223,23 @@ fun memberAccent(color: String?): Accent = accentFor(color, isNight())
 /** A stored `#rrggbb`, or null for none or a value from an older build. */
 private fun pickedColor(color: String?): Color? = color?.removePrefix("#")?.toLongOrNull(16)?.let { Color(0xFF000000L or it) }
 
-/** The pressboard of the dossiers in the theme that is showing: the signed-in person's colour, or the wine. Set by VaultAnythingTheme. */
+/** The pressboard of the folders in the theme that is showing: the signed-in person's colour, or the wine. Set by VaultAnythingTheme. */
 val LocalPressboard = staticCompositionLocalOf { DayPressboard }
 
 /**
  * The pressboard for a person's [color] (`#rrggbb`, or null for the wine), by day or at [night]. The pick
- * is brought to the wine's depth for the cover and the spine, so the white label window, the ink bands and
- * the rings read on it as they do on the wine, and it stands apart from the table and the notes the same way.
+ * is brought to the wine's depth for the cover, so the stickers and the papers' edges read on it as they
+ * do on the wine, and it stands apart from the table and the notes the same way; its faces follow.
  */
 fun pressboardFor(color: String?, night: Boolean): Pressboard {
     val board = if (night) NightPressboard else DayPressboard
     val picked = pickedColor(color) ?: return board
-    return board.copy(cover = picked.atLuminance(board.cover.luminance()), spine = picked.atLuminance(board.spine.luminance()))
+    return board.copy(cover = picked.atLuminance(board.cover.luminance()))
 }
 
 /** [this] darkened or lightened until its luminance is [target]; the hue stays. */
 private fun Color.atLuminance(target: Float): Color = darkenTo(target).lightenTo(target)
 
-/** The pressboard of a dossier, by day or at night, in the person's colour when they picked one. */
+/** The pressboard of a folder, by day or at night, in the person's colour when they picked one. */
 @Composable
 fun pressboardColors(): Pressboard = LocalPressboard.current
